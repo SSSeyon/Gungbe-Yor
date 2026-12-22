@@ -1069,6 +1069,71 @@
         @keyframes vShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } } @keyframes vHint { 50% { transform: scale(1.05); } } @keyframes vBeat { 30% { transform: scale(1.1); } } @keyframes vPulse { from { box-shadow: 0 0 0 0 rgba(212,44,44,.5); } to { box-shadow: 0 0 0 26px rgba(212,44,44,0); } }
         @media (prefers-reduced-motion: reduce) { .v-page *, .v-story *, .v-done *, .v-start * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
     </style>
+    <!-- The adult side (v2.17.0). Plain CSS, classes a-*. System fonts: they carry every Yoruba and Gungbe mark. -->
+    <style id="adult-css">
+        :root[data-world="adult"] { --a: #0f6e56; --a2: #085041; --bg: #f7f7f5; --ink: #1f2430; --soft: #5a5f6b; --line: #e2e2dc; --lift: 0 1px 2px rgba(31,36,48,.08); }
+        .a-page { --t: #0f6e56; --tint: #e1f5ee; --edge: #dcdcd6; color: #1f2430; max-width: 640px; margin: 0 auto; min-height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 18px 28px; display: flex; flex-direction: column; gap: 14px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+        .a-page::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #f7f7f5; }
+        .a-page.a-hastabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+        .a-page button { text-align: left; }
+        .a-page button:focus-visible { outline: 3px solid var(--t); outline-offset: 2px; }
+        .a-page small { font-size: 14px; color: #5a5f6b; font-weight: 400; }
+        .a-page b { font-weight: 600; }
+        .a-title { font-size: 28px; font-weight: 650; letter-spacing: -.015em; line-height: 1.2; margin-top: 4px; }
+        .a-sub { font-size: 17px; font-weight: 600; margin-top: 10px; }
+        .a-lead { color: #5a5f6b; }
+
+        .a-head, .a-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; }
+        .a-top { justify-content: flex-start; } .a-top h1 { font-size: 21px; font-weight: 600; }
+        .a-round { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 1px solid var(--edge); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .a-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--edge); overflow: hidden; } .a-bar i { display: block; height: 100%; background: var(--t); border-radius: 3px; transition: width .3s; }
+        .a-lang { display: inline-flex; background: #e9e9e4; border-radius: 12px; padding: 3px; } .a-lang button { min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 15px; font-weight: 500; color: #5a5f6b; } .a-lang button[aria-pressed=true] { background: #fff; color: #1f2430; }
+
+        .a-card { background: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 16px; } .a-card > b, .a-card > small { display: block; }
+        .a-today { background: var(--t); color: #fff; border-radius: 20px; padding: 20px; } .a-page .a-today small, .a-today p { color: #d5f0e6; }
+        .a-today h2 { font-size: 26px; font-weight: 650; line-height: 1.2; margin: 6px 0 4px; }
+        .a-today button { margin-top: 18px; width: 100%; min-height: 54px; border-radius: 12px; background: #fff; color: #085041; font-weight: 600; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .a-row { display: flex; align-items: center; gap: 14px; width: 100%; } .a-row span { flex: 1; } .a-row b, .a-row small { display: block; }
+        .a-row > i, .a-topics i, .a-list i { width: 42px; height: 42px; border-radius: 12px; background: var(--tint); color: #085041; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .a-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .a-topics i { margin-bottom: 10px; }
+        .a-level { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: #5a5f6b; font-size: 15px; } .a-level .a-lang button { padding: 0 12px; font-size: 14px; }
+
+        .a-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--edge); display: flex; justify-content: center; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
+        .a-tabs button { flex: 0 1 200px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: #5a5f6b; border-radius: 12px; } .a-tabs button[aria-current] { color: var(--t); }
+
+        .a-list { background: #fff; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; }
+        .a-list button { width: 100%; min-height: 64px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; color: #5a5f6b; } .a-list button + button { border-top: 1px solid var(--edge); } .a-list button:active { background: #f0f0ec; }
+        .a-list button:focus-visible { outline-offset: -3px; }
+        .a-list span { flex: 1; min-width: 0; } .a-list b { display: block; color: #1f2430; font-size: 17px; overflow-wrap: anywhere; } .a-list small { display: block; }
+        .a-list em { font-style: normal; font-size: 14px; color: var(--t); font-weight: 500; }
+        .a-unit { display: flex; align-items: center; justify-content: space-between; margin: 8px 2px 4px; }
+        .a-search { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--edge); border-radius: 12px; padding: 0 14px; color: #5a5f6b; } .a-search input { flex: 1; min-width: 0; min-height: 50px; border: 0; background: none; font-size: 16px; color: #1f2430; outline: none; } .a-search:focus-within { border-color: var(--t); box-shadow: 0 0 0 2px var(--tint); }
+
+        .a-step { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+        .a-center { flex: 1 1 auto; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; } .a-center h2 { font-size: 22px; font-weight: 500; line-height: 1.3; }
+        .a-native { font-size: clamp(30px, 8.6vw, 40px); font-weight: 600; line-height: 1.3; color: #0b5743; overflow-wrap: anywhere; }
+        .a-page .a-sound, .a-page .a-link { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; color: var(--t); font-weight: 500; font-size: 16px; border-radius: 10px; }
+        .a-bigsound { width: 88px; height: 88px; border-radius: 50%; background: var(--tint); color: #085041; display: flex; align-items: center; justify-content: center; }
+        .a-page .a-main { width: 100%; min-height: 56px; border-radius: 14px; background: var(--t); color: #fff; font-size: 17px; font-weight: 600; text-align: center; } .a-page .a-main:disabled { background: #d9dcd9; color: #5f6462; }
+        .a-opts { display: grid; gap: 10px; } .a-opts button { min-height: 56px; padding: 10px 18px; background: #fff; border: 1px solid var(--edge); border-radius: 14px; font-size: 17px; display: flex; align-items: center; justify-content: space-between; }
+        .a-opts button.ok { background: var(--tint); border-color: var(--t); color: #085041; font-weight: 600; } .a-opts button.no { background: #f1f1ed; color: #74787f; text-decoration: line-through; }
+        .a-rec { display: flex; flex-direction: column; align-items: center; gap: 8px; } .a-rec p { color: #5a5f6b; min-height: 24px; text-align: center; }
+        .a-mic { width: 84px; height: 84px; border-radius: 50%; background: var(--t); color: #fff; display: flex; align-items: center; justify-content: center; } .a-mic:disabled { background: #a9c9be; } .a-mic.on { background: #b3372f; animation: aPulse 1.2s ease-out infinite; }
+        .a-rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .a-page .a-rate button { min-height: 54px; border-radius: 14px; border: 1px solid var(--edge); background: #fff; font-weight: 500; text-align: center; }
+        .a-rate.wait { grid-template-columns: 1fr; } .a-page .a-rate.wait button { background: none; border-color: transparent; color: #5a5f6b; }
+
+        .a-scene { color: #5a5f6b; text-align: center; }
+        .a-chat { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .a-bubble { max-width: 82%; border-radius: 18px 18px 18px 5px; padding: 10px 16px; background: #fff; border: 1px solid var(--edge); align-self: flex-start; animation: vFade .3s; } .a-bubble.you { align-self: flex-end; background: var(--tint); border-color: #b9e2d3; border-radius: 18px 18px 5px 18px; }
+        .a-bubble small, .a-bubble span { display: block; font-size: 14px; color: #4d525d; } .a-bubble b { display: block; font-size: 20px; line-height: 1.35; }
+        .a-reply { background: #fff; border: 1px solid var(--edge); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; } .a-reply h2 { font-size: 18px; font-weight: 600; } .a-page .a-reply .a-link { justify-content: center; }
+        .a-pickers { display: grid; gap: 12px; } .a-page .a-pickers b { font-size: 21px; }
+        .v-start .v-grown { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+
+        @keyframes aPulse { from { box-shadow: 0 0 0 0 rgba(179,55,47,.45); } to { box-shadow: 0 0 0 22px rgba(179,55,47,0); } }
+        @media (orientation: landscape) and (max-height: 560px) { .a-center { min-height: 150px; } }
+        @media (prefers-reduced-motion: reduce) { .a-page * { animation: none !important; transition: none !important; } }
+    </style>
 </head>
 <body class="antialiased selection:bg-yellow-200 selection:text-yellow-900 overflow-y-auto">
     <div id="root"></div>
@@ -1162,7 +1227,7 @@
         // `ll_frames_v1`, audio in IndexedDB, `ll_settings`, admin keys) is NOT
         // namespaced. nsKey appends the active profile id to a base key; with no active
         // profile set yet it returns the bare key (matching pre-migration behaviour).
-        const PROFILE_NS_KEYS = ['ll_stats', 'll_stickers', 'll_missed_words', 'll_kid_lang_v2', 'll_kid_nav_v1', 'll_exposures', 'll_today'];
+        const PROFILE_NS_KEYS = ['ll_stats', 'll_stickers', 'll_missed_words', 'll_kid_lang_v2', 'll_kid_nav_v1', 'll_exposures', 'll_today', 'll_adult_v1'];
         const getActiveProfileId = () => { try { return localStorage.getItem('ll_active_profile_v1') || null; } catch (e) { return null; } };
         const nsKey = (base) => { const pid = getActiveProfileId(); return pid ? base + ':' + pid : base; };
 
@@ -2155,7 +2220,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.16.0';
+        const APP_VERSION = '2.17.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -2467,8 +2532,8 @@
                 const handlePop = () => {
                     // Let the Kid Zone step back one view first; only return to the
                     // landing screen when there is nothing left to step back through
-                    if (modeRef.current === 'kid_dashboard' && kidBackRef.current && kidBackRef.current()) {
-                        window.history.pushState({ mode: 'kid_dashboard' }, '');
+                    if ((modeRef.current === 'kid_dashboard' || modeRef.current === 'adult') && kidBackRef.current && kidBackRef.current()) {
+                        window.history.pushState({ mode: modeRef.current }, '');
                         return;
                     }
                     if (modeRef.current !== 'landing') {
@@ -2505,7 +2570,7 @@
                 // Restore where the user was when they left the app. This runs in an
                 // effect AFTER words have been loaded above (never during useState).
                 const savedMode = localStorage.getItem('ll_nav_mode');
-                if (savedMode === 'parent' || savedMode === 'kid_dashboard') {
+                if (savedMode === 'parent' || savedMode === 'kid_dashboard' || savedMode === 'adult') {
                     window.history.pushState({ mode: savedMode }, '');
                     setMode(savedMode);
                 }
@@ -3154,6 +3219,7 @@
                             syncState={syncState} availableAudioKeys={availableAudioKeys} audioMigrated={audioMigrated} cloudAudioKeys={cloudAudioKeys}
                             profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} addProfile={addProfile} renameProfile={renameProfile} deleteProfile={deleteProfile}
                             onBack={() => setModeWithHistory('landing')} />}
+                        {mode === 'adult' && <AdultZone words={words} frames={frames} playAudio={handleAudioPlay} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} settings={settings} cloudAudioKeys={cloudAudioKeys} />}
                         {mode === 'kid_dashboard' && <KidZone words={words} frames={frames} playAudio={handleAudioPlay} setMode={setModeWithHistory} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} theme={theme} stickers={stickers} setStickers={setStickers} stats={stats} updateStats={updateStats} settings={settings} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} cloudAudioKeys={cloudAudioKeys} />}
                     </div>
                 </div>
@@ -3201,6 +3267,7 @@
                         <h1>Little Linguist</h1>
                         <p className="v-start-sub">Yoruba and Gungbe, a little every day</p>
                         <button className="v-big" onClick={() => { localStorage.removeItem(nsKey('ll_kid_nav_v1')); setMode('kid_dashboard'); }}><VIcon name="play" size={28} />Let's play</button>
+                        <button className="v-grown" onClick={() => setMode('adult')}>For adult learners</button>
                         <div className="v-worlds" role="group" aria-label="Choose your world">
                             <button onClick={() => changeTheme('boy')} aria-pressed={currentTheme === 'boy'} className={currentTheme === 'boy' ? 'on' : ''}><i style={{ '--w': '#2f73e0' }} />Adventure</button>
                             <button onClick={() => changeTheme('girl')} aria-pressed={currentTheme === 'girl'} className={currentTheme === 'girl' ? 'on' : ''}><i style={{ '--w': '#d13a72' }} />Magical</button>
@@ -5251,9 +5318,11 @@
             };
             return { reward, sticker, clearSticker: () => setSticker(null) };
         };
-        const vCheer = (big) => { if (typeof confetti === 'function') confetti({ particleCount: big ? 150 : 50, spread: big ? 100 : 65, startVelocity: big ? 45 : 32, origin: { y: 0.6 }, disableForReducedMotion: true, colors: ['#ffc53d', '#2f73e0', '#d13a72', '#0c8a7c', '#7a56d8'] }); };
+        const vCheer = (big) => { if (!vGrown.on && typeof confetti === 'function') confetti({ particleCount: big ? 150 : 50, spread: big ? 100 : 65, startVelocity: big ? 45 : 32, origin: { y: 0.6 }, disableForReducedMotion: true, colors: ['#ffc53d', '#2f73e0', '#d13a72', '#0c8a7c', '#7a56d8'] }); };
 
-        const VDone = ({ gameId, onAgain, onBack }) => {
+        // Adults share some games, but get no stars, stickers or confetti.
+        const VDone = (props) => vGrown.on ? <div className="a-page"><ATop onBack={props.onBack} title="Finished" /><p className="a-lead">Nicely done. A few minutes often is better than a long time once.</p><button className="a-main" onClick={props.onBack}>Finish</button><button className="a-link" onClick={props.onAgain}>Play again</button></div> : <VKidDone {...props} />;
+        const VKidDone = ({ gameId, onAgain, onBack }) => {
             const [day] = useState(() => vMarkDone(gameId));
             const lit = Math.min(V_STARS, day.done.length);
             useEffect(() => { vCheer(true); vSound.good(); }, []);
@@ -5909,6 +5978,339 @@
                         </button>
                     ))}
                     <div className="v-cards"><VRow icon="book" color="#7a56d8" name="Books and films" note="Stories your family has added" onClick={onShelf} /></div>
+                </div>
+            );
+        };
+
+        // ═════════════════════════════════════════════════════════════════
+        // THE ADULT SIDE (v2.17.0). Calm and plain. One short session a day: hear a few
+        // phrases, say them, then use them in a conversation. Yoruba learners usually
+        // understand but do not speak, so they are asked to recall and speak; Gungbe
+        // learners start from nothing, so the words are shown first. The learner can switch.
+        // Everything is a RECORDED line, by id. Styles are in <style id="adult-css">.
+        // Nothing here marks pronunciation: they compare themselves with the recording.
+        // ═════════════════════════════════════════════════════════════════
+        const vGrown = { on: false };   // true while an adult is using a shared game
+        const A_TOPICS = [
+            { id: 'elders', name: 'Elders', full: 'Greetings and elders', icon: 'people' },
+            { id: 'family', name: 'Family', full: 'Family and phone calls', icon: 'phone' },
+            { id: 'food', name: 'Food', full: 'Food and market', icon: 'basket' },
+            { id: 'friends', name: 'Friends', full: 'Everyday life and friends', icon: 'cup' }
+        ];
+        const A_W = 'sf_xmqqoru502xx_';
+        // say = lines to learn. hear = lines to understand only (an elder says them to you).
+        // talk = who you speak with; ['them', id] is their line, ['you', id, cue] is yours.
+        const A_UNITS = [
+            { id: 'greet', topic: 'elders', title: 'Greeting an elder', say: ['318', '329', '323'], hear: ['328', '342'],
+                talk: { who: 'Grandma', scene: 'You visit Grandma in the morning.', turns: [['you', '318', 'Greet her first. It is morning.'], ['them', '328'], ['you', '329', 'Tell her you are fine.'], ['them', '342'], ['you', '323', 'Thank her.']] } },
+            { id: 'polite', topic: 'elders', title: 'Good manners', say: ['324', '325', '326', '327'], hear: ['353'],
+                talk: { who: 'Auntie', scene: 'Auntie is resting after a long day.', turns: [['you', '320', 'Greet her. It is evening.'], ['them', '353'], ['you', '326', 'Say yes.'], ['them', '342'], ['you', '323', 'Thank her.']] } },
+            { id: 'call', topic: 'family', title: 'A call from Mum', say: ['320', '329', '339', '321'], hear: ['351'],
+                talk: { who: 'Mum', scene: 'Your phone rings in the evening.', turns: [['you', '320', 'Greet her. It is evening.'], ['them', '328'], ['you', '329', 'Tell her you are fine.'], ['them', '351'], ['you', '323', 'Thank her.'], ['them', '321'], ['you', '321', 'Say good night.']] } },
+            { id: 'hungry', topic: 'food', title: 'Hungry and thirsty', say: ['337', '338', '336'], hear: ['237', '342'],
+                talk: { who: 'Auntie', scene: 'You arrive at Auntie\'s house at lunchtime.', turns: [['you', '319', 'Greet her. It is afternoon.'], ['them', '342'], ['you', '337', 'Tell her you are hungry.'], ['them', '237'], ['you', '336', 'Ask for water.'], ['you', '323', 'Thank her.']] } },
+            { id: 'plans', topic: 'friends', title: 'What I want to do', say: [A_W + 'xmqrzrq2vhmu', A_W + 'xmqs01lcknt1', A_W + 'xmqs05t5kdvh', A_W + 'xmqrzsfecpe6'], hear: ['344'],
+                talk: { who: 'A friend', scene: 'A friend sees you after class.', turns: [['them', '328'], ['you', '329', 'Say you are fine.'], ['them', A_W + 'xmqrzrq2vhmu'], ['you', '337', 'Say you are hungry.'], ['them', '344'], ['you', '326', 'Say yes.']] } },
+            { id: 'people', topic: 'family', title: 'The people at home', say: ['174', '173', '175', '176', '210'], hear: [] },
+            { id: 'market', topic: 'food', title: 'At the market', say: ['213', '126', '79', '81', '84'], hear: [] },
+            { id: 'count', topic: 'food', title: 'Counting to five', say: ['278', '279', '280', '281', '282'], hear: [] },
+            { id: 'come', topic: 'friends', title: 'Look, listen, come', say: ['344', '345', '346'], hear: ['343', '349'] }
+        ];
+        const A_KEY = 'll_adult_v1';
+        const A_GAPS = [0, 1, 2, 4, 8, 16, 32];   // days until a phrase comes back
+        const aDay = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+        const aLoad = () => ({ level: {}, cards: {}, done: {}, ...(readJson(nsKey(A_KEY), null) || {}) });
+        const aSave = (fn) => { const s = aLoad(); fn(s); writeJson(nsKey(A_KEY), s); return s; };
+        // rate: 0 not yet, 1 nearly, 2 got it. Saying it again the same day never pushes it further away.
+        const aRate = (lang, id, rate) => aSave(s => {
+            const c = s.cards[lang] = s.cards[lang] || {}, old = c[id] || { b: 0, d: 0 };
+            const b = rate === 2 ? (old.d > aDay() ? old.b : Math.min(A_GAPS.length - 1, old.b + 1)) : rate === 1 ? 1 : 0;
+            c[id] = { b, d: aDay() + A_GAPS[b] };
+        });
+        const aDue = (s, lang) => Object.entries((s.cards || {})[lang] || {}).filter(([, c]) => c.d <= aDay()).sort((a, b) => a[1].d - b[1].d).map(([id]) => id);
+        const aCode = (lang) => lang === 'yoruba' ? 'yo' : 'guw';
+
+        const AIcon = ({ name, size = 22 }) => {
+            const own = { people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6', phone: 'M5 4h4l1.6 4.4-2.3 1.6a12 12 0 0 0 5.7 5.7l1.6-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z', cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20' }[name];
+            return own ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={own} /></svg> : <VIcon name={name} size={size} />;
+        };
+        const ATop = ({ onBack, title, at, of }) => (
+            <div className="a-top"><button className="a-round" onClick={onBack} aria-label="Back"><VIcon name="back" size={22} /></button>
+                {of ? <div className="a-bar" role="img" aria-label={'Step ' + (at + 1) + ' of ' + of}><i style={{ width: Math.round((at + 1) / of * 100) + '%' }} /></div> : <h1>{title}</h1>}</div>
+        );
+        const ASound = ({ onClick, label = 'Hear it' }) => <button className="a-sound" onClick={onClick}><VIcon name="sound" size={20} />{label}</button>;
+
+        // Record yourself, hear yourself, then the family's recording. Kept only until the
+        // next one, never saved or sent.
+        const ARecorder = ({ onHeard, hear, first }) => {
+            const alive = useAlive();
+            const [state, setState] = useState('ready');  // ready, recording, playing, done, blocked
+            const rec = useRef(null), stream = useRef(null), mine = useRef(null), timer = useRef(null);
+            const free = () => { clearTimeout(timer.current); if (stream.current) { stream.current.getTracks().forEach(t => t.stop()); stream.current = null; } };
+            useEffect(() => () => { free(); if (mine.current) URL.revokeObjectURL(mine.current); }, []);
+            const compare = async () => {
+                setState('playing');
+                playback.stop(); playback.url(mine.current);
+                await new Promise(r => { const a = playback.audio; if (!a) return r(); a.onended = r; a.onpause = r; a.onerror = r; setTimeout(r, 9000); });
+                if (!alive.current) return;
+                onHeard(); await vWait(300); if (!alive.current) return;
+                await hear();
+                if (alive.current) setState('done');
+            };
+            const stop = () => { clearTimeout(timer.current); try { if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); } catch (e) { free(); } };
+            const start = async () => {
+                playback.stop();
+                try {
+                    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    if (!alive.current) { s.getTracks().forEach(t => t.stop()); return; }
+                    stream.current = s;
+                    const r = new MediaRecorder(s), chunks = [];
+                    r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+                    r.onstop = () => {
+                        free(); if (!alive.current) return;
+                        if (!chunks.length) { setState('ready'); return; }
+                        if (mine.current) URL.revokeObjectURL(mine.current);
+                        mine.current = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/webm' }));
+                        compare();
+                    };
+                    rec.current = r; r.start(); setState('recording');
+                    timer.current = setTimeout(stop, 8000);
+                } catch (e) { free(); if (alive.current) setState('blocked'); }
+            };
+            return (
+                <div className="a-rec">
+                    {state === 'blocked'
+                        ? <button className="a-main" onClick={async () => { onHeard(); await hear(); }}>I said it, let me check</button>
+                        : <button className={'a-mic' + (state === 'recording' ? ' on' : '')} disabled={state === 'playing'} onClick={state === 'recording' ? stop : start} aria-label={state === 'recording' ? 'Stop recording' : 'Record yourself'}><VIcon name={state === 'recording' ? 'stop' : 'mic'} size={34} /></button>}
+                    <p role="status">{{ ready: first || 'Tap and say it', recording: 'Recording. Tap to stop', playing: 'You, then the recording', done: 'Tap to try again', blocked: 'The microphone is off, so say it out loud' }[state]}</p>
+                    {state === 'done' && <ASound onClick={compare} label="Hear both again" />}
+                </div>
+            );
+        };
+
+        // One phrase to say. "show" = the words are visible from the start.
+        const ASay = ({ w, lang, hear, show, onRate }) => {
+            const [open, setOpen] = useState(show);
+            const [tried, setTried] = useState(false);
+            useEffect(() => { if (!show) return; const t = setTimeout(hear, 400); return () => clearTimeout(t); }, []);
+            return (
+                <div className="a-step">
+                    <div className="a-card a-center">
+                        <small>How do you say</small><h2>{w.english}</h2>
+                        {open ? <><p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p><ASound onClick={hear} /></>
+                            : <button className="a-link" onClick={() => { setOpen(true); setTried(true); hear(); }}>Show me</button>}
+                    </div>
+                    <ARecorder hear={hear} onHeard={() => { setOpen(true); setTried(true); }} />
+                    <div className={'a-rate' + (tried ? '' : ' wait')} role="group" aria-label="How did it go?">
+                        {tried ? [['Not yet', 0], ['Nearly', 1], ['Got it', 2]].map(([t, r]) => <button key={r} onClick={() => onRate(r)}>{t}</button>) : <button onClick={() => onRate(null)}>Skip</button>}
+                    </div>
+                </div>
+            );
+        };
+        // New to it: the words, their meaning and the sound.
+        const AMeet = ({ w, lang, hear, note, onNext }) => {
+            useEffect(() => { const t = setTimeout(hear, 400); return () => clearTimeout(t); }, []);
+            return (
+                <div className="a-step">
+                    <div className="a-card a-center"><small>{note}</small><p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p><h2>{w.english}</h2><ASound onClick={hear} label="Hear it again" /></div>
+                    <button className="a-main" onClick={onNext}>Next</button>
+                </div>
+            );
+        };
+        // Hear it, choose what it means.
+        const AMean = ({ w, others, lang, hear, onNext }) => {
+            const [opts] = useState(() => vShuffle([w, ...others]));
+            const [wrong, setWrong] = useState([]), [right, setRight] = useState(false);
+            useEffect(() => { const t = setTimeout(hear, 400); return () => clearTimeout(t); }, []);
+            const pick = (o) => { if (right) return; if (o.id === w.id) setRight(true); else setWrong([...wrong, o.id]); hear(); };
+            return (
+                <div className="a-step">
+                    <div className="a-card a-center"><small>What does this mean?</small><button className="a-bigsound" onClick={hear} aria-label="Hear it again"><VIcon name="sound" size={34} /></button>{right && <p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p>}</div>
+                    <div className="a-opts">{opts.map(o => { const ok = right && o.id === w.id, no = wrong.includes(o.id); return <button key={o.id} disabled={no || (right && !ok)} className={ok ? 'ok' : no ? 'no' : ''} onClick={() => pick(o)}>{o.english}{ok && <VIcon name="check" size={20} />}</button>; })}</div>
+                    <button className="a-main" disabled={!right} onClick={onNext}>Next</button>
+                </div>
+            );
+        };
+        // The conversation. New learners choose a reply; the rest say it first, then check.
+        const ATalk = ({ talk, find, lang, hearId, choose, pool, onNext }) => {
+            const alive = useAlive();
+            const [at, setAt] = useState(0), [mean, setMean] = useState([]), [busy, setBusy] = useState(false), [said, setSaid] = useState(false), [wrong, setWrong] = useState([]);
+            const end = useRef(null);
+            const turn = talk.turns[at], w = turn && find(turn[1]);
+            const go = () => { setSaid(false); setWrong([]); setAt(a => a + 1); };
+            useEffect(() => {
+                if (!turn || turn[0] !== 'them') return;
+                let on = true;
+                (async () => {
+                    await vWait(700); if (!on) return;
+                    setBusy(true); await hearId(turn[1]); if (!on || !alive.current) return;
+                    setBusy(false); await vWait(400); if (on && alive.current) go();
+                })();
+                return () => { on = false; };
+            }, [at]);
+            const opts = useMemo(() => turn && turn[0] === 'you' && choose ? vShuffle([w, ...vOthers(w, pool, 2, lang)]) : [], [at]);
+            const shown = talk.turns.slice(0, at + (turn && (turn[0] === 'them' ? busy : said) ? 1 : 0));
+            useEffect(() => { if (shown.length && end.current && end.current.scrollIntoView) end.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [shown.length, at]);
+            const pick = async (o) => {
+                if (said) return;
+                if (o.id !== w.id) { setWrong([...wrong, o.id]); return; }
+                setSaid(true); await hearId(w.id); if (!alive.current) return;
+                await vWait(300); if (alive.current) go();
+            };
+            return (
+                <div className="a-step a-talk">
+                    <p className="a-scene">{talk.scene}</p>
+                    <div className="a-chat" aria-live="polite">
+                        {shown.map(([who, id], i) => {
+                            const p = find(id), open = choose || who === 'you' || mean.includes(i);
+                            return <button key={i} className={'a-bubble ' + who} onClick={() => { hearId(id); if (!open) setMean([...mean, i]); }}><small>{who === 'them' ? talk.who : 'You'}</small><b lang={aCode(lang)}>{toNFC(p[lang])}</b><span>{open ? p.english : 'Tap for the meaning'}</span></button>;
+                        })}
+                    </div>
+                    {turn && turn[0] === 'you' && !(choose && said) && (
+                        <div className="a-reply"><h2>{turn[2]}</h2>
+                            {choose ? <div className="a-opts">{opts.map(o => <button key={o.id} className={wrong.includes(o.id) ? 'no' : ''} disabled={wrong.includes(o.id)} onClick={() => pick(o)} lang={aCode(lang)}>{toNFC(o[lang])}</button>)}</div>
+                                : <><ARecorder key={at} first="Say your reply" hear={() => hearId(w.id)} onHeard={() => setSaid(true)} />
+                                    {said ? <button className="a-main" onClick={go}>Carry on</button> : <button className="a-link" onClick={() => { setSaid(true); hearId(w.id); }}>Show me</button>}</>}
+                        </div>)}
+                    {!turn && <div className="a-reply"><h2>You held a conversation.</h2><button className="a-main" onClick={onNext}>Next</button><button className="a-link" onClick={() => { setMean([]); setAt(0); }}>Do it again</button></div>}
+                    <i ref={end} />
+                </div>
+            );
+        };
+
+        const ASession = ({ unit, review, lang, find, hearId, isNew, pool, onBack, onDone }) => {
+            const steps = useMemo(() => {
+                if (review) return review.map(id => ({ k: 'say', id }));
+                const learn = unit.say.filter(find), hear = unit.hear.filter(find), out = [];
+                if (isNew) {
+                    learn.forEach(id => { out.push({ k: 'meet', id }); out.push({ k: 'say', id }); });
+                    hear.forEach(id => out.push({ k: 'meet', id, hear: true }));
+                    vShuffle([...learn, ...hear]).slice(0, 4).forEach(id => out.push({ k: 'mean', id }));
+                } else {
+                    learn.forEach(id => { out.push({ k: 'mean', id }); out.push({ k: 'say', id }); });
+                    hear.forEach(id => out.push({ k: 'mean', id }));
+                }
+                if (unit.talk && unit.talk.turns.every(t => find(t[1]))) out.push({ k: 'talk' });
+                return out;
+            }, []);
+            const [n, setN] = useState(0);
+            const [rated, setRated] = useState({});
+            const step = steps[n], w = step && step.id && find(step.id), finished = n >= steps.length;
+            const next = () => { window.scrollTo(0, 0); setN(n + 1); };
+            useEffect(() => { if (finished && unit) aSave(s => { (s.done[lang] = s.done[lang] || {})[unit.id] = aDay(); }); }, [finished]);
+            const others = useMemo(() => w ? vOthers(w, (unit ? [...unit.say, ...unit.hear].map(find).filter(Boolean) : []).concat(pool), 2, lang) : [], [n]);
+            if (finished) {
+                const said = Object.keys(rated);
+                return (
+                    <div className="a-page"><ATop onBack={onDone} title={review ? 'Review done' : 'Well done'} />
+                        <p className="a-lead">{said.length ? 'You practised saying ' + said.length + (said.length === 1 ? ' phrase' : ' phrases') + '. They will come back in Quick review before you forget them.' : 'You have finished this one.'}</p>
+                        {said.length > 0 && <div className="a-list">{said.map(id => <button key={id} onClick={() => hearId(id)}><span><b lang={aCode(lang)}>{toNFC(find(id)[lang])}</b><small>{find(id).english}</small></span><em>{['Not yet', 'Nearly', 'Got it'][rated[id]]}</em></button>)}</div>}
+                        <button className="a-main" onClick={onDone}>Finish</button></div>
+                );
+            }
+            const hear = () => hearId(step.id);
+            return (
+                <div className="a-page"><ATop onBack={onBack} at={n} of={steps.length} />
+                    {step.k === 'meet' && <AMeet key={n} w={w} lang={lang} hear={hear} note={step.hear ? 'You will hear this' : 'New phrase'} onNext={next} />}
+                    {step.k === 'mean' && <AMean key={n} w={w} others={others} lang={lang} hear={hear} onNext={next} />}
+                    {step.k === 'say' && <ASay key={n} w={w} lang={lang} hear={hear} show={isNew && !review} onRate={(r) => { if (r !== null) { aRate(lang, step.id, r); setRated({ ...rated, [step.id]: r }); } next(); }} />}
+                    {step.k === 'talk' && <ATalk key={n} talk={unit.talk} find={find} lang={lang} hearId={hearId} choose={isNew} pool={pool} onNext={next} />}
+                </div>
+            );
+        };
+
+        const APhrases = ({ units, all, lang, find, hearId, start }) => {
+            const [q, setQ] = useState('');
+            const flat = (s) => vPlain(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const want = flat(q.trim());
+            const hits = want.length > 1 ? all.filter(w => flat(w.english).includes(want) || flat(w[lang]).includes(want)).slice(0, 40) : null;
+            const row = (w) => <button key={w.id} onClick={() => hearId(w.id)}><span><b lang={aCode(lang)}>{toNFC(w[lang])}</b><small>{w.english}</small></span><VIcon name="sound" size={20} /></button>;
+            return (
+                <><h1 className="a-title">Phrases</h1>
+                    <label className="a-search"><AIcon name="search" size={20} /><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search words and phrases" aria-label="Search words and phrases" /></label>
+                    {hits ? (hits.length ? <div className="a-list">{hits.map(row)}</div> : <p className="a-lead">Nothing recorded matches that yet.</p>)
+                        : A_TOPICS.map(t => { const mine = units.filter(u => u.topic === t.id); return mine.length > 0 && <section key={t.id}><h2 className="a-sub">{t.full}</h2>{mine.map(u => <div key={u.id}><div className="a-unit"><b>{u.title}</b><button className="a-link" onClick={() => start(u)} aria-label={'Practise ' + u.title}>Practise</button></div><div className="a-list">{[...u.say, ...u.hear].map(find).filter(Boolean).map(row)}</div></div>)}</section>; })}
+                </>
+            );
+        };
+
+        const AdultZone = ({ words, frames, playAudio, registerBack, goHome, settings, cloudAudioKeys }) => {
+            const [data, setData] = useState(aLoad);
+            const [lang, setLangRaw] = useState(() => aLoad().lang || null);
+            const [tab, setTab] = useState('today');
+            const [view, setView] = useState(null);   // null, or { k: 'session' | 'review' | 'topic' | 'game', ... }
+            const [stored, setStored] = useState(new Set()), [online, setOnline] = useState(navigator.onLine !== false);
+            useEffect(() => { const on = () => setOnline(true), off = () => setOnline(false); window.addEventListener('online', on); window.addEventListener('offline', off); return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); }; }, []);
+            useEffect(() => { getStoredAudioKeys().then(k => setStored(new Set(k))).catch(() => {}); }, [lang, words, online]);
+            vGrown.on = true;
+            useEffect(() => { vGrown.on = true; document.documentElement.setAttribute('data-world', 'adult'); return () => { vGrown.on = false; playback.stop(); }; }, []);
+            useEffect(() => { window.scrollTo(0, 0); return () => playback.stop(); }, [view, tab]);
+            const close = () => { setData(aLoad()); setView(null); };
+            const back = useRef(null);
+            back.current = () => { if (view) { close(); return true; } if (tab !== 'today') { setTab('today'); return true; } return false; };
+            useEffect(() => { registerBack(() => back.current()); return () => registerBack(null); }, []);
+            const setLang = (l) => { setLangRaw(l); setData(aSave(s => { s.lang = l; })); };
+            const keys = useMemo(() => new Set([...stored, ...(online ? (cloudAudioKeys || []) : [])]), [stored, cloudAudioKeys, online]);
+            const all = useMemo(() => lang ? [...words.filter(w => w.category !== PRAISE_CATEGORY), ...vPhrases(frames)].filter(w => keys.has(w.id + '_' + lang) && (w[lang] || '').trim()) : [], [words, frames, keys, lang]);
+            const byId = useMemo(() => new Map(all.map(w => [w.id, w])), [all]);
+            const find = (id) => byId.get(id);
+            const hearId = (id) => vPlay(playAudio, id, lang);
+
+            if (!lang) return (
+                <div className="a-page"><ATop onBack={goHome} title="Which language?" />
+                    <div className="a-pickers">{[['yoruba', 'Yoruba', 'I hear it, but I want to speak it'], ['gungbe', 'Gungbe', 'I am starting from the beginning']].map(([id, name, note]) => <button key={id} className="a-card" onClick={() => setLang(id)}><b>{name}</b><small>{note}</small></button>)}</div>
+                    <p className="a-lead">You can change the language and your level at any time.</p></div>
+            );
+            const isNew = (data.level[lang] || (lang === 'yoruba' ? 'some' : 'new')) === 'new';
+            const units = A_UNITS.filter(u => u.say.filter(find).length >= 3);
+            const talks = (u) => !!u.talk && u.talk.turns.every(t => find(t[1]));
+            const done = data.done[lang] || {}, doneToday = Object.values(done).includes(aDay());
+            const today = units.find(u => !done[u.id]) || units.slice().sort((a, b) => done[a.id] - done[b.id])[0];
+            const due = aDue(data, lang).filter(find);
+            // Wrong answers come from these lessons only, so a choice is never a random animal.
+            // Phrases are set against phrases, single words against single words.
+            const poolOf = (unit) => [...new Set(units.filter(u => !unit || !!u.talk === !!unit.talk).flatMap(u => [...u.say, ...u.hear]))].map(find).filter(Boolean);
+            const start = (unit) => setView({ k: 'session', unit });
+            const common = { lang, find, hearId, isNew, pool: poolOf(view && view.unit), onBack: close, onDone: () => { close(); setTab('today'); } };
+            const plain = all.filter(w => !w.clip);
+            if (view && view.k === 'session') return <ASession key={view.unit.id} unit={view.unit} {...common} />;
+            if (view && view.k === 'review') return <ASession key="review" review={view.ids} {...common} />;
+            if (view && view.k === 'game') {
+                const Game = { g_first: GameFirstLetter, g_find: GameFindWord, g_build: GameBuild, g_drum: GameDrum }[view.id];
+                return <Game words={plain} frames={frames} lang={lang} playAudio={playAudio} audioKeys={keys} settings={settings} rewards={{ reward: () => null, sticker: null, clearSticker: () => {} }} onBack={close} onDone={close} playPraise={null} />;
+            }
+            if (view && view.k === 'topic') {
+                const t = A_TOPICS.find(x => x.id === view.id);
+                return (
+                    <div className="a-page"><ATop onBack={close} title={t.full} />
+                        <div className="a-list">{units.filter(u => u.topic === t.id).map(u => <button key={u.id} onClick={() => start(u)}><span><b>{u.title}</b><small>{talks(u) ? 'Phrases and a conversation' : 'Words and phrases'}</small></span>{done[u.id] ? <em>Done</em> : <VIcon name="next" size={20} />}</button>)}</div>
+                        <p className="a-lead">More will appear here as new phrases are recorded.</p></div>
+                );
+            }
+            const hour = new Date().getHours();
+            const readable = vReadable(plain, lang).length >= 4;
+            const games = [
+                { id: 'g_build', icon: 'blocks', name: 'Make a sentence', note: 'Put the words in order', ok: vSentences(plain, lang).length >= 2 },
+                { id: 'g_find', icon: 'ear', name: 'Find the word', note: 'Hear it, find how it is written', ok: readable },
+                { id: 'g_first', icon: 'letters', name: 'First letter', note: 'Hear it, find its first letter', ok: readable },
+                { id: 'g_drum', icon: 'drum', name: 'Talking drum', note: 'Match a word to its tones', ok: readable && lang === 'yoruba' }
+            ].filter(g => g.ok);
+            return (
+                <div className="a-page a-hastabs">
+                    <div className="a-head"><button className="a-round" onClick={goHome} aria-label="Start screen"><VIcon name="back" size={22} /></button>
+                        <div className="a-lang" role="group" aria-label="Language">{[['yoruba', 'Yoruba'], ['gungbe', 'Gungbe']].map(([id, name]) => <button key={id} aria-pressed={lang === id} onClick={() => setLang(id)}>{name}</button>)}</div></div>
+                    {tab === 'today' && <>
+                        <h1 className="a-title">{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}</h1>
+                        {today ? <div className="a-today"><small>{doneToday ? 'Done for today. Ready for more?' : 'Today, about 5 minutes'}</small><h2>{today.title}</h2><p>{talks(today) ? 'Listen, say it, then talk with ' + (today.talk.who === 'A friend' ? 'a friend' : today.talk.who) : 'Listen, then say it'}</p><button onClick={() => start(today)}><VIcon name="play" size={20} />Start</button></div>
+                            : <div className="a-card"><b>Not enough recordings yet</b><small>Sessions open once the greetings are recorded in this language, or when you are back online.</small></div>}
+                        {due.length > 0 && <button className="a-card a-row" onClick={() => setView({ k: 'review', ids: due.slice(0, 10) })}><i><VIcon name="repeat" size={22} /></i><span><b>Quick review</b><small>{due.length} {due.length === 1 ? 'phrase' : 'phrases'} to refresh</small></span><VIcon name="next" size={20} /></button>}
+                        {units.length > 0 && <><h2 className="a-sub">Your topics</h2>
+                            <div className="a-topics">{A_TOPICS.map(t => { const m = units.filter(u => u.topic === t.id); return m.length > 0 && <button key={t.id} className="a-card" onClick={() => setView({ k: 'topic', id: t.id })}><i><AIcon name={t.icon} /></i><b>{t.name}</b><small>{m.filter(u => done[u.id]).length} of {m.length} done</small></button>; })}</div></>}
+                        <div className="a-level" role="group" aria-label="My level"><span>My level</span><div className="a-lang">{[['new', 'New to it'], ['some', 'I understand some']].map(([id, name]) => <button key={id} aria-pressed={isNew === (id === 'new')} onClick={() => setData(aSave(s => { s.level[lang] = id; }))}>{name}</button>)}</div></div>
+                    </>}
+                    {tab === 'phrases' && <APhrases units={units} all={all} lang={lang} find={find} hearId={hearId} start={start} />}
+                    {tab === 'games' && <><h1 className="a-title">Games</h1>{games.length ? <div className="a-list">{games.map(g => <button key={g.id} onClick={() => setView({ k: 'game', id: g.id })}><i><VIcon name={g.icon} size={22} /></i><span><b>{g.name}</b><small>{g.note}</small></span><VIcon name="next" size={20} /></button>)}</div> : <p className="a-lead">Games open once more words are recorded.</p>}</>}
+                    <nav className="a-tabs" aria-label="Sections">{[['today', 'home', 'Today'], ['phrases', 'book', 'Phrases'], ['games', 'blocks', 'Games']].map(([id, icon, name]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}><VIcon name={icon} size={24} />{name}</button>)}</nav>
                 </div>
             );
         };
