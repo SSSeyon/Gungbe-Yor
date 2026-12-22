@@ -946,10 +946,11 @@
         .v-titi { position: relative; z-index: 5; display: block; height: clamp(104px, 17dvh, 150px); aspect-ratio: 457 / 772; flex-shrink: 0; transform-origin: 50% 100%; pointer-events: none; } .v-titi img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; } .v-titi img.idle { animation: vSway 3.2s ease-in-out infinite; }
         .v-bubble { position: relative; flex: 1; min-width: 0; max-width: 420px; align-self: center; margin-left: 14px; display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border-radius: 24px; padding: 12px 12px 12px 18px; box-shadow: var(--lift); transition: transform .12s; } .v-bubble::before { content: ''; position: absolute; left: -7px; top: 50%; width: 18px; height: 18px; margin-top: -9px; background: #fff; border-radius: 4px; transform: rotate(45deg); }
         .v-bubble span { flex: 1; min-width: 0; } .v-bubble small { display: block; font-size: 14px; font-weight: 700; color: var(--soft); } .v-bubble b { display: block; font-size: 20px; font-weight: 800; line-height: 1.15; } .v-bubble i { width: 52px; height: 52px; border-radius: 50%; background: var(--a); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .v-picks { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(130px, 1fr); gap: 14px; max-height: 760px; }
+        .v-picks { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(124px, 1fr); gap: 14px; max-height: 760px; }
         .v-pick { position: relative; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: var(--lift); display: flex; flex-direction: column; transition: transform .12s, box-shadow .2s; } .v-pick:active { transform: scale(.97); } .v-pick.is-on { box-shadow: 0 0 0 4px var(--c), var(--lift); }
         .v-pick > img { flex: 1 1 0px; width: 100%; height: 0; min-height: 0; contain: size; object-fit: cover; display: block; } .v-pick b { flex-shrink: 0; width: 100%; text-align: center; padding: 6px 8px 9px; font-size: 21px; line-height: 1.2; font-weight: 800; color: var(--c, var(--ink)); }
-        .v-pick-stars { background: #fff8e2; } .v-pick-stars .v-stars { flex: 1; align-items: center; justify-content: center; width: 100%; } .v-pick-stars .v-stars i { color: #e6dcbd; } .v-pick-stars .v-stars i.on { color: #ffb81c; }
+        .v-home .v-top { align-items: flex-start; } .v-topright { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; position: relative; z-index: 6; } .v-mystars { min-height: 44px; padding: 0 12px; border-radius: 22px; display: inline-flex; align-items: center; } .v-mystars:active { background: rgba(255,184,28,.18); } .v-home .v-hello { margin-top: -34px; } .v-home .v-bubble { align-self: flex-end; margin-bottom: 4px; }
+        .v-pick:first-child { grid-column: span 2; }
         .v-grow { position: fixed; z-index: 50; overflow: hidden; } .v-grow img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .v-enter { animation: vFade .3s ease; }
         .v-hero { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 28px; overflow: hidden; box-shadow: var(--lift); text-align: left; transition: transform .12s; }
@@ -1044,7 +1045,7 @@
             .v-choices { grid-template-columns: 1fr 1fr; max-width: 720px; } .v-cards { gap: 16px; }
         }
         @media (orientation: landscape) {
-            .v-home { height: 100dvh; } .v-homebody { flex-direction: row; gap: 24px; } .v-hello { width: 25%; flex-direction: column-reverse; align-items: center; justify-content: flex-start; padding: 0; gap: 18px; } .v-titi { height: min(46dvh, 340px); } .v-bubble { flex: 0 0 auto; width: 100%; margin: 0; align-self: center; } .v-bubble::before { left: 50%; top: auto; bottom: -7px; margin: 0 0 0 -9px; }
+            .v-home { height: 100dvh; } .v-home .v-hello { margin-top: 0; } .v-home .v-bubble { align-self: center; margin-bottom: 0; } .v-homebody { flex-direction: row; gap: 24px; } .v-hello { width: 25%; flex-direction: column-reverse; align-items: center; justify-content: flex-start; padding: 0; gap: 18px; } .v-titi { height: min(46dvh, 340px); } .v-bubble { flex: 0 0 auto; width: 100%; margin: 0; align-self: center; } .v-bubble::before { left: 50%; top: auto; bottom: -7px; margin: 0 0 0 -9px; }
             .v-picks { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); max-height: 680px; }
             .v-split { grid-template-columns: 1fr 1fr; align-items: start; } .v-cover { max-width: 760px; aspect-ratio: 16 / 8; }
             .v-story { flex-direction: row; } .v-stagebox { flex: 0 0 58%; width: 58%; height: 100%; } .v-caption { padding-bottom: 110px; justify-content: center; } .v-bars { position: absolute; top: 20px; right: 20px; width: calc(42% - 40px); } .v-turn { position: absolute; right: 0; bottom: 0; width: 42%; }
@@ -1054,7 +1055,7 @@
         }
         @media (orientation: landscape) and (max-height: 560px) {
             .v-story .v-caption { padding-top: 34px; gap: 8px; } .v-storyline { font-size: 20px; } .v-speech { padding: 6px 18px 8px; } .v-speech-words { font-size: 26px; } .v-turn-next { width: 64px; height: 64px; } .v-turn-btn { width: 54px; height: 54px; } .v-story .v-caption { padding-bottom: 88px; } .v-film { aspect-ratio: auto; height: calc(100dvh - 215px); } .v-game .v-ear-big { width: 70px; height: 70px; } .v-game .v-stack { gap: 6px; }
-            .v-prompt { min-height: 90px; padding: 0 0 12px; } .v-emoji-big { font-size: 66px; } .v-top { margin-bottom: 8px; } .v-home { padding-bottom: 12px; } .v-homebody { gap: 16px; } .v-picks { gap: 10px; } .v-pick b { font-size: 17px; padding: 3px 6px 5px; } .v-hello { gap: 10px; } .v-bubble { padding: 8px 8px 8px 12px; } .v-bubble small { display: none; } .v-bubble b { font-size: 16px; } .v-bubble i { width: 40px; height: 40px; } .v-titi { height: 44dvh; }
+            .v-prompt { min-height: 90px; padding: 0 0 12px; } .v-emoji-big { font-size: 66px; } .v-top { margin-bottom: 8px; } .v-home { padding-bottom: 12px; } .v-topright { flex-direction: row-reverse; align-items: center; gap: 8px; } .v-homebody { gap: 16px; } .v-picks { gap: 10px; } .v-pick b { font-size: 17px; padding: 3px 6px 5px; } .v-hello { gap: 10px; } .v-bubble { padding: 8px 8px 8px 12px; } .v-bubble small { display: none; } .v-bubble b { font-size: 16px; } .v-bubble i { width: 40px; height: 40px; } .v-titi { height: 44dvh; }
             .v-game .v-cols-1:has(.v-film) { grid-template-columns: 1fr 1fr; max-width: 640px; } .v-start-sub { margin-bottom: 14px; } .v-start h1 { font-size: 32px; } .v-choice img { height: 130px; } .v-choose h1 { margin: 0 0 12px; } .v-echo-clip { width: 240px; } .v-done h2 { margin: 10px 0 4px; font-size: 28px; } .v-done-clip { width: 200px; } .v-done p { margin: 4px 0 10px; }
         }
         @keyframes vFade { from { opacity: 0; } } @keyframes vSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-3px); } } @keyframes vIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } @keyframes vShine { to { background-position: -220% 0; } } @keyframes vHop { 40% { transform: scale(1.05); } }
@@ -2147,7 +2148,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.15.0';
+        const APP_VERSION = '2.15.1';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -5092,11 +5093,11 @@
         // Each card shows what she will DO there. `at` is the part of the picture to keep
         // when it is cropped.
         const V_AREAS = [
-            { id: 'read', name: 'Read', art: 'art/card-read.webp', at: '50% 78%', color: '#2f73e0' },
             { id: 'stories', name: 'Stories', art: 'art/card-stories.webp', at: '40% 62%', color: '#7a56d8' },
             { id: 'listen', name: 'Listen', art: 'art/card-listen.webp', at: '50% 22%', color: '#d13a72' },
             { id: 'words', name: 'Words', art: 'art/card-words.webp', at: '50% 74%', color: '#b85a08' },
-            { id: 'talk', name: 'Talk', art: 'art/card-talk.webp', at: '50% 42%', color: '#0c8a7c' }
+            { id: 'talk', name: 'Talk', art: 'art/card-talk.webp', at: '50% 42%', color: '#0c8a7c' },
+            { id: 'games', name: 'Games', art: 'art/clip-play.webp', at: '48% 50%', color: '#3f7d20' }
         ];
         const VLang = ({ lang, onLang }) => (
             <div className="v-seg" role="group" aria-label="Language">{[['yoruba', 'Yoruba'], ['gungbe', 'Gungbe']].map(([id, name]) => <button key={id} aria-pressed={lang === id} className={lang === id ? 'on' : ''} onClick={() => { if (lang !== id) { vSound.tap(); onLang(id); } }}>{name}</button>)}</div>
@@ -5158,7 +5159,8 @@
             }, [going]);
             return (
                 <div className="v-page v-home">
-                    <div className="v-top"><button className="v-chip" onClick={onHome} aria-label="Start screen"><VIcon name="back" /></button><VLang lang={lang} onLang={onLang} /></div>
+                    <div className="v-top"><button className="v-chip" onClick={onHome} aria-label="Start screen"><VIcon name="back" /></button><div className="v-topright"><VLang lang={lang} onLang={onLang} />
+                        <button className="v-mystars" onClick={() => { if (busy.current) return; vSound.tap(); onStickers(); }} aria-label={'My stars: ' + lit + ' of ' + V_STARS + ' today. ' + stickerCount + ' stickers'}><VStars lit={lit} size={26} /></button></div></div>
                     <div className="v-homebody">
                         <div className="v-hello">
                             <span className="v-titi" ref={titi}><img className={going ? '' : 'idle'} src={'art/titi-' + (going || all ? 'jump' : 'wave') + '.webp'} alt="Titi" /></span>
@@ -5172,9 +5174,6 @@
                                     <img src={a.art} alt="" style={{ objectPosition: a.at }} /><b>{a.name}</b>
                                 </button>
                             ))}
-                            <button className="v-pick v-pick-stars" onClick={() => { if (busy.current) return; vSound.tap(); onStickers(); }} aria-label={'My stars. ' + stickerCount + ' stickers'}>
-                                <VStars lit={lit} size={28} /><b>My stars</b>
-                            </button>
                         </div>
                     </div>
                     {going && going.box && <div className="v-grow" ref={grow} style={going.box}><img src={going.a.art} alt="" style={{ objectPosition: going.a.at }} /></div>}
@@ -5183,25 +5182,27 @@
         };
 
         // ── INSIDE AN AREA: two or three big things to do ─────────────────
+        // Listening, understanding and speaking come first: children are not taught to read or
+        // write the language here. "First letter" (g_first), "Find the word" (g_find) and
+        // "Make a sentence" (g_build) need reading, so they are kept for the adult side and not offered to children.
         const V_ACTIVITIES = {
-            read: [
-                { id: 'g_first', icon: 'letters', name: 'First letter', note: 'Hear a word, find its first letter' },
-                { id: 'g_find', icon: 'ear', name: 'Find the word', note: 'Hear a word, find how it is written' },
-                { id: 'g_read', icon: 'eye', name: 'Read it', note: 'Read a word, find its picture' }
+            games: [
+                { id: 'categories_quiz', icon: 'picture', name: 'Picture game', note: 'Hear a word, find the picture' },
+                { id: 'g_basket', icon: 'basket', name: 'Fill the basket', note: 'Listen and pick the right things' },
+                { id: 'g_watch', icon: 'film', name: 'Which one?', note: 'Hear a sentence, find the clip' },
+                { id: 'g_drum', icon: 'drum', name: 'Talking drum', note: 'Which word is the drum saying?' }
             ],
             words: [
-                { id: 'g_basket', icon: 'basket', name: 'Fill the basket', note: 'Listen and pick the right things' },
                 { id: 'categories_learn', icon: 'cards', name: 'Word cards', note: 'All the words, by topic' },
-                { id: 'categories_quiz', icon: 'picture', name: 'Picture game', note: 'Find the picture, by topic' }
+                { id: 'g_read', icon: 'eye', name: 'Read it', note: 'Hear and see a word, find its picture' },
+                { id: 'g_basket', icon: 'basket', name: 'Fill the basket', note: 'Listen and pick the right things' }
             ],
             talk: [
                 { id: 'phrases', icon: 'chat', name: 'Say a sentence', note: 'Watch, listen and say it' },
-                { id: 'g_watch', icon: 'film', name: 'Which one?', note: 'Hear a sentence, find the clip' },
-                { id: 'g_build', icon: 'blocks', name: 'Make a sentence', note: 'Put the words in order' }
+                { id: 'g_watch', icon: 'film', name: 'Which one?', note: 'Hear a sentence, find the clip' }
             ],
             listen: [
                 { id: 'g_echo', icon: 'mic', name: 'Echo', note: 'Say it, then hear yourself' },
-                { id: 'g_drum', icon: 'drum', name: 'Talking drum', note: 'Which word is the drum saying?' },
                 { id: 'categories_listen', icon: 'repeat', name: 'Listen and repeat', note: 'By topic' }
             ]
         };
@@ -5411,13 +5412,13 @@
                 // rounds, then she tries without it.
                 const bridge = n < 4;
                 return {
-                    answer: w.id, category: w.category, hearFirst: false,
+                    answer: w.id, category: w.category, hearFirst: true,
                     options: vShuffle([w, ...others]).map(o => ({ id: o.id, label: o.english, node: <VPic word={o} /> })),
-                    hear: () => kit.hear(w), rescue: () => Promise.resolve(),
+                    hear: () => kit.hear(w), rescue: () => kit.rescue(w),
                     prompt: ({ right }) => (
                         <div className="v-stack"><span className={'v-read v-word v-word-big' + (right ? ' v-lit' : '')}>{toNFC(w[lang]).toLowerCase()}</span>
                             {(bridge || right) && <span className="v-read v-bridge">{(w.english || '').toLowerCase()}</span>}
-                            <VEar onClick={() => kit.hear(w)} label="Help me read it" /></div>
+                            <VEar onClick={() => kit.hear(w)} /></div>
                     )
                 };
             };
@@ -5816,6 +5817,8 @@
             useEffect(() => {
                 try {
                     const saved = JSON.parse(localStorage.getItem(nsKey('ll_kid_nav_v1')) || 'null');
+                    const gone = ['g_first', 'g_find', 'g_build', 'area_read'];
+                    if (saved && [saved, ...(Array.isArray(saved.stack) ? saved.stack : [])].some(p => p && gone.includes(p.view))) { const s = Array.isArray(saved.stack) ? saved.stack : []; saved.view = 'menu'; saved.stack = s.slice(0, Math.max(0, s.findIndex(p => p.view === 'menu'))); }
                     if (saved && saved.view && (saved.view === 'lang_pick' || saved.lang === 'gungbe' || saved.lang === 'yoruba')) {
                         if (saved.lang === 'gungbe' || saved.lang === 'yoruba') setLang(saved.lang);
                         if (saved.category) setCategory(saved.category);
@@ -5960,7 +5963,7 @@
                 // reading, talking and listening.
                 const activity = (id) => { for (const a of V_AREAS) { const x = (V_ACTIVITIES[a.id] || []).find(q => q.id === id); if (x) return { id, name: x.name }; } return null; };
                 const plan = [...V_STORIES.filter(s => vStoryReady(s, lang, audioKeys, words, frames)).map(s => ({ id: 'story_' + s.id, name: s.title })),
-                    ...['g_read', 'g_watch', 'g_basket', 'g_echo', 'g_first', 'g_build', 'g_drum', 'g_find'].filter(id => able[id] !== false).map(activity)];
+                    ...['g_read', 'g_watch', 'g_basket', 'g_echo', 'g_drum'].filter(id => able[id] !== false).map(activity)];
                 const done = vDay().done;
                 const next = plan.find(p => !done.includes(p.id)) || plan[0];
                 return <KidHome lang={lang} next={next} stickerCount={stickers.length} onArea={(a) => goForward('area_' + a)} onOpen={goForward} onStickers={() => goForward('stickers')}

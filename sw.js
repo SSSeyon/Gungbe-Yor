@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-linguist-v19';
+const CACHE_NAME = 'little-linguist-v20';
 // Clips (GIFs/) and stills (art/). Kept through app updates.
 const MEDIA_CACHE = 'little-linguist-media';
 // Written by the loader in index.html: the app, already turned into plain JavaScript.
