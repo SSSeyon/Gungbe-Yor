@@ -1134,6 +1134,36 @@
         @media (orientation: landscape) and (max-height: 560px) { .a-center { min-height: 150px; } }
         @media (prefers-reduced-motion: reduce) { .a-page * { animation: none !important; transition: none !important; } }
     </style>
+    <!-- The phrase builder and the story maker (v2.18.0). Plain CSS, classes b-*. -->
+    <style id="build-css">
+        .b-page { --t: #0f6e56; --tint: #e1f5ee; --edge: #dcdcd6; display: flex; flex-direction: column; gap: 14px; color: #1f2430; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; font-size: 16px; line-height: 1.45; text-align: left; }
+        .b-page button { text-align: left; } .b-page button:focus-visible, .b-page input:focus-visible, .b-page textarea:focus-visible { outline: 3px solid var(--t); outline-offset: 2px; } .b-page button:disabled { opacity: .5; }
+        .b-page b, .b-page h2, .b-page h3 { font-weight: 600; } .b-page h2 { font-size: 20px; } .b-page h3 { font-size: 17px; flex: 1; } .b-page small { display: block; font-size: 14px; color: #5a5f6b; } .b-note { color: #5a5f6b; font-size: 15px; }
+        .b-top, .b-head { display: flex; align-items: center; gap: 12px; } .b-head { margin: 8px 2px 6px; gap: 4px; }
+        .b-round { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 1px solid var(--edge); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .b-card { background: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 16px; }
+        .b-page .b-main, .b-page .b-plain { min-height: 50px; padding: 0 18px; border-radius: 12px; font-weight: 600; text-align: center; background: var(--t); color: #fff; } .b-page .b-plain { background: #fff; color: #085041; border: 1px solid #a9c9be; }
+        .b-page .b-link { min-height: 44px; padding: 0 10px; color: var(--t); font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .b-two, .b-bar { display: flex; gap: 10px; } .b-two > *, .b-bar > .b-main, .b-bar > .b-plain { flex: 1; } .b-del { width: 50px; border-radius: 12px; border: 1px solid #ebc4c0; color: #a32d22; display: flex; align-items: center; justify-content: center; }
+        .b-hero, .b-go { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 16px; background: var(--t); color: #fff; } .b-hero span, .b-go span { flex: 1; } .b-page .b-hero small { color: #d5f0e6; } .b-hero b, .b-go b { display: block; } .b-go { background: #fff; color: #1f2430; }
+        .b-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .b-field > span:first-child { font-size: 14px; font-weight: 500; color: #434852; }
+        .b-page input, .b-drop { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #c4c5be; border-radius: 12px; background: #fff; color: #1f2430; font-size: 16px; font-family: inherit; } .b-drop { min-height: 150px; border-style: dashed; text-align: center; padding-top: 60px; resize: none; } .b-page ::placeholder { color: #747983; opacity: 1; }
+        .b-keys { display: flex; gap: 6px; } .b-page .b-keys button { width: 44px; height: 44px; border-radius: 10px; background: #ededE8; font-size: 20px; text-align: center; }
+        .b-chips { display: flex; flex-wrap: wrap; gap: 8px; } .b-page .b-chips button { min-height: 42px; padding: 0 14px; border-radius: 21px; border: 1px solid var(--edge); background: #fff; font-size: 15px; } .b-page .b-chips button[aria-pressed=true] { background: var(--tint); border-color: var(--t); color: #085041; font-weight: 600; }
+        .b-list { background: #fff; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; } .b-list > * + * { border-top: 1px solid var(--edge); } .b-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #5a5f6b; } .b-row > span:not(.b-thumb) { flex: 1; min-width: 0; } .b-row b { display: block; color: #1f2430; overflow-wrap: anywhere; } .b-row em { font-style: normal; font-size: 13px; color: var(--t); max-width: 34%; text-align: right; } .b-row.dim { opacity: .55; }
+        .b-item.open { background: #f7f7f5; } .b-item.open > .b-row > svg { transform: rotate(90deg); } .b-item .b-edit { padding: 4px 16px 16px; } .b-edit { display: flex; flex-direction: column; gap: 14px; }
+        .b-thumb { width: 54px; height: 54px; border-radius: 10px; overflow: hidden; flex-shrink: 0; position: relative; } .b-thumb > *, .b-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .b-state { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; } .b-state i { font-style: normal; font-size: 13px; color: #8a4b08; display: inline-flex; align-items: center; gap: 3px; } .b-state i.ok { color: var(--t); }
+        .b-voices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .b-voices.one { grid-template-columns: 1fr; } .b-voice { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--edge); border-radius: 14px; padding: 12px; background: #fff; } .b-voice > span { font-size: 14px; font-weight: 500; } .b-page .b-voice button { min-height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; background: #edede8; } .b-page .b-voice button.rec { background: var(--tint); color: #085041; } .b-page .b-voice button.stop { background: #b3372f; color: #fff; } .b-voices.one button.rec, .b-voices.one button.stop { min-height: 72px; font-size: 18px; }
+        .b-mid { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 220px; } .b-say { font-size: 32px; font-weight: 600; line-height: 1.3; color: #0b5743; overflow-wrap: anywhere; }
+        .b-clips, .b-places, .b-poses, .b-strip { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 8px; margin: -3px; } .b-page .b-clips button, .b-page .b-places button, .b-page .b-poses button, .b-page .b-strip button { flex: 0 0 auto; border-radius: 12px; overflow: hidden; background: #edede8; border: 2px solid transparent; position: relative; } .b-clips button { width: 72px; height: 72px; text-align: center !important; font-size: 14px; } .b-clips button.on, .b-page button[aria-pressed=true]:has(img), .b-page .b-poses button[aria-pressed=true], .b-page .b-strip button[aria-pressed=true] { border-color: var(--t) !important; } .b-clips img, .b-places img, .b-strip img { width: 100%; height: 100%; object-fit: cover; }
+        .b-clips, .b-places, .b-poses, .b-strip { scrollbar-width: thin; scrollbar-color: #c9cbc4 transparent; } .b-page .b-places button, .b-page .b-poses button { width: 112px; display: flex; flex-direction: column; } .b-places i { width: 100%; } .b-places img, .b-places .v-clip { width: 100%; height: 76px; } .b-places i, .b-poses i { display: block; font-style: normal; font-size: 13px; padding: 5px 6px; text-align: center; } .b-page .b-poses button { width: 92px; } .b-poses i { width: 100%; } .b-poses img { width: 100%; height: 84px; object-fit: contain; padding-top: 4px; } .b-poses button:not(:has(img)) i { padding: 38px 6px; }
+        .b-strip button { width: 72px; height: 58px; } .b-strip i { position: absolute; left: 4px; bottom: 4px; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: rgba(20,24,32,.78); color: #fff; font-style: normal; font-size: 13px; text-align: center; } .b-page .b-strip .b-more { width: 92px; text-align: center; font-size: 14px; color: #085041; font-weight: 600; background: #fff; border: 1px dashed #a9c9be; }
+        .b-stage { position: relative; aspect-ratio: 5 / 4; border-radius: 16px; overflow: hidden; background: #edede8; } .b-stage .s-box, .b-stage .s-box svg, .b-stage > .v-clip { position: absolute; inset: 0; width: 100%; height: 100%; } .b-person { position: absolute; touch-action: none; cursor: grab; border-radius: 12px; border: 2px dashed transparent; } .b-person.on { border-color: #fff; box-shadow: 0 0 0 2px var(--t); }
+        .b-line { display: flex; flex-direction: column; gap: 10px; } .b-line.on { border-color: var(--t); } .b-line p b { display: block; } .b-tools { display: flex; align-items: center; flex-wrap: wrap; } .b-end { margin-left: auto; } .b-up { display: flex; transform: rotate(-90deg); } .b-ready > div, .b-draft { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .b-warn { color: #8f2a20; background: #fbeceb; border-radius: 12px; padding: 12px 14px; } .b-sheet { position: fixed; inset: 0; z-index: 60; background: #f7f7f5; overflow-y: auto; padding: 14px 16px 32px; } .b-play { background: var(--bg, #fff); } .b-sheet > .b-page { max-width: 640px; margin: 0 auto; } .b-pick { display: flex; align-items: center; padding-right: 10px; }
+        @media (max-width: 380px) { .b-voices { grid-template-columns: 1fr; } }
+    </style>
 </head>
 <body class="antialiased selection:bg-yellow-200 selection:text-yellow-900 overflow-y-auto">
     <div id="root"></div>
@@ -1290,7 +1320,7 @@
         // Applying a change twice gives the same result, so retries are safe.
         const LIST_FIELDS = {
             word: ['english', 'yoruba', 'gungbe', 'category', 'icon', 'verified', 'imageRef'],
-            frame: ['en', 'yoruba', 'gungbe'],
+            frame: ['en', 'yoruba', 'gungbe', 'topic'],
             filler: ['en', 'yoruba', 'gungbe', 'imageUrl']
         };
         const diffItems = (t, prev, next, extra) => {
@@ -1627,6 +1657,7 @@
                 en: String(f && f.en != null ? f.en : ''),
                 yoruba: String(f && f.yoruba != null ? f.yoruba : ''),
                 gungbe: String(f && f.gungbe != null ? f.gungbe : ''),
+                topic: String(f && f.topic != null ? f.topic : ''),
                 fillers: Array.isArray(f && f.fillers) ? f.fillers.map(x => ({
                     id: String(x && x.id != null ? x.id : ''),
                     en: String(x && x.en != null ? x.en : ''),
@@ -2220,7 +2251,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.17.0';
+        const APP_VERSION = '2.18.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -3335,258 +3366,6 @@
             );
         };
 
-        // Parent Zone authoring for sentence frames. Each frame is a template with a
-        // small set of fillers; each filler gets a full-sentence recording per language
-        // through the same VoiceRecorder used for words (keyed sf_<frameId>_<fillerId>).
-        const PhraseManager = ({ frames, setFrames, playAudio, saveRecording, suggesting, archiveItem, availableAudioKeys }) => {
-            const isAdmin = true; // anyone may edit; submitChange turns a visitor's edits into suggestions
-            const [expandedId, setExpandedId] = useState(null);
-            const [newFrame, setNewFrame] = useState({ en: '', yoruba: '', gungbe: '' });
-            const [newFiller, setNewFiller] = useState({});
-            const [editingFrameId, setEditingFrameId] = useState(null);
-            const [editFrameForm, setEditFrameForm] = useState({ en: '', yoruba: '', gungbe: '' });
-            const [editingFillerId, setEditingFillerId] = useState(null);
-            const [editFillerForm, setEditFillerForm] = useState({ en: '', yoruba: '', gungbe: '' });
-
-            const genId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-
-            const commitFrames = setFrames; // App-level submitChange
-
-            const addFrame = () => {
-                if (!newFrame.en.trim()) { appAlert('Enter the English frame, e.g. "I want ___"'); return; }
-                const f = { id: genId(), en: newFrame.en.trim(), yoruba: newFrame.yoruba.trim(), gungbe: newFrame.gungbe.trim(), fillers: [] };
-                commitFrames([...frames, f]);
-                setNewFrame({ en: '', yoruba: '', gungbe: '' });
-                setExpandedId(f.id);
-            };
-
-            const deleteFrame = async (id) => {
-                if (!(await appConfirm(suggesting ? 'Suggest deleting this whole phrase? An admin decides.' : 'Delete this whole phrase? You can restore it from Settings > Archive.', { danger: true, confirmLabel: suggesting ? 'Suggest' : 'Delete' }))) return;
-                const f = frames.find(x => x.id === id);
-                if (f && archiveItem) archiveItem({ type: 'frame', label: f.en || 'Phrase', data: JSON.parse(JSON.stringify(f)) });
-                commitFrames(frames.filter(f => f.id !== id));
-            };
-
-            const addFiller = (frameId) => {
-                const nf = newFiller[frameId] || {};
-                if (!nf.en || !nf.en.trim()) { appAlert('Enter the English word for the blank.'); return; }
-                const fillerId = genId();
-                const filler = { id: fillerId, en: nf.en.trim(), yoruba: (nf.yoruba || '').trim(), gungbe: (nf.gungbe || '').trim(), imageUrl: (nf.imageUrl || '').trim() };
-                commitFrames(frames.map(f => f.id === frameId ? { ...f, fillers: [...f.fillers, filler] } : f));
-                setNewFiller(prev => ({ ...prev, [frameId]: { en: '', yoruba: '', gungbe: '', imageUrl: '' } }));
-            };
-
-            const deleteFiller = (frameId, fillerId) => {
-                const fr = frames.find(f => f.id === frameId);
-                const fil = fr && fr.fillers.find(x => x.id === fillerId);
-                if (fil && archiveItem) {
-                    const label = (fr.en && fr.en.includes('___')) ? fr.en.replace('___', fil.en) : (fil.en || 'Word');
-                    archiveItem({ type: 'filler', frameId, label, data: { ...fil } });
-                }
-                commitFrames(frames.map(f => f.id === frameId ? { ...f, fillers: f.fillers.filter(x => x.id !== fillerId) } : f));
-            };
-
-            const startEditFrame = (frame) => {
-                setEditingFrameId(frame.id);
-                setEditFrameForm({ en: frame.en, yoruba: frame.yoruba, gungbe: frame.gungbe });
-                setEditingFillerId(null);
-            };
-
-            const saveEditFrame = (frameId) => {
-                if (!editFrameForm.en.trim()) { appAlert('English frame cannot be empty.'); return; }
-                commitFrames(frames.map(f => f.id === frameId ? { ...f, en: editFrameForm.en.trim(), yoruba: editFrameForm.yoruba.trim(), gungbe: editFrameForm.gungbe.trim() } : f));
-                setEditingFrameId(null);
-            };
-
-            const startEditFiller = (filler) => {
-                setEditingFillerId(filler.id);
-                setEditFillerForm({ en: filler.en, yoruba: filler.yoruba || '', gungbe: filler.gungbe || '', imageUrl: filler.imageUrl || '' });
-            };
-
-            const saveEditFiller = (frameId, fillerId) => {
-                if (!editFillerForm.en.trim()) { appAlert('English word cannot be empty.'); return; }
-                commitFrames(frames.map(f => f.id === frameId ? { ...f, fillers: f.fillers.map(x => x.id === fillerId ? { ...x, en: editFillerForm.en.trim(), yoruba: editFillerForm.yoruba.trim(), gungbe: editFillerForm.gungbe.trim(), imageUrl: (editFillerForm.imageUrl || '').trim() } : x) } : f));
-                setEditingFillerId(null);
-            };
-
-            const setNF = (frameId, key, val) => {
-                setNewFiller(prev => ({ ...prev, [frameId]: { ...(prev[frameId] || {}), [key]: val } }));
-            };
-
-            return (
-                <div className="space-y-4 animate-pop">
-                    <div className="bg-teal-50 border border-teal-100 rounded-xl p-3 text-xs text-teal-800" style={{ fontFamily: 'sans-serif' }}>
-                        Build short sentence frames like "I want ___". Add a few words for the blank, then record yourself saying each FULL sentence in Yoruba and Gungbe. The child taps a sentence, hears it, and repeats.
-                    </div>
-
-                    {isAdmin && (
-                    <div className="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 space-y-2">
-                        <div className="font-black text-gray-700 text-sm">New phrase</div>
-                        <input value={newFrame.en} onChange={e => setNewFrame(p => ({ ...p, en: e.target.value }))} placeholder="English, e.g. I want ___" className="w-full p-2 border rounded-lg text-sm" />
-                        <input value={newFrame.yoruba} onChange={e => setNewFrame(p => ({ ...p, yoruba: e.target.value }))} placeholder="Yoruba frame (use ___ for the blank)" className="w-full p-2 border rounded-lg text-sm" />
-                        <input value={newFrame.gungbe} onChange={e => setNewFrame(p => ({ ...p, gungbe: e.target.value }))} placeholder="Gungbe frame (use ___ for the blank)" className="w-full p-2 border rounded-lg text-sm" />
-                        <button onClick={addFrame} className="w-full py-2 rounded-lg font-bold text-white text-sm" style={{ background: '#14b8a6' }}>{suggesting ? 'Suggest phrase' : 'Add phrase'}</button>
-                    </div>
-                    )}
-
-                    {frames.length === 0 && (
-                        <div className="text-center text-gray-400 text-sm py-6">No phrases yet. Add one above.</div>
-                    )}
-
-                    {frames.map(frame => (
-                        <div key={frame.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                            <div className="flex items-center justify-between p-3 gap-2">
-                                <button onClick={() => { setExpandedId(expandedId === frame.id ? null : frame.id); setEditingFrameId(null); setEditingFillerId(null); }} className="flex-1 text-left" style={{ minWidth: 0 }}>
-                                    <div className="font-black text-gray-800 truncate">{frame.en}</div>
-                                    <div className="text-xs text-gray-500 truncate">{frame.yoruba} • {frame.gungbe}</div>
-                                    {frame.fillers.length === 0 ? (
-                                        <div className="text-[11px] text-gray-400 mt-0.5">No words yet</div>
-                                    ) : (
-                                        <div className="mt-1" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                                            {frame.fillers.map(fi => (
-                                                <span key={fi.id} className="text-[11px] font-bold text-teal-700 rounded-full px-2 py-0.5" style={{ background: '#ccfbf1' }}>{fi.en}</span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </button>
-                                <div className="flex gap-1 shrink-0">
-                                    <button onClick={() => { setExpandedId(expandedId === frame.id ? null : frame.id); setEditingFrameId(null); setEditingFillerId(null); }} className="text-gray-400 p-2 hover:bg-gray-100 rounded font-black" style={{ fontFamily: 'sans-serif', fontSize: '14px' }}>{expandedId === frame.id ? '▲' : '▼'}</button>
-                                    {isAdmin && <button onClick={() => deleteFrame(frame.id)} className="text-red-400 p-2 hover:bg-red-50 rounded"><Icon name="Trash2" size={16}/></button>}
-                                </div>
-                            </div>
-
-                            {expandedId === frame.id && (
-                                <div className="px-3 pb-3 space-y-2 border-t border-gray-100 pt-3">
-
-                                    {isAdmin && editingFrameId !== frame.id && (
-                                        <button onClick={() => startEditFrame(frame)} className="w-full py-1.5 rounded-lg font-bold text-teal-700 text-xs flex items-center justify-center gap-1" style={{ background: '#ccfbf1' }}>
-                                            <Icon name="Edit" size={13}/> Edit phrase text
-                                        </button>
-                                    )}
-
-                                    {editingFrameId === frame.id && (
-                                        <div className="bg-teal-50 border border-teal-200 rounded-xl p-2 space-y-1 mb-2">
-                                            <div className="text-[11px] font-bold text-teal-700">Edit phrase text</div>
-                                            <input value={editFrameForm.en} onChange={e => setEditFrameForm(p => ({ ...p, en: e.target.value }))} placeholder="English" className="w-full p-2 border rounded-lg text-sm" />
-                                            <input value={editFrameForm.yoruba} onChange={e => setEditFrameForm(p => ({ ...p, yoruba: e.target.value }))} placeholder="Yoruba" className="w-full p-2 border rounded-lg text-sm" />
-                                            <input value={editFrameForm.gungbe} onChange={e => setEditFrameForm(p => ({ ...p, gungbe: e.target.value }))} placeholder="Gungbe" className="w-full p-2 border rounded-lg text-sm" />
-                                            <div className="flex gap-2">
-                                                <button onClick={() => saveEditFrame(frame.id)} className="flex-1 py-1.5 rounded-lg font-bold text-white text-xs" style={{ background: '#14b8a6' }}>{suggesting ? 'Suggest' : 'Save'}</button>
-                                                <button onClick={() => setEditingFrameId(null)} className="flex-1 py-1.5 rounded-lg font-bold text-gray-600 text-xs bg-gray-100">Cancel</button>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {frame.fillers.map(filler => {
-                                        const baseId = 'sf_' + frame.id + '_' + filler.id;
-                                        return (
-                                            <div key={filler.id} className="bg-gray-50 rounded-xl p-2">
-                                                {editingFillerId === filler.id ? (
-                                                    <div className="space-y-1">
-                                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                                            <input value={editFillerForm.en} onChange={e => setEditFillerForm(p => ({ ...p, en: e.target.value }))} placeholder="English" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '80px' }} />
-                                                            <input value={editFillerForm.yoruba} onChange={e => setEditFillerForm(p => ({ ...p, yoruba: e.target.value }))} placeholder="Yoruba" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '80px' }} />
-                                                            <input value={editFillerForm.gungbe} onChange={e => setEditFillerForm(p => ({ ...p, gungbe: e.target.value }))} placeholder="Gungbe" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '80px' }} />
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            <input
-                                                                type="text"
-                                                                inputMode="text"
-                                                                value={editFillerForm.imageUrl || ''}
-                                                                onChange={e => setEditFillerForm(p => ({ ...p, imageUrl: e.target.value }))}
-                                                                placeholder="GIF or video file, e.g. Dance.gif or Wave.webm"
-                                                                className="w-full p-2 border rounded-lg text-xs"
-                                                            />
-                                                            {editFillerForm.imageUrl && editFillerForm.imageUrl.trim() && (
-                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                    {!isCompleteMedia(editFillerForm.imageUrl)
-                                                                        ? <span className="text-[10px] text-gray-400" style={{ minWidth: 0 }}>Keep typing the file name...</span>
-                                                                        : (isVideoName(editFillerForm.imageUrl)
-                                                                        ? <video src={gifUrl(editFillerForm.imageUrl)} muted loop autoPlay playsInline style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', background: '#000' }} onError={e => { e.target.style.display = 'none'; }} />
-                                                                        : <img src={gifUrl(editFillerForm.imageUrl)} alt="" style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px' }} onError={e => { e.target.style.display = 'none'; }} onLoad={e => { e.target.style.display = 'block'; }} />)}
-                                                                    {isCompleteMedia(editFillerForm.imageUrl) && <span className="text-[10px] text-gray-400 truncate" style={{ minWidth: 0 }}>{gifUrl(editFillerForm.imageUrl)}</span>}
-                                                                    <button onClick={() => setEditFillerForm(p => ({ ...p, imageUrl: '' }))} className="text-red-400 text-xs font-bold shrink-0">Clear</button>
-                                                                </div>
-                                                            )}
-                                                            <div className="text-[10px] text-gray-400">Upload the GIF to the GitHub GIFs folder, then type its exact file name here (case sensitive).</div>
-                                                        </div>
-                                                        <div className="flex gap-2">
-                                                            <button onClick={() => saveEditFiller(frame.id, filler.id)} className="flex-1 py-1 rounded-lg font-bold text-white text-xs" style={{ background: '#14b8a6' }}>{suggesting ? 'Suggest' : 'Save'}</button>
-                                                            <button onClick={() => setEditingFillerId(null)} className="flex-1 py-1 rounded-lg font-bold text-gray-600 text-xs bg-gray-100">Cancel</button>
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                        {filler.imageUrl && (isVideoName(filler.imageUrl)
-                                                            ? <span style={{ width: '48px', height: '48px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}><VClip still name={filler.imageUrl} /></span>
-                                                            : <img src={gifUrl(filler.imageUrl)} alt={filler.en} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }} onError={e => { e.target.style.display = 'none'; }} />)}
-                                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                                            <div className="font-bold text-sm text-gray-800 truncate flex items-center gap-1.5">
-                                                                <span className="truncate">{frame.en.includes('___') ? frame.en.replace('___', filler.en) : frame.en + ' ' + filler.en}</span>
-                                                                {(() => {
-                                                                    const mY = availableAudioKeys && !availableAudioKeys.has(baseId + '_yoruba');
-                                                                    const mG = availableAudioKeys && !availableAudioKeys.has(baseId + '_gungbe');
-                                                                    if (!mY && !mG) return null;
-                                                                    return <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 shrink-0" title={'Missing recording: ' + [mY && 'Yoruba', mG && 'Gungbe'].filter(Boolean).join(' and ')}><Icon name="Mic" size={10}/> {mY && mG ? 'no audio' : 'no ' + (mY ? 'Y' : 'G')}</span>;
-                                                                })()}
-                                                            </div>
-                                                            <div className="text-[11px] text-gray-500 truncate">{(frame.yoruba.includes('___') ? frame.yoruba.replace('___', filler.yoruba || '?') : frame.yoruba + ' ' + (filler.yoruba || '?'))} • {(frame.gungbe.includes('___') ? frame.gungbe.replace('___', filler.gungbe || '?') : frame.gungbe + ' ' + (filler.gungbe || '?'))}</div>
-                                                        </div>
-                                                        {isAdmin && (
-                                                        <div className="flex gap-1 items-center" style={{ marginLeft: 'auto' }}>
-                                                            <button onClick={() => startEditFiller(filler)} className="text-teal-500 p-1 hover:bg-teal-50 rounded" title="Edit word"><Icon name="Edit" size={14}/></button>
-                                                            <VoiceRecorder wordId={baseId} lang="yoruba" name={(frame.en || '').includes('___') ? frame.en.replace('___', filler.en) : frame.en + ' ' + filler.en} playAudio={playAudio} onSave={saveRecording} label="Y" suggesting={suggesting}/>
-                                                            <VoiceRecorder wordId={baseId} lang="gungbe" name={(frame.en || '').includes('___') ? frame.en.replace('___', filler.en) : frame.en + ' ' + filler.en} playAudio={playAudio} onSave={saveRecording} label="G" suggesting={suggesting}/>
-                                                            <button onClick={() => deleteFiller(frame.id, filler.id)} className="text-red-400 p-1 hover:bg-red-50 rounded"><Icon name="X" size={16}/></button>
-                                                        </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-
-                                    {isAdmin && (
-                                    <div className="bg-white border border-dashed border-gray-200 rounded-xl p-2 space-y-1">
-                                        <div className="text-[11px] font-bold text-gray-500">Add a word for the blank</div>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                            <input value={(newFiller[frame.id]||{}).en || ''} onChange={e => setNF(frame.id, 'en', e.target.value)} placeholder="English" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '90px' }} />
-                                            <input value={(newFiller[frame.id]||{}).yoruba || ''} onChange={e => setNF(frame.id, 'yoruba', e.target.value)} placeholder="Yoruba" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '90px' }} />
-                                            <input value={(newFiller[frame.id]||{}).gungbe || ''} onChange={e => setNF(frame.id, 'gungbe', e.target.value)} placeholder="Gungbe" className="p-2 border rounded-lg text-sm" style={{ flex: '1 1 30%', minWidth: '90px' }} />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <input
-                                                type="text"
-                                                inputMode="text"
-                                                value={(newFiller[frame.id]||{}).imageUrl || ''}
-                                                onChange={e => setNF(frame.id, 'imageUrl', e.target.value)}
-                                                placeholder="GIF or video file, e.g. Dance.gif or Wave.webm"
-                                                className="w-full p-2 border rounded-lg text-xs"
-                                            />
-                                            {(newFiller[frame.id]||{}).imageUrl && (newFiller[frame.id].imageUrl).trim() && (
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    {!isCompleteMedia((newFiller[frame.id]||{}).imageUrl)
-                                                        ? <span className="text-[10px] text-gray-400" style={{ minWidth: 0 }}>Keep typing the file name...</span>
-                                                        : (isVideoName((newFiller[frame.id]||{}).imageUrl)
-                                                        ? <video src={gifUrl((newFiller[frame.id]||{}).imageUrl)} muted loop autoPlay playsInline style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', background: '#000' }} onError={e => { e.target.style.display = 'none'; }} />
-                                                        : <img src={gifUrl((newFiller[frame.id]||{}).imageUrl)} alt="" style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px' }} onError={e => { e.target.style.display = 'none'; }} onLoad={e => { e.target.style.display = 'block'; }} />)}
-                                                    {isCompleteMedia((newFiller[frame.id]||{}).imageUrl) && <span className="text-[10px] text-gray-400 truncate" style={{ minWidth: 0 }}>{gifUrl((newFiller[frame.id]||{}).imageUrl)}</span>}
-                                                    <button onClick={() => setNF(frame.id, 'imageUrl', '')} className="text-red-400 text-xs font-bold shrink-0">Clear</button>
-                                                </div>
-                                            )}
-                                            <div className="text-[10px] text-gray-400">Upload the GIF to the GitHub GIFs folder, then type its exact file name here (case sensitive).</div>
-                                        </div>
-                                        <button onClick={() => addFiller(frame.id)} className="w-full py-1.5 rounded-lg font-bold text-teal-700 text-xs" style={{ background: '#ccfbf1' }}>{suggesting ? '+ Suggest word' : '+ Add word'}</button>
-                                    </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            );
-        };
-
         // Parent dashboard health check: surfaces missing audio and orphaned
         // filler-image entries so the library can be kept complete. Read-only
         // except for the orphan clean-up button (admin only).
@@ -3609,6 +3388,7 @@
                     });
                     const fillerGaps = [];
                     (frames || []).forEach(fr => {
+                        if (isWhole(fr)) ['yoruba', 'gungbe'].forEach(lang => { if (!has('sf_' + fr.id + '_' + lang)) fillerGaps.push(fr.en + ' (' + lang + ')'); });
                         (fr.fillers || []).forEach(fl => {
                             ['yoruba', 'gungbe'].forEach(lang => {
                                 const k = 'sf_' + fr.id + '_' + fl.id + '_' + lang;
@@ -3714,7 +3494,7 @@
             );
         };
 
-        const FIELD_NAMES = { english: 'English', en: 'English', yoruba: 'Yoruba', gungbe: 'Gungbe', category: 'Category', icon: 'Icon', imageUrl: 'Animation' };
+        const FIELD_NAMES = { english: 'English', en: 'English', yoruba: 'Yoruba', gungbe: 'Gungbe', category: 'Category', icon: 'Icon', imageUrl: 'Animation', topic: 'Topic' };
 
         // Shown while the device is locked: what happens to their edits, and how the
         // ones they already sent are getting on.
@@ -4539,7 +4319,7 @@
 
                     {view === 'stories' && (
                         <div className="p-4">
-                            <StoryImporter words={words} />
+                            <StoryImporter words={words} frames={frames} commitFrames={commitFrames} saveRecording={saveRecording} playAudio={playAudio} audioKeys={availableAudioKeys} />
                         </div>
                     )}
                     {view === 'review' && isAdmin && (
@@ -4707,7 +4487,7 @@
 
         // onSave(key, blob, label) decides where a recording goes (see saveRecording).
         // suggested: the sound of this device's own unapproved recording is played.
-        const VoiceRecorder = ({ wordId, lang, name, playAudio, onSave, label, suggesting }) => {
+        const VoiceRecorder = ({ wordId, lang, name, playAudio, onSave, label, suggesting, big, solo }) => {
              const key = `${wordId}_${lang}`;
              const langName = lang === 'yoruba' ? 'Yoruba' : 'Gungbe';
              const [isRecording, setIsRecording] = useState(false);
@@ -4757,6 +4537,12 @@
                  } catch (e) { release(); recorder.current = null; appAlert('Recording did not start. Try again.'); }
              };
 
+             if (big) return (
+                 <div className="b-voice">{!solo && <span>{langName}</span>}
+                     <button className={isRecording ? 'stop' : 'rec'} onClick={toggleRec} aria-label={(isRecording ? 'Stop recording ' : hasRec ? 'Record again in ' : 'Record ') + langName}><VIcon name={isRecording ? 'stop' : 'mic'} size={20} />{isRecording ? 'Stop' : hasRec ? 'Record again' : 'Record'}</button>
+                     {hasRec && !isRecording && <button onClick={play} aria-label={'Play ' + langName}><VIcon name="play" size={18} />Play</button>}
+                 </div>
+             );
              return (
                  <div className="flex gap-1 items-center bg-gray-100 rounded-full px-2 py-1">
                      <span className="text-[10px] font-bold text-gray-500 w-2">{label}</span>
@@ -5158,7 +4944,8 @@
         // Recorded phrases, each with its clip. A line in a story is either one of these
         // ("sf_...") or a word from the list.
         const vJoin = (a, b) => { const x = b && !/^I\b/.test(b) ? b.charAt(0).toLowerCase() + b.slice(1) : b; return (a || '').includes('___') ? a.replace('___', x) : a + ' ' + x; };
-        const vPhrases = (frames) => (frames || []).flatMap(f => (f.fillers || []).map(x => ({
+        // A frame with a topic and no fillers is a whole phrase (see the phrase builder).
+        const vPhrases = (frames) => (frames || []).flatMap(f => f.topic && !(f.fillers || []).length ? [{ id: 'sf_' + f.id, category: 'Phrases', whole: f, topic: f.topic, english: f.en, yoruba: f.yoruba, gungbe: f.gungbe }] : (f.fillers || []).map(x => ({
             id: 'sf_' + f.id + '_' + x.id, category: 'Sentences', clip: x.imageUrl, english: vJoin(f.en, x.en),
             yoruba: vJoin(f.yoruba, x.yoruba || x.en), gungbe: vJoin(f.gungbe, x.gungbe || x.en)
         })));
@@ -5925,11 +5712,13 @@
             // Afterwards: hear a line from the story, find its clip.
             if (!page) {
                 const lines = story.ask.map(q => { const w = find([].concat(q)[0]); return w && { ...w, still: Array.isArray(q) ? story.pages[q[1]] : null, at: q[2] }; }).filter(w => w && (w.clip || w.still) && audioKeys.has(w.id + '_' + lang));
+                // A short story ends without questions.
+                if (story.made && lines.length < 3) return <VDone gameId={'story_' + story.id} onBack={props.onDone || onBack} onAgain={() => setI(0)} />;
                 const make = (n) => {
                     if (lines.length < 3) return null;
                     const w = lines[(n * 2) % lines.length], other = vShuffle(lines).find(o => o.id !== w.id);
                     return {
-                        answer: w.id, category: 'Stories', hearFirst: true, optionClass: 'v-film', options: vShuffle([w, other]).map(o => ({ id: o.id, label: o.english, node: o.still ? <VScene page={o.still} line={o.at} still /> : <VClip name={o.clip} /> })),
+                        answer: w.id, category: 'Stories', hearFirst: true, optionClass: 'v-film', options: vShuffle([w, other]).map(o => ({ id: o.id, label: o.english, node: o.still && o.still.bg ? <VScene page={o.still} line={o.at} still /> : <VClip name={o.still ? o.still.clip : o.clip} /> })),
                         hear: () => vPlay(playAudio, w.id, lang), rescue: () => vSay(w.english),
                         prompt: ({ right }) => <div className="v-stack"><VEar big onClick={() => vPlay(playAudio, w.id, lang)} /><span className="v-read v-bridge">{right ? w.english : story.scene === undefined ? 'What did Titi say?' : 'Which picture is it?'}</span></div>
                     };
@@ -5965,7 +5754,7 @@
         };
         const StoryArea = (props) => {
             const { words, frames, lang, audioKeys, onBack, onOpen, onShelf } = props;
-            const ready = V_STORIES.filter(s => vStoryReady(s, lang, audioKeys, words, frames));
+            const ready = [...V_STORIES, ...props.made].filter(s => vStoryReady(s, lang, audioKeys, words, frames));
             const done = vDay().done;
             return (
                 <div className="v-page">
@@ -5993,9 +5782,14 @@
         const vGrown = { on: false };   // true while an adult is using a shared game
         const A_TOPICS = [
             { id: 'elders', name: 'Elders', full: 'Greetings and elders', icon: 'people' },
-            { id: 'family', name: 'Family', full: 'Family and phone calls', icon: 'phone' },
+            { id: 'family', name: 'Family', full: 'Family and phone calls', icon: 'home' },
             { id: 'food', name: 'Food', full: 'Food and market', icon: 'basket' },
-            { id: 'friends', name: 'Friends', full: 'Everyday life and friends', icon: 'cup' }
+            { id: 'friends', name: 'Friends', full: 'Everyday life and friends', icon: 'cup' },
+            { id: 'plans', name: 'Plans', full: 'Making plans', icon: 'calendar' },
+            { id: 'around', name: 'Out and about', full: 'Getting around and shopping', icon: 'pin' },
+            { id: 'work', name: 'Work and home', full: 'Work and home', icon: 'case' },
+            { id: 'calls', name: 'Phone', full: 'On the phone', icon: 'phone' },
+            { id: 'replies', name: 'Replies', full: 'Handy replies', icon: 'chat' }
         ];
         const A_W = 'sf_xmqqoru502xx_';
         // say = lines to learn. hear = lines to understand only (an elder says them to you).
@@ -6031,7 +5825,7 @@
         const aCode = (lang) => lang === 'yoruba' ? 'yo' : 'guw';
 
         const AIcon = ({ name, size = 22 }) => {
-            const own = { people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6', phone: 'M5 4h4l1.6 4.4-2.3 1.6a12 12 0 0 0 5.7 5.7l1.6-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z', cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20' }[name];
+            const own = { people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6', phone: 'M5 4h4l1.6 4.4-2.3 1.6a12 12 0 0 0 5.7 5.7l1.6-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z', cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5', calendar: 'M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8', pin: 'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11zM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', case: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', chat: 'M4 5h16v11H11l-4.5 4v-4H4z', search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20' }[name];
             return own ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={own} /></svg> : <VIcon name={name} size={size} />;
         };
         const ATop = ({ onBack, title, at, of }) => (
@@ -6251,7 +6045,7 @@
             useEffect(() => { registerBack(() => back.current()); return () => registerBack(null); }, []);
             const setLang = (l) => { setLangRaw(l); setData(aSave(s => { s.lang = l; })); };
             const keys = useMemo(() => new Set([...stored, ...(online ? (cloudAudioKeys || []) : [])]), [stored, cloudAudioKeys, online]);
-            const all = useMemo(() => lang ? [...words.filter(w => w.category !== PRAISE_CATEGORY), ...vPhrases(frames)].filter(w => keys.has(w.id + '_' + lang) && (w[lang] || '').trim()) : [], [words, frames, keys, lang]);
+            const all = useMemo(() => lang ? [...words.filter(w => w.category !== PRAISE_CATEGORY), ...vPhrases(frames).filter(p => p.topic !== 'story')].filter(w => keys.has(w.id + '_' + lang) && (w[lang] || '').trim()) : [], [words, frames, keys, lang]);
             const byId = useMemo(() => new Map(all.map(w => [w.id, w])), [all]);
             const find = (id) => byId.get(id);
             const hearId = (id) => vPlay(playAudio, id, lang);
@@ -6262,7 +6056,14 @@
                     <p className="a-lead">You can change the language and your level at any time.</p></div>
             );
             const isNew = (data.level[lang] || (lang === 'yoruba' ? 'some' : 'new')) === 'new';
-            const units = A_UNITS.filter(u => u.say.filter(find).length >= 3);
+            // Recorded whole phrases become lessons by themselves, about five at a time.
+            const extra = A_TOPICS.flatMap(t => {
+                const ids = all.filter(w => w.whole && w.topic === t.id).map(w => w.id), out = [];
+                const parts = ids.length < 3 ? 0 : Math.max(1, Math.round(ids.length / 5));
+                for (let i = 0; i < parts; i++) out.push({ id: 'more_' + t.id + (i + 1), topic: t.id, title: t.full + (parts > 1 ? ', part ' + (i + 1) : ''), say: ids.slice(Math.round(i * ids.length / parts), Math.round((i + 1) * ids.length / parts)), hear: [], talk: null });
+                return out;
+            });
+            const units = [...A_UNITS.filter(u => u.say.filter(find).length >= 3), ...extra];
             const talks = (u) => !!u.talk && u.talk.turns.every(t => find(t[1]));
             const done = data.done[lang] || {}, doneToday = Object.values(done).includes(aDay());
             const today = units.find(u => !done[u.id]) || units.slice().sort((a, b) => done[a.id] - done[b.id])[0];
@@ -6272,7 +6073,7 @@
             const poolOf = (unit) => [...new Set(units.filter(u => !unit || !!u.talk === !!unit.talk).flatMap(u => [...u.say, ...u.hear]))].map(find).filter(Boolean);
             const start = (unit) => setView({ k: 'session', unit });
             const common = { lang, find, hearId, isNew, pool: poolOf(view && view.unit), onBack: close, onDone: () => { close(); setTab('today'); } };
-            const plain = all.filter(w => !w.clip);
+            const plain = all.filter(w => !w.clip && !w.whole);
             if (view && view.k === 'session') return <ASession key={view.unit.id} unit={view.unit} {...common} />;
             if (view && view.k === 'review') return <ASession key="review" review={view.ids} {...common} />;
             if (view && view.k === 'game') {
@@ -6311,6 +6112,392 @@
                     {tab === 'phrases' && <APhrases units={units} all={all} lang={lang} find={find} hearId={hearId} start={start} />}
                     {tab === 'games' && <><h1 className="a-title">Games</h1>{games.length ? <div className="a-list">{games.map(g => <button key={g.id} onClick={() => setView({ k: 'game', id: g.id })}><i><VIcon name={g.icon} size={22} /></i><span><b>{g.name}</b><small>{g.note}</small></span><VIcon name="next" size={20} /></button>)}</div> : <p className="a-lead">Games open once more words are recorded.</p>}</>}
                     <nav className="a-tabs" aria-label="Sections">{[['today', 'home', 'Today'], ['phrases', 'book', 'Phrases'], ['games', 'blocks', 'Games']].map(([id, icon, name]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}><VIcon name={icon} size={24} />{name}</button>)}</nav>
+                </div>
+            );
+        };
+
+        // ═════════════════════════════════════════════════════════════════
+        // THE PHRASE BUILDER (v2.18.0). Two kinds of phrase share the frames list:
+        //  - a PATTERN with a blank ("I want to ___") and the words that fill it;
+        //  - a WHOLE phrase ("No problem"): it has a `topic` and no fillers, and its
+        //    recordings are sf_<id>_<lang>. Whole phrases go to the adult side, except
+        //    topic "story", which is only for lines in animated stories.
+        // Nothing reaches a learner until it is recorded. Styles: <style id="build-css">.
+        // ═════════════════════════════════════════════════════════════════
+        const B_TOPICS = [...A_TOPICS.map(t => [t.id, t.full]), ['story', 'Story lines']];
+        const bTopic = (id) => (B_TOPICS.find(t => t[0] === id) || B_TOPICS[0])[1];
+        const bNewId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const bFlat = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.!?,…]+$/g, '').trim();
+        const isWhole = (f) => !!f.topic && !(f.fillers || []).length;
+        const B_KEYS = { yoruba: ['ẹ', 'ọ', 'ṣ', '\u0300', '\u0301'], gungbe: ['ɖ', 'ɛ', 'ɔ', 'ŋ', '\u0300', '\u0301', '\u030c'] };
+        const B_MARK = { '\u0300': ['`', 'Low tone'], '\u0301': ['´', 'High tone'], '\u030c': ['ˇ', 'Rising tone'] };
+
+        // A text box with the letters a phone keyboard does not have.
+        const BField = ({ label, value, onChange, lang, placeholder }) => {
+            const ref = useRef(null);
+            const [on, setOn] = useState(false);
+            const add = (ch) => {
+                const el = ref.current, a = el.selectionStart, b = el.selectionEnd;
+                const head = toNFC(value.slice(0, a) + ch);
+                onChange(head + value.slice(b));
+                requestAnimationFrame(() => { el.focus(); el.setSelectionRange(head.length, head.length); });
+            };
+            return (
+                <label className="b-field"><span>{label}</span>
+                    <input ref={ref} value={value} lang={lang === 'yoruba' ? 'yo' : lang ? 'guw' : 'en'} placeholder={placeholder} autoComplete="off" onFocus={() => setOn(true)} onBlur={() => setOn(false)} onChange={e => onChange(e.target.value)} />
+                    {lang && on && <span className="b-keys">{B_KEYS[lang].map(c => <button key={c} type="button" tabIndex={-1} aria-label={(B_MARK[c] || [])[1] || c} onMouseDown={e => e.preventDefault()} onClick={() => add(c)}>{(B_MARK[c] || [c])[0]}</button>)}</span>}
+                </label>
+            );
+        };
+        const BThree = ({ v, set, hint }) => <><BField label="English" value={v.en} onChange={x => set({ ...v, en: x })} placeholder={hint && hint[0]} /><BField label="Yoruba" lang="yoruba" value={v.yoruba} onChange={x => set({ ...v, yoruba: x })} placeholder={hint && hint[1]} /><BField label="Gungbe" lang="gungbe" value={v.gungbe} onChange={x => set({ ...v, gungbe: x })} placeholder={hint && hint[2]} /></>;
+        const BTopics = ({ value, onPick }) => <div className="b-field"><span>Topic</span><div className="b-chips" role="group" aria-label="Topic">{[...A_TOPICS.map(t => [t.id, t.name]), ['story', 'Story lines']].map(([id, name]) => <button key={id} aria-pressed={value === id} onClick={() => onPick(id)}>{name}</button>)}</div></div>;
+        const BState = ({ id, keys }) => <span className="b-state">{[['yoruba', 'Yoruba'], ['gungbe', 'Gungbe']].map(([l, n]) => keys.has(id + '_' + l) ? <i key={l} className="ok"><VIcon name="check" size={13} />{n}</i> : <i key={l}>{n} not recorded</i>)}</span>;
+        const BVoices = ({ id, name, playAudio, saveRecording, suggesting }) => <div className="b-voices">{['yoruba', 'gungbe'].map(l => <VoiceRecorder key={id + l} big wordId={id} lang={l} name={name} playAudio={playAudio} onSave={saveRecording} suggesting={suggesting} />)}</div>;
+
+        // A table copied from the document, a spreadsheet or plain lines. Headings above a
+        // table choose its topic when they are recognised.
+        const B_HEADS = [[/catching up|friend/i, 'friends'], [/plan/i, 'plans'], [/food|eating/i, 'food'], [/getting around|shopping/i, 'around'], [/work/i, 'work'], [/phone/i, 'calls'], [/repl/i, 'replies'], [/greeting|elder/i, 'elders'], [/family/i, 'family']];
+        const bReadPaste = (html, text, topic) => {
+            const out = [];
+            const take = (cells, cols, t) => {
+                const g = (n) => cols[n] >= 0 ? toNFC(String(cells[cols[n]] || '').replace(/\s+/g, ' ').trim()) : '';
+                const row = { en: g('en').replace(/\s*\(polite\)$/i, ''), yoruba: g('yo'), gungbe: g('gu'), topic: t };
+                if (row.en && (row.yoruba || row.gungbe)) out.push(row);
+            };
+            const heads = (cells) => { const f = (r) => cells.findIndex(c => r.test(c)); const c = { en: f(/english/i), yo: f(/yoruba/i), gu: f(/gungbe/i) }; return c.en >= 0 && (c.yo >= 0 || c.gu >= 0) ? c : null; };
+            if (html && /<tr[\s>]/i.test(html)) {
+                let t = topic, cols = null, skip = false;
+                new DOMParser().parseFromString(html, 'text/html').querySelectorAll('h1,h2,h3,table,tr').forEach(el => {
+                    if (el.tagName === 'TABLE') { cols = null; skip = false; return; }
+                    if (el.tagName !== 'TR') { const hit = B_HEADS.find(h => h[0].test(el.textContent)); t = hit ? hit[1] : topic; return; }
+                    const cells = [...el.children].map(c => c.textContent.trim()), h = heads(cells);
+                    if (h) { cols = h; skip = cells.some(c => /^who$/i.test(c)); return; }   // a conversation repeats phrases already listed
+                    if (skip) return;
+                    if (/^[A-Z]?\d+\.?$/.test(cells[0] || '')) take(cells, cols || { en: 1, yo: 2, gu: 3 }, t); else take(cells, cols || { en: 0, yo: 1, gu: 2 }, t);
+                });
+                return out;
+            }
+            let cols = null;
+            String(text || '').split(/\r?\n/).forEach(line => {
+                const cells = (line.includes('\t') ? line.split('\t') : line.split('|')).map(c => c.trim());
+                if (line.trim().startsWith('|')) cells.shift();
+                if (cells.length < 2 || /^[-:\s]*$/.test(cells.join(''))) return;
+                const h = heads(cells); if (h) { cols = h; return; }
+                if (/^[A-Z]?\d+\.?$/.test(cells[0])) take(cells, cols || { en: 1, yo: 2, gu: 3 }, topic); else take(cells, cols || { en: 0, yo: 1, gu: 2 }, topic);
+            });
+            return out;
+        };
+        const BPaste = ({ frames, commit, onClose }) => {
+            const [topic, setTopic] = useState('friends');
+            const [rows, setRows] = useState(null);
+            // The same English already here means a correction. An empty box never wipes anything.
+            const known = (r) => frames.find(f => isWhole(f) && bFlat(f.en) === bFlat(r.en));
+            const change = (r) => { const f = known(r); return f ? ((r.yoruba && r.yoruba !== f.yoruba) || (r.gungbe && r.gungbe !== f.gungbe) ? 'changed' : 'same') : 'new'; };
+            const n = (k) => (rows || []).filter(r => change(r) === k).length;
+            const paste = (e) => { e.preventDefault(); const seen = new Set(); setRows(bReadPaste(e.clipboardData.getData('text/html'), e.clipboardData.getData('text/plain'), topic).filter(r => { const k = bFlat(r.en); if (seen.has(k)) return false; seen.add(k); return true; })); };
+            const save = () => {
+                commit(fs => {
+                    let out = fs.slice();
+                    rows.forEach(r => {
+                        const i = out.findIndex(f => isWhole(f) && bFlat(f.en) === bFlat(r.en));
+                        if (i >= 0) out[i] = { ...out[i], yoruba: r.yoruba || out[i].yoruba, gungbe: r.gungbe || out[i].gungbe };
+                        else out.push({ id: bNewId(), en: r.en, yoruba: r.yoruba, gungbe: r.gungbe, topic: r.topic, fillers: [] });
+                    });
+                    return out;
+                });
+                onClose();
+            };
+            return (
+                <div className="b-page"><div className="b-top"><button className="b-round" onClick={onClose} aria-label="Back"><VIcon name="back" size={22} /></button><h2>Paste a list</h2></div>
+                    <p className="b-note">Copy the corrected tables from your document, or columns from a spreadsheet, then paste them below. It needs English first, then Yoruba and Gungbe.</p>
+                    {!rows && <><BTopics value={topic} onPick={setTopic} /><p className="b-note">Headings such as "Making plans" choose the topic themselves. Anything else goes to the topic picked above.</p></>}
+                    {!rows ? <textarea className="b-drop" onPaste={paste} value="" onChange={() => {}} placeholder="Tap here and paste" aria-label="Paste the list here" />
+                        : <>
+                            <p className="b-count" role="status"><b>{rows.length ? n('new') + ' new, ' + n('changed') + ' changed, ' + n('same') + ' already here' : 'No phrases found in that.'}</b></p>
+                            <div className="b-list">{rows.map((r, i) => <div key={i} className={'b-row' + (change(r) === 'same' ? ' dim' : '')}><span><b>{r.en}</b><small>{r.yoruba || 'No Yoruba'}</small><small>{r.gungbe || 'No Gungbe'}</small></span><em>{known(r) ? change(r) === 'same' ? 'Here already' : 'Corrected' : bTopic(r.topic)}</em></div>)}</div>
+                            <div className="b-bar"><button className="b-plain" onClick={() => setRows(null)}>Paste again</button><button className="b-main" disabled={!(n('new') + n('changed'))} onClick={save}>Save {n('new') + n('changed')}</button></div></>}
+                </div>
+            );
+        };
+
+        // Everything still to be recorded, one phrase at a time, for whoever is speaking.
+        const BSession = ({ items, playAudio, saveRecording, suggesting, onClose }) => {
+            const [lang, setLang] = useState(null);
+            const [at, setAt] = useState(0), [done, setDone] = useState(0), [fresh, setFresh] = useState(false);
+            const [queue, setQueue] = useState([]);
+            const todo = (l) => items.filter(x => !x.has[l] && x[l]);
+            const w = queue[at];
+            const next = () => { playback.stop(); setFresh(false); setAt(at + 1); };
+            return (
+                <div className="b-page"><div className="b-top"><button className="b-round" onClick={onClose} aria-label="Back"><VIcon name="back" size={22} /></button><h2>{lang && w ? (at + 1) + ' of ' + queue.length : 'Record what is missing'}</h2></div>
+                    {!lang ? <>
+                        <p className="b-note">Each phrase comes up one at a time. Say the whole phrase naturally, listen back, then go on.</p>
+                        {[['yoruba', 'Yoruba'], ['gungbe', 'Gungbe']].map(([l, n]) => <button key={l} className="b-card b-go" disabled={!todo(l).length} onClick={() => { setQueue(todo(l)); setLang(l); }}><span><b>{n}</b><small>{todo(l).length ? todo(l).length + ' to record' : 'Nothing to record'}</small></span><VIcon name="next" size={20} /></button>)}
+                        <p className="b-note">Phrases with no wording in a language are left out until someone writes them.</p></>
+                        : !w ? <div className="b-card b-mid"><b>{done} recorded</b><p className="b-note">{queue.length - done ? (queue.length - done) + ' skipped. They will be here next time.' : 'That is all of them.'}</p><button className="b-main" onClick={onClose}>Finish</button></div>
+                            : <><div className="b-card b-mid"><small>{w.en}</small><p className="b-say" lang={lang === 'yoruba' ? 'yo' : 'guw'}>{w[lang]}</p></div>
+                                <div className="b-voices one"><VoiceRecorder key={w.id + lang} big solo wordId={w.id} lang={lang} name={w.en} playAudio={playAudio} suggesting={suggesting} onSave={async (...a) => { await saveRecording(...a); if (!fresh) setDone(d => d + 1); setFresh(true); }} /></div>
+                                <div className="b-bar">{fresh ? <button className="b-main" onClick={next}>Next</button> : <button className="b-plain" onClick={next}>Skip</button>}</div></>}
+                </div>
+            );
+        };
+
+        const bUsedClips = (frames) => [...new Set((frames || []).flatMap(f => (f.fillers || []).map(x => x.imageUrl)).filter(Boolean))].sort();
+        const BClips = ({ frames, value, onPick }) => {
+            const [own, setOwn] = useState(false);
+            const list = bUsedClips(frames);
+            return (
+                <div className="b-field"><span>Moving picture</span>
+                    <div className="b-clips"><button className={!value ? 'on' : ''} aria-pressed={!value} onClick={() => onPick('')}>None</button>
+                        {list.map(n => <button key={n} className={value === n ? 'on' : ''} aria-pressed={value === n} aria-label={n.replace(/\.\w+$/, '')} onClick={() => onPick(n)}>{isVideoName(n) ? <VClip still name={n} /> : <img src={gifUrl(n)} alt="" />}</button>)}</div>
+                    {own ? <input value={value} onChange={e => onPick(e.target.value.trim())} placeholder="File name in the GIFs folder, e.g. Dance.mp4" aria-label="File name in the GIFs folder" /> : <button className="b-link" onClick={() => setOwn(true)}>Use another file</button>}
+                </div>
+            );
+        };
+
+        const PhraseManager = ({ frames, setFrames, playAudio, saveRecording, suggesting, archiveItem, availableAudioKeys }) => {
+            const keys = availableAudioKeys || new Set();
+            const [view, setView] = useState(null);     // null, 'paste', 'record'
+            const [add, setAdd] = useState(null);       // { kind, en, yoruba, gungbe, topic, imageUrl, frameId }
+            const [open, setOpen] = useState(null);     // id of the row being edited
+            const [form, setForm] = useState({});
+            const [q, setQ] = useState('');
+            const items = vPhrases(frames).map(p => ({ ...p, en: p.english, has: { yoruba: keys.has(p.id + '_yoruba'), gungbe: keys.has(p.id + '_gungbe') } }))
+                .map(p => { const raw = p.whole ? p.whole : (frames.find(f => 'sf_' + f.id + '_' === p.id.slice(0, f.id.length + 4)) || { fillers: [] }).fillers.find(x => p.id.endsWith('_' + x.id)) || {}; return { ...p, yoruba: raw.yoruba ? p.yoruba : '', gungbe: raw.gungbe ? p.gungbe : '' }; });
+            const left = items.filter(x => (!x.has.yoruba && x.yoruba) || (!x.has.gungbe && x.gungbe)).length;
+            const trim = (v) => ({ en: v.en.trim(), yoruba: toNFC(v.yoruba.trim()), gungbe: toNFC(v.gungbe.trim()) });
+            const blank = (kind, more) => ({ kind, en: '', yoruba: '', gungbe: '', topic: 'friends', imageUrl: '', ...more });
+            const saveNew = () => {
+                const t = trim(add), id = bNewId();
+                if (!t.en) { appAlert('Write the English first.'); return; }
+                if (add.kind === 'whole') { setFrames(fs => [...fs, { id, ...t, topic: add.topic, fillers: [] }]); setAdd(blank('whole', { topic: add.topic })); setOpen('sf_' + id); setForm({ ...t, topic: add.topic }); setAdd(null); }
+                else if (add.kind === 'pattern') { setFrames(fs => [...fs, { id, ...t, topic: '', fillers: [] }]); setAdd(blank('word', { frameId: id })); }
+                else { setFrames(fs => fs.map(f => f.id === add.frameId ? { ...f, fillers: [...f.fillers, { id, ...t, imageUrl: add.imageUrl }] } : f)); setAdd(null); setForm({ ...t, imageUrl: add.imageUrl }); setOpen('sf_' + add.frameId + '_' + id); }
+            };
+            const edit = (rowId, v) => { if (open === rowId) { setOpen(null); return; } setAdd(null); setOpen(rowId); setForm({ en: v.en || '', yoruba: v.yoruba || '', gungbe: v.gungbe || '', topic: v.topic || '', imageUrl: v.imageUrl || '' }); };
+            const saveFrame = (f) => { const t = trim(form); if (!t.en) { appAlert('The English cannot be empty.'); return; } setFrames(fs => fs.map(x => x.id === f.id ? { ...x, ...t, ...(isWhole(f) ? { topic: form.topic } : {}) } : x)); setOpen(null); };
+            const saveWord = (f, w) => { const t = trim(form); if (!t.en) { appAlert('The English cannot be empty.'); return; } setFrames(fs => fs.map(x => x.id === f.id ? { ...x, fillers: x.fillers.map(y => y.id === w.id ? { ...y, ...t, imageUrl: form.imageUrl } : y) } : x)); setOpen(null); };
+            const remove = async (f, w) => {
+                const label = w ? vJoin(f.en, w.en) : f.en;
+                if (!(await appConfirm(suggesting ? 'Suggest deleting "' + label + '"? An admin decides.' : 'Delete "' + label + '"' + (!w && f.fillers.length ? ' and its ' + f.fillers.length + ' words' : '') + '? You can restore it from Settings > Archive.', { danger: true, confirmLabel: suggesting ? 'Suggest' : 'Delete' }))) return;
+                if (archiveItem) archiveItem(w ? { type: 'filler', frameId: f.id, label, data: { ...w } } : { type: 'frame', label, data: JSON.parse(JSON.stringify(f)) });
+                setFrames(fs => w ? fs.map(x => x.id === f.id ? { ...x, fillers: x.fillers.filter(y => y.id !== w.id) } : x) : fs.filter(x => x.id !== f.id));
+                setOpen(null);
+            };
+            const save = suggesting ? 'Suggest' : 'Save';
+            if (view === 'paste') return <BPaste frames={frames} commit={setFrames} onClose={() => setView(null)} />;
+            if (view === 'record') return <BSession items={items} playAudio={playAudio} saveRecording={saveRecording} suggesting={suggesting} onClose={() => setView(null)} />;
+            const want = bFlat(q), hit = (...t) => !want || t.some(x => bFlat(x).includes(want));
+            const row = (id, title, yo, gu, clip, f, w) => (
+                <div key={id} className={'b-item' + (open === id ? ' open' : '')}>
+                    <button className="b-row" aria-expanded={open === id} onClick={() => edit(id, w || f)}>
+                        {clip && <span className="b-thumb">{isVideoName(clip) ? <VClip still name={clip} /> : <img src={gifUrl(clip)} alt="" />}</span>}
+                        <span><b>{title}</b><small>{yo || 'No Yoruba yet'}</small><small>{gu || 'No Gungbe yet'}</small><BState id={id} keys={keys} /></span><VIcon name="next" size={18} /></button>
+                    {open === id && <div className="b-edit"><BThree v={form} set={setForm} />
+                        {w ? <BClips frames={frames} value={form.imageUrl} onPick={n => setForm({ ...form, imageUrl: n })} /> : <BTopics value={form.topic} onPick={t => setForm({ ...form, topic: t })} />}
+                        {w && <p className="b-note">Record the whole sentence, not just the last word.</p>}
+                        <BVoices id={id} name={title} playAudio={playAudio} saveRecording={saveRecording} suggesting={suggesting} />
+                        <div className="b-bar"><button className="b-del" onClick={() => remove(f, w)} aria-label={'Delete ' + title}><Icon name="Trash2" size={18} /></button><button className="b-main" onClick={() => w ? saveWord(f, w) : saveFrame(f)}>{save}</button></div></div>}
+                </div>
+            );
+            const wholes = frames.filter(isWhole), patterns = frames.filter(f => !isWhole(f));
+            const adder = add && (
+                <div className="b-card b-edit"><div className="b-chips">{add.kind !== 'word' && [['whole', 'A whole phrase'], ['pattern', 'A pattern with a blank']].map(([k, n]) => <button key={k} aria-pressed={add.kind === k} onClick={() => setAdd({ ...add, kind: k })}>{n}</button>)}</div>
+                    {add.kind === 'word' && <b>A new word for "{(frames.find(f => f.id === add.frameId) || {}).en}"</b>}
+                    {add.kind === 'pattern' && <p className="b-note">Write ___ where the word goes. You add the words next.</p>}
+                    <BThree v={add} set={setAdd} hint={add.kind === 'whole' ? ['No problem'] : add.kind === 'pattern' ? ['I want ___'] : ['Water']} />
+                    {add.kind === 'whole' && <BTopics value={add.topic} onPick={t => setAdd({ ...add, topic: t })} />}
+                    {add.kind === 'word' && <BClips frames={frames} value={add.imageUrl} onPick={n => setAdd({ ...add, imageUrl: n })} />}
+                    <div className="b-bar"><button className="b-plain" onClick={() => setAdd(null)}>Cancel</button><button className="b-main" onClick={saveNew}>{suggesting ? 'Suggest' : 'Save'}{add.kind === 'pattern' ? '' : ' and record'}</button></div></div>);
+            return (
+                <div className="b-page">
+                    {left > 0 && <button className="b-hero" onClick={() => { setOpen(null); setView('record'); }}><i><VIcon name="mic" size={24} /></i><span><b>Record what is missing</b><small>{left} {left === 1 ? 'phrase needs' : 'phrases need'} a voice</small></span><VIcon name="next" size={20} /></button>}
+                    <div className="b-two"><button className="b-main" onClick={() => { setOpen(null); setAdd(blank('whole')); }}>Add a phrase</button>{!suggesting && <button className="b-plain" onClick={() => setView('paste')}>Paste a list</button>}</div>
+                    {add && add.kind !== 'word' && adder}
+                    <input className="b-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search phrases" aria-label="Search phrases" />
+                    {patterns.map(f => { const list = f.fillers.filter(w => hit(vJoin(f.en, w.en), w.yoruba, w.gungbe)); return (!want || list.length > 0 || hit(f.en)) && (
+                        <section key={f.id}><div className="b-head"><h3>{f.en.includes('___') ? f.en : f.en + ' ___'}</h3><button className="b-link" aria-expanded={open === f.id} onClick={() => edit(f.id, f)}>Edit</button><button className="b-link" onClick={() => { setOpen(null); setAdd(blank('word', { frameId: f.id })); }}>Add a word</button></div>
+                            {open === f.id && <div className="b-card b-edit"><BThree v={form} set={setForm} /><div className="b-bar"><button className="b-del" aria-label={'Delete ' + f.en} onClick={() => remove(f)}><Icon name="Trash2" size={18} /></button><button className="b-main" onClick={() => saveFrame(f)}>{save}</button></div></div>}
+                            {add && add.kind === 'word' && add.frameId === f.id && adder}
+                            {list.length > 0 ? <div className="b-list">{list.map(w => row('sf_' + f.id + '_' + w.id, vJoin(f.en, w.en), w.yoruba && vJoin(f.yoruba, w.yoruba), w.gungbe && vJoin(f.gungbe, w.gungbe), w.imageUrl, f, w))}</div> : <p className="b-note">No words in it yet.</p>}
+                        </section>); })}
+                    {B_TOPICS.map(([t, name]) => { const list = wholes.filter(f => (B_TOPICS.some(x => x[0] === f.topic) ? f.topic : B_TOPICS[0][0]) === t && hit(f.en, f.yoruba, f.gungbe)); return list.length > 0 && <section key={t}><div className="b-head"><h3>{name}</h3><small>{list.length}</small></div><div className="b-list">{list.map(f => row('sf_' + f.id, f.en, f.yoruba, f.gungbe, null, f))}</div></section>; })}
+                </div>
+            );
+        };
+
+        // ═════════════════════════════════════════════════════════════════
+        // THE STORY MAKER (v2.18.0). Builds the same kind of story as V_STORIES: a place,
+        // people who move and speak, and lines that are RECORDINGS (a word or a phrase id).
+        // Kept in the ordinary stories store and cloud collection, marked by S_MARK, so
+        // syncing, backup and deleting work as for any story. Children see a story only
+        // after it is published (it then has syncedAt) AND every line is recorded in the
+        // language they are using.
+        // ═════════════════════════════════════════════════════════════════
+        const S_MARK = '<!--LL_SCENE_V1 ';
+        const S_PLACES = [['bedroom-day', 'Bedroom'], ['bedroom-night', 'Bedroom at night'], ['bathroom', 'Bathroom'], ['kitchen', 'Kitchen'], ['garden', 'Front garden'], ['garden-open', 'Garden, door open'], ['garden-sunset', 'Garden at sunset'], ['park-rainbow', 'Park']];
+        const S_CAST = { mum: { file: 'mummy', name: 'Mummy', x: 710, y: 830, h: 600, pose: 'stand', walk: 'point' }, titi: { file: 'titi', name: 'Titi', x: 450, y: 850, h: 430, pose: 'stand', walk: 'walk' }, boy: { file: 'boy', name: 'Ayo', x: 230, y: 850, h: 430, pose: 'stand', walk: 'walk' }, dog: { file: 'dog', name: 'Puppy', x: 600, y: 865, h: 260, pose: 'sit', walk: 'leap' } };
+        const S_POSES = { stand: 'Standing', wave: 'Waving', point: 'Pointing', hug: 'Arms open', jump: 'Jumping', amazed: 'Amazed', hungry: 'Hungry', sleepy: 'Sleepy', brush: 'Brushing teeth', walk: 'Walking', sit: 'Sitting', leap: 'Leaping', sleep: 'Asleep' };
+        const sPoses = (k) => Object.keys(S_POSES).filter(p => V_SIZE[S_CAST[k].file + '-' + p]);
+        const isScene = (s) => !!s && typeof s.html === 'string' && s.html.startsWith(S_MARK);
+        // Only known places, people and poses are let through, and numbers are kept in range.
+        const sClean = (d) => ({
+            title: String((d && d.title) || ''),
+            pages: (Array.isArray(d && d.pages) ? d.pages : []).slice(0, 40).map(p => {
+                const num = (v, lo, hi, or) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : or;
+                const seen = new Set();
+                const who = (Array.isArray(p.who) ? p.who : []).filter(a => a && S_CAST[a.k] && !seen.has(a.k) && seen.add(a.k)).map(a => { const c = S_CAST[a.k], ok = (x, or) => sPoses(a.k).includes(x) ? x : or; return { k: a.k, pose: ok(a.pose, c.pose), say: ok(a.say, ''), x: num(a.x, 130, 870, c.x), y: num(a.y, 740, 872, c.y), h: num(a.h, 160, 660, c.h), from: a.from === 'left' || a.from === 'right' ? a.from : '', flip: !!a.flip }; });
+                return { bg: S_PLACES.some(b => b[0] === p.bg) ? p.bg : S_PLACES[0][0], clip: typeof p.clip === 'string' ? p.clip : '', en: String(p.en || ''), who, say: (Array.isArray(p.say) ? p.say : []).filter(l => l && V_NAMES[l[0]] && l[1]).map(l => [l[0], String(l[1])]) };
+            })
+        });
+        const sPack = (d) => S_MARK + JSON.stringify(sClean(d)).replace(/>/g, '\\u003e') + ' --><!doctype html><meta charset="utf-8"><title>Story</title><body style="font:20px sans-serif;padding:2em">Update Little Linguist to watch this story.</body>';
+        const sUnpack = (s) => { try { return { ...sClean(JSON.parse(s.html.slice(S_MARK.length, s.html.indexOf(' -->')))), id: s.id, title: s.title }; } catch (e) { return { id: s.id, title: s.title, pages: [] }; } };
+        // From what the maker keeps to what the story player plays.
+        const sPage = (p) => {
+            if (p.clip) return { clip: p.clip, en: p.en, say: p.say };
+            const xs = p.who.map(a => a.x);
+            return {
+                bg: p.bg, en: p.en, say: p.say, cx: xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 500,
+                who: p.who.slice().sort((a, b) => a.y - b.y).map(a => ({ ...a, from: a.from || undefined, walk: S_CAST[a.k].walk, word: a.k === 'dog' ? '1' : undefined, on: a.say ? Object.fromEntries(p.say.map((l, i) => [i, l[0] === a.k ? a.say : a.pose])) : {} }))
+            };
+        };
+        const sStory = (d) => {
+            const pages = d.pages.map(sPage), scene = pages.findIndex(p => p.bg);
+            return { id: d.id, title: d.title, pages, made: true, cover: (pages[0] || {}).clip, scene: scene < 0 ? undefined : scene, ask: pages.map((p, i) => p.say.length ? [p.say[p.say.length - 1][1], i, p.say.length - 1] : null).filter((a, i, all) => a && all.findIndex(b => b && b[0] === a[0]) === i) };
+        };
+        // Published stories, for the children's side. The cloud is asked once each visit.
+        const useMadeStories = (online) => {
+            const [list, setList] = useState([]);
+            useEffect(() => {
+                let on = true;
+                const load = async () => { const all = await dbLoadStories(); if (on) setList(all.filter(s => isScene(s) && s.syncedAt).map(s => sStory(sUnpack(s))).filter(s => s.pages.length)); };
+                load().catch(() => {});
+                if (online) mergeRemoteStories().then(m => { if (m.changed) return load(); }).catch(() => {});
+                return () => { on = false; };
+            }, [online]);
+            return list;
+        };
+
+        const S_DRAFT = 'll_scene_draft_v1';
+        const S_NEW_PAGE = { bg: 'bedroom-day', clip: '', en: '', who: [], say: [] };
+
+        // Find something already recorded, or write a new line for the family to record.
+        const SLinePick = ({ all, keys, playAudio, onPick, onNew, onClose }) => {
+            const [q, setQ] = useState('');
+            const [neu, setNeu] = useState(null);
+            const want = bFlat(q);
+            const score = (w) => (keys.has(w.id + '_yoruba') ? 0 : 1) + (keys.has(w.id + '_gungbe') ? 0 : 1);
+            const hits = all.filter(w => want ? [w.english, w.yoruba, w.gungbe].some(t => bFlat(t).includes(want)) : ['Sentences', 'Phrases', 'Simple sentences', 'Greetings'].includes(w.category)).sort((a, b) => score(a) - score(b)).slice(0, want ? 60 : 90);
+            return (
+                <div className="b-sheet" role="dialog" aria-label="Choose what they say"><div className="b-page">
+                    <div className="b-top"><button className="b-round" onClick={onClose} aria-label="Back"><VIcon name="back" size={22} /></button><h2>{neu ? 'Write a new line' : 'What do they say?'}</h2></div>
+                    {neu ? <><p className="b-note">It is kept with your phrases under "Story lines". You can record it on the next screen.</p><BThree v={neu} set={setNeu} /><div className="b-bar"><button className="b-plain" onClick={() => setNeu(null)}>Cancel</button><button className="b-main" disabled={!neu.en.trim()} onClick={() => onNew(neu)}>Use this line</button></div></>
+                        : <><input className="b-search" type="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search English, Yoruba or Gungbe" aria-label="Search lines" />
+                            <button className="b-plain" onClick={() => setNeu({ en: q.trim(), yoruba: '', gungbe: '' })}>Write a new line</button>
+                            <div className="b-list">{hits.map(w => <div key={w.id} className="b-pick"><button className="b-row" onClick={() => onPick(w.id)}><span><b>{w.english}</b><small>{w.yoruba || 'No Yoruba'}</small><small>{w.gungbe || 'No Gungbe'}</small><BState id={w.id} keys={keys} /></span></button>{score(w) < 2 && <button className="b-round" aria-label={'Hear ' + w.english} onClick={() => playAudio(w.id, keys.has(w.id + '_yoruba') ? 'yoruba' : 'gungbe')}><VIcon name="sound" size={20} /></button>}</div>)}</div>
+                            {!hits.length && <p className="b-note">Nothing matches. Write it as a new line instead.</p>}</>}
+                </div></div>
+            );
+        };
+
+        const StoryMaker = ({ initial, words, frames, commitFrames, saveRecording, playAudio, audioKeys, onSave, onClose }) => {
+            const draft = useMemo(() => { const d = readJson(S_DRAFT, null); return d && (d.id || null) === ((initial && initial.id) || null) ? d : null; }, []);
+            const first = () => { const d = sClean(draft || initial || {}); return d.pages.length ? d : { ...d, pages: [{ ...S_NEW_PAGE, who: [{ ...sClean({ pages: [{ who: [{ k: 'titi' }] }] }).pages[0].who[0] }] }] }; };
+            const [data, setData] = useState(first);
+            const [at, setAt] = useState(0);
+            const [who, setWho] = useState(null);        // the person being changed
+            const [lineAt, setLineAt] = useState(-1);    // the line whose poses the picture shows
+            const [picker, setPicker] = useState(false);
+            const [play, setPlay] = useState(null);      // language of the preview
+            const [busy, setBusy] = useState(false), [note, setNote] = useState('');
+            const [fromDraft, setFromDraft] = useState(!!draft);
+            const touched = useRef(false), stage = useRef(null), drag = useRef(null), alive = useAlive();
+            const keys = audioKeys || new Set();
+            const all = useMemo(() => [...words.filter(w => w.category !== PRAISE_CATEGORY), ...vPhrases(frames)], [words, frames]);
+            const byId = useMemo(() => new Map(all.map(w => [w.id, w])), [all]);
+            useEffect(() => { if (touched.current) writeJson(S_DRAFT, { id: (initial && initial.id) || null, ...data }); }, [data]);
+            const change = (fn) => { touched.current = true; setNote(''); setData(fn); };
+            const page = data.pages[Math.min(at, data.pages.length - 1)];
+            const setPage = (p) => change(d => ({ ...d, pages: d.pages.map((x, i) => i === at ? { ...x, ...(typeof p === 'function' ? p(x) : p) } : x) }));
+            const setOne = (k, p) => setPage(x => ({ who: x.who.map(a => a.k === k ? { ...a, ...(typeof p === 'function' ? p(a) : p) } : a) }));
+            const go = (i) => { setAt(i); setWho(null); setLineAt(-1); };
+            const limit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+            const person = page.who.find(a => a.k === who);
+
+            // Dragging a person about. The picture is 1000 wide and shows heights 80 to 880.
+            const down = (e, a) => { setWho(a.k); drag.current = { k: a.k, px: e.clientX, py: e.clientY, x: a.x, y: a.y, s: 1000 / stage.current.getBoundingClientRect().width }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} };
+            const move = (e) => { const g = drag.current; if (!g) return; const x = limit(Math.round(g.x + (e.clientX - g.px) * g.s), 130, 870), y = limit(Math.round(g.y + (e.clientY - g.py) * g.s), 740, 872); setOne(g.k, { x, y }); };
+            const nudge = (e, a) => { const d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (!d) return; e.preventDefault(); setOne(a.k, { x: limit(a.x + d[0], 130, 870), y: limit(a.y + d[1], 740, 872) }); };
+
+            const pick = (id) => { const speaker = page.who.map(a => a.k).filter(k => V_NAMES[k]); const last = page.say.length ? page.say[page.say.length - 1][0] : null; const k = page.clip ? 'titi' : speaker.find(x => x !== last) || speaker[0]; setPage(x => ({ say: [...x.say, [k, id]] })); setPicker(false); };
+            const write = (n) => { const id = bNewId(); commitFrames(fs => [...fs, { id, en: n.en.trim(), yoruba: toNFC(n.yoruba.trim()), gungbe: toNFC(n.gungbe.trim()), topic: 'story', fillers: [] }]); pick('sf_' + id); };
+            const missing = (l) => [...new Set(data.pages.flatMap(p => p.say.map(s => s[1])))].filter(id => !byId.has(id) || !keys.has(id + '_' + l));
+            const problem = () => !data.title.trim() ? 'Give the story a title.' : data.pages.map((p, i) => !p.en.trim() ? 'Page ' + (i + 1) + ' needs its line of English.' : p.say.some(s => !byId.has(s[1])) ? 'Page ' + (i + 1) + ' has a line that was deleted. Remove it or choose another.' : '').find(Boolean) || '';
+            const published = !!(initial && initial.published);
+            const save = async (publish) => {
+                const bad = publish ? problem() : !data.title.trim() ? 'Give the story a title.' : '';
+                if (bad) { setNote(bad); return; }
+                if (publish && missing('yoruba').length && missing('gungbe').length && !(await appConfirm('Some lines are not recorded in either language yet, so children will not see this story until they are. Publish it anyway?', { confirmLabel: 'Publish' }))) return;
+                setBusy(true); setNote('');
+                try { await onSave({ ...data, id: initial && initial.id }, publish); try { localStorage.removeItem(S_DRAFT); } catch (e) {} }
+                catch (e) { if (alive.current) { setBusy(false); setNote((e && e.code === 'permission-denied' ? 'The cloud refused. In Settings, tap Lock, then enter the passphrase again.' : 'Not saved: ' + (e && e.message || e)) + ' Your work is still here.'); } }
+            };
+            const leave = () => { playback.stop(); onClose(); };
+
+            if (play) {
+                vGrown.on = true;
+                const end = () => { vGrown.on = false; playback.stop(); setPlay(null); };
+                return <div className="b-sheet b-play"><StoryPlayer story={sStory({ ...data, id: 'preview' })} words={words} frames={frames} lang={play} playAudio={playAudio} audioKeys={keys} rewards={{ reward: () => null, sticker: null, clearSticker: () => {} }} onBack={end} onDone={end} playPraise={null} /></div>;
+            }
+            const box = (a) => { const s = V_SIZE[S_CAST[a.k].file + '-' + a.pose] || [400, 760], h = a.h * s[1] / 760, w = a.h * s[0] / 760; return { left: (a.x - w / 2) / 10 + '%', width: w / 10 + '%', top: (a.y - h - 80) / 8 + '%', height: h / 8 + '%', zIndex: Math.round(a.y) }; };
+            const poses = (value, onPick, none) => <div className="b-poses">{none && <button aria-pressed={!value} onClick={() => onPick('')}><i>No change</i></button>}{sPoses(who).map(p => <button key={p} aria-pressed={value === p} onClick={() => onPick(p)}><img src={vArt(S_CAST[who].file + '-' + p)} alt="" /><i>{S_POSES[p]}</i></button>)}</div>;
+            return (
+                <div className="b-page b-maker">
+                    <div className="b-top"><button className="b-round" onClick={leave} aria-label="Back to stories"><VIcon name="back" size={22} /></button><h2>{initial ? 'Change the story' : 'A new animated story'}</h2></div>
+                    {fromDraft && <div className="b-card b-draft"><span>Your unsaved work was kept.</span><button className="b-link" onClick={() => { try { localStorage.removeItem(S_DRAFT); } catch (e) {} touched.current = false; const d = sClean(initial || {}); setData(d.pages.length ? d : { ...d, pages: [{ ...S_NEW_PAGE }] }); go(0); setFromDraft(false); }}>{initial ? 'Undo it' : 'Start fresh'}</button></div>}
+                    <BField label="Title" value={data.title} onChange={v => change(d => ({ ...d, title: v }))} placeholder="Titi goes to the park" />
+
+                    <div className="b-strip" role="group" aria-label="Pages">{data.pages.map((p, i) => <button key={i} aria-pressed={i === at} aria-label={'Page ' + (i + 1)} onClick={() => go(i)}>{p.clip ? <VClip still name={p.clip} /> : <img src={vArt(p.bg)} alt="" />}<i>{i + 1}</i></button>)}
+                        <button className="b-more" onClick={() => { change(d => ({ ...d, pages: [...d.pages.slice(0, at + 1), { ...page, en: '', say: [], who: page.who.map(a => ({ ...a, from: '', say: '' })) }, ...d.pages.slice(at + 1)] })); go(at + 1); }}>Add page</button></div>
+
+                    {page.clip ? <div className="b-stage"><VClip key={page.clip} name={page.clip} /></div>
+                        : <div className="b-stage" ref={stage}><VScene key={at + page.bg} page={{ ...sPage(page), cx: 500 }} line={lineAt} still />
+                            {page.who.map(a => <button key={a.k} className={'b-person' + (who === a.k ? ' on' : '')} style={box(a)} aria-label={S_CAST[a.k].name + '. Drag to move, or use the arrow keys'} onPointerDown={e => down(e, a)} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onKeyDown={e => nudge(e, a)} onClick={() => setWho(a.k)} />)}</div>}
+                    {!page.clip && <p className="b-note">{page.who.length ? 'Drag people to move them. Tap one to change how they look.' : 'Add someone below.'}</p>}
+
+                    {person ? <div className="b-card b-edit">
+                        <div className="b-head"><h3>{S_CAST[who].name}</h3><button className="b-link" onClick={() => { setPage(x => ({ who: x.who.filter(a => a.k !== who), say: x.say.filter(s => s[0] !== who) })); setWho(null); }}>Remove</button><button className="b-link" onClick={() => setWho(null)}>Done</button></div>
+                        <div className="b-field"><span>At the start</span>{poses(person.pose, p => setOne(who, { pose: p }))}</div>
+                        {V_NAMES[who] && <div className="b-field"><span>While speaking</span>{poses(person.say, p => setOne(who, { say: p }), true)}</div>}
+                        <div className="b-field"><span>How they come in</span><div className="b-chips">{[['', 'Already there'], ['left', 'From the left'], ['right', 'From the right']].map(([v, n]) => <button key={v} aria-pressed={person.from === v} onClick={() => setOne(who, { from: v })}>{n}</button>)}</div></div>
+                        <div className="b-chips"><button onClick={() => setOne(who, a => ({ h: limit(Math.round(a.h * 1.08), 160, 660) }))}>Bigger</button><button onClick={() => setOne(who, a => ({ h: limit(Math.round(a.h / 1.08), 160, 660) }))}>Smaller</button><button aria-pressed={person.flip} onClick={() => setOne(who, a => ({ flip: !a.flip }))}>Turn round</button></div>
+                    </div> : <>
+                        <div className="b-field"><span>Where are they?</span><div className="b-places">{S_PLACES.map(([id, name]) => <button key={id} aria-pressed={!page.clip && page.bg === id} onClick={() => { setPage({ bg: id, clip: '' }); setLineAt(-1); }}><img src={vArt(id)} alt="" /><i>{name}</i></button>)}
+                            {bUsedClips(frames).filter(isVideoName).map(n => <button key={n} aria-pressed={page.clip === n} onClick={() => setPage(x => ({ clip: n, say: x.say.map(s => s) }))}><VClip still name={n} /><i>{n.replace(/\.\w+$/, '')} clip</i></button>)}</div></div>
+                        {!page.clip && <div className="b-field"><span>Who is there?</span><div className="b-chips">{Object.keys(S_CAST).map(k => { const here = page.who.some(a => a.k === k); return <button key={k} aria-pressed={here} onClick={() => { if (!here) setPage(x => ({ who: [...x.who, sClean({ pages: [{ who: [{ k }] }] }).pages[0].who[0]] })); setWho(k); }}>{here ? '' : 'Add '}{S_CAST[k].name}</button>; })}</div></div>}
+                    </>}
+
+                    <BField label="What the story says (English, read aloud)" value={page.en} onChange={v => setPage({ en: v })} placeholder="Titi is hungry." />
+                    <div className="b-field"><span>What they say</span>
+                        {page.say.map(([k, id], i) => { const w = byId.get(id), cast = page.clip ? Object.keys(V_NAMES) : page.who.map(a => a.k).filter(x => V_NAMES[x]); const sf = id.startsWith('sf_') || (w && !keys.has(id + '_yoruba')) || (w && !keys.has(id + '_gungbe')); const need = w && ['yoruba', 'gungbe'].some(l => !keys.has(id + '_' + l)); return (
+                            <div key={i} className={'b-card b-line' + (lineAt === i ? ' on' : '')} onClick={() => setLineAt(i)}>
+                                <div className="b-chips">{cast.map(c => <button key={c} aria-pressed={c === k} onClick={() => setPage(x => ({ say: x.say.map((s, j) => j === i ? [c, s[1]] : s) }))}>{V_NAMES[c]}</button>)}</div>
+                                {w ? <p><b>{w.english}</b><small>{w.yoruba || 'No Yoruba'}</small><small>{w.gungbe || 'No Gungbe'}</small><BState id={id} keys={keys} /></p> : <p><b>This line was deleted.</b></p>}
+                                {need && sf && <BVoices id={id} name={w.english} playAudio={playAudio} saveRecording={saveRecording} />}
+                                <div className="b-tools"><button className="b-round" disabled={i === 0} aria-label="Say it earlier" onClick={(e) => { e.stopPropagation(); setPage(x => { const s = x.say.slice(); [s[i - 1], s[i]] = [s[i], s[i - 1]]; return { say: s }; }); setLineAt(i - 1); }}><span className="b-up"><VIcon name="next" size={18} /></span></button>
+                                    {w && ['yoruba', 'gungbe'].filter(l => keys.has(id + '_' + l)).map(l => <button key={l} className="b-link" onClick={() => playAudio(id, l)}><VIcon name="sound" size={18} />{l === 'yoruba' ? 'Yoruba' : 'Gungbe'}</button>)}
+                                    <button className="b-link b-end" onClick={(e) => { e.stopPropagation(); setPage(x => ({ say: x.say.filter((_, j) => j !== i) })); setLineAt(-1); }}>Remove</button></div>
+                            </div>); })}
+                        <button className="b-plain" disabled={!page.clip && !page.who.some(a => V_NAMES[a.k])} onClick={() => setPicker(true)}>Add something they say</button>
+                        {!page.clip && !page.who.some(a => V_NAMES[a.k]) && <small>Add Mummy, Titi or Ayo first.</small>}
+                    </div>
+
+                    {data.pages.length > 1 && <div className="b-chips"><button disabled={at === 0} onClick={() => { change(d => { const p = d.pages.slice(); [p[at - 1], p[at]] = [p[at], p[at - 1]]; return { ...d, pages: p }; }); go(at - 1); }}>Move page earlier</button><button onClick={async () => { if (!(await appConfirm('Remove page ' + (at + 1) + '?', { danger: true, confirmLabel: 'Remove' }))) return; change(d => ({ ...d, pages: d.pages.filter((_, i) => i !== at) })); go(Math.max(0, at - 1)); }}>Remove page</button></div>}
+
+                    <div className="b-card b-ready"><b>Recordings</b>{[['yoruba', 'Yoruba'], ['gungbe', 'Gungbe']].map(([l, n]) => { const m = missing(l).length; return <div key={l}><span>{n}: {m ? m + (m === 1 ? ' line' : ' lines') + ' to record' : 'ready'}</span><button className="b-link" onClick={() => { const bad = data.pages.some(p => !p.en.trim() && !p.say.length); if (bad) { setNote('Give every page some English or something to say, then watch it.'); return; } setPlay(l); }}><VIcon name="play" size={18} />Watch</button></div>; })}</div>
+                    {note && <p className="b-warn" role="alert">{note}</p>}
+                    <div className="b-bar">{!published && <button className="b-plain" disabled={busy} onClick={() => save(false)}>Save for later</button>}<button className="b-main" disabled={busy} onClick={() => save(true)}>{busy ? 'Saving' : published ? 'Publish changes' : 'Publish to children'}</button></div>
+                    {picker && <SLinePick all={all} keys={keys} playAudio={playAudio} onPick={pick} onNew={write} onClose={() => setPicker(false)} />}
                 </div>
             );
         };
@@ -6447,6 +6634,7 @@
             useEffect(() => { if (!clipNames) return; let on = true; const t = setTimeout(() => warmClips(clipNames.split('|'), () => on), 4000); return () => { on = false; clearTimeout(t); }; }, [clipNames, online]);
             useAccent(theme);
             const rewards = useRewards({ stats, updateStats, stickers, setStickers });
+            const made = useMadeStories(online);
 
             // --- Language Picker ---
             const SATO_IMG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvZHkiIHgxPSIwIiB4Mj0iMCIgeTE9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzhiNWEyYiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM1YzMzMTciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8IS0tIERydW0gYm9keSAtLT4KICA8cmVjdCB4PSI3MCIgeT0iNDAiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTc2IiByeD0iMjQiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iIzNlMjIxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CgogIDwhLS0gRHJ1bSB0b3AgLS0+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjQwIiByeD0iNTgiIHJ5PSIxNCIgZmlsbD0iI2U2Yzk4ZiIgc3Ryb2tlPSIjM2UyMjEwIiBzdHJva2Utd2lkdGg9IjQiLz4KCiAgPCEtLSBSb3BlIGJhbmQgLS0+CiAgPHBhdGggZD0iTTc4IDY4IFE4OCA1OCA5OCA2OCBUMTE4IDY4IFQxMzggNjggVDE1OCA2OCBUMTc4IDY4IiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iNjgiIHI9IjQiIGZpbGw9IiNkOWE0NDEiLz4KICA8Y2lyY2xlIGN4PSIxMzgiIGN5PSI2OCIgcj0iNCIgZmlsbD0iI2Q5YTQ0MSIvPgogIDxjaXJjbGUgY3g9IjE3OCIgY3k9IjY4IiByPSI0IiBmaWxsPSIjZDlhNDQxIi8+CgogIDwhLS0gRGVjb3JhdGl2ZSBiYW5kcyAtLT4KICA8cGF0aCBkPSJNODYgMTEwIEw5OCA5MCBMMTEwIDExMCBMMTIyIDkwIEwxMzQgMTEwIEwxNDYgOTAgTDE1OCAxMTAgTDE3MCA5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjYiLz4KCiAgPHBhdGggZD0iTTkwIDE0NSBDMTAwIDEzNSwgMTEwIDE1NSwgMTIwIDE0NSBTMTQwIDEzNSwgMTUwIDE0NSBTMTcwIDE1NSwgMTgwIDE0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjYiLz4KCiAgPHBhdGggZD0iTTg2IDE5MCBMOTggMTcwIEwxMTAgMTkwIEwxMjIgMTcwIEwxMzQgMTkwIEwxNDYgMTcwIEwxNTggMTkwIEwxNzAgMTcwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNiIvPgoKICA8IS0tIEJvdHRvbSByaW0gLS0+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIxNiIgcng9IjU4IiByeT0iMTIiIGZpbGw9IiM2YjNmMWYiIHN0cm9rZT0iIzNlMjIxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+Cjwvc3ZnPg==';
@@ -6491,21 +6679,21 @@
                 // Titi's speech bubble offers the next thing she has not done today, mixing stories,
                 // reading, talking and listening.
                 const activity = (id) => { for (const a of V_AREAS) { const x = (V_ACTIVITIES[a.id] || []).find(q => q.id === id); if (x) return { id, name: x.name }; } return null; };
-                const plan = [...V_STORIES.filter(s => vStoryReady(s, lang, audioKeys, words, frames)).map(s => ({ id: 'story_' + s.id, name: s.title })),
+                const plan = [...[...V_STORIES, ...made].filter(s => vStoryReady(s, lang, audioKeys, words, frames)).map(s => ({ id: 'story_' + s.id, name: s.title })),
                     ...['g_read', 'g_watch', 'g_basket', 'g_echo', 'g_drum'].filter(id => able[id] !== false).map(activity)];
                 const done = vDay().done;
                 const next = plan.find(p => !done.includes(p.id)) || plan[0];
                 return <KidHome lang={lang} next={next} stickerCount={stickers.length} onArea={(a) => goForward('area_' + a)} onOpen={goForward} onStickers={() => goForward('stickers')}
                     onLang={(l) => { setLang(l); localStorage.setItem(nsKey('ll_kid_lang_v2'), l); }} onHome={goHome} />;
             }
-            if (view === 'area_stories') return <StoryArea words={words} frames={frames} lang={lang} audioKeys={audioKeys} onBack={backOrHome} onOpen={(id) => goForward('story_' + id)} onShelf={() => goForward('stories')} />;
+            if (view === 'area_stories') return <StoryArea made={made} words={words} frames={frames} lang={lang} audioKeys={audioKeys} onBack={backOrHome} onOpen={(id) => goForward('story_' + id)} onShelf={() => goForward('stories')} />;
             if (view.startsWith('area_')) return <VArea area={view.slice(5)} onBack={backOrHome} onPick={(a) => goForward(a)} able={able} />;
             const game = { words: wordsWithAudio, frames, lang, playAudio, audioKeys, settings, rewards, onBack: backOrHome, onDone: toHome,
                 playPraise: praiseWords.length ? () => vPlay(playAudio, praiseWords[Math.floor(Math.random() * praiseWords.length)].id, lang) : null };
             const GAMES = { g_first: GameFirstLetter, g_find: GameFindWord, g_read: GameReadIt, g_basket: GameBasket, g_drum: GameDrum, g_watch: GameWatch, g_build: GameBuild, g_echo: GameEcho };
             if (GAMES[view]) { const Game = GAMES[view]; return <Game {...game} />; }
             if (view.startsWith('story_')) {
-                const story = V_STORIES.find(s => 'story_' + s.id === view);
+                const story = [...V_STORIES, ...made].find(s => 'story_' + s.id === view);
                 if (story) return <StoryPlayer {...game} words={words} story={story} />;
             }
 
@@ -7934,7 +8122,7 @@
                         if (merge.changed) stories = await dbLoadStories();
                     } catch (e) { /* offline or rules not yet updated - local only */ }
                     // Filter stories by lang (show items tagged for this lang, or untagged legacy items)
-                    setHtmlStories(stories.filter(s => !s.lang || s.lang === lang));
+                    setHtmlStories(stories.filter(s => !isScene(s) && (!s.lang || s.lang === lang)));
                     // Merge Firestore video links so they appear on all devices
                     try {
                         const merged = await mergeRemoteVideos();
@@ -8061,7 +8249,8 @@
         };
 
         // ── STORY IMPORTER (Parent Zone - Stories tab) ────────────────────
-        const StoryImporter = ({ words }) => {
+        const StoryImporter = ({ words, frames, commitFrames, saveRecording, playAudio, audioKeys }) => {
+            const [maker, setMaker] = useState(null);   // null, or { story } to change (story null = a new one)
             const [htmlStories, setHtmlStories] = useState([]);
             const [videos, setVideos] = useState([]);
             const [status, setStatus] = useState('');
@@ -8425,6 +8614,17 @@
                 showMsg('Copied to "' + copy.title + '".' + note);
             };
 
+            // Published stories go to the cloud first, so a failure leaves nothing half done.
+            const saveScene = async (data, publish) => {
+                const story = { id: data.id || 'scene_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), title: data.title.trim(), pageCount: data.pages.length, author: 'Story maker', html: sPack(data), lang: null };
+                if (publish) {
+                    if (navigator.onLine === false) throw new Error('this device is offline.');
+                    story.syncedAt = await withTimeout(fsSaveStoryLink(story), 30000);
+                }
+                await dbSaveStory(story);
+                setMaker(null); await refresh();
+                showMsg(publish ? '"' + story.title + '" is published. Children see it in each language once every line is recorded.' : '"' + story.title + '" is saved on this device. Children cannot see it yet.');
+            };
             const openStudioNew = () => { setStudioInitial(null); setShowStudio(true); setShowPromptBuilder(false); };
             const openStudioEdit = (story) => {
                 const data = unpackStudioStory(story);
@@ -8610,6 +8810,7 @@
                 setCacheProgress(0);
             };
 
+            if (maker) return <StoryMaker initial={maker.story} words={words} frames={frames} commitFrames={commitFrames} saveRecording={saveRecording} playAudio={playAudio} audioKeys={audioKeys} onSave={saveScene} onClose={() => setMaker(null)} />;
             return (
                 <div className="space-y-5">
 
@@ -8641,6 +8842,8 @@
                     {/* ── STORIES section ── */}
                     <div>
                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Stories</p>
+                        <div className="b-page" style={{ marginBottom: 16 }}><button className="b-hero" disabled={busy} onClick={() => setMaker({ story: null })}><i><VIcon name="film" size={24} /></i><span><b>Make an animated story</b><small>Choose a place, add people, pick what they say</small></span><VIcon name="next" size={20} /></button></div>
+                        <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Picture books</p>
                         <input type="file" ref={htmlRef} accept=".html,.htm" onChange={importHTML} className="hidden" />
                         <button onClick={() => htmlRef.current.click()} disabled={busy}
                             className="w-full text-white p-3 rounded-xl font-bold flex items-center justify-center gap-2 text-sm active:scale-95 transition-all disabled:opacity-60"
@@ -8764,7 +8967,7 @@
                                             <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-gray-700 text-sm truncate">{s.title}</p>
                                                 <p className="text-xs text-gray-400" style={{ fontFamily: 'sans-serif' }}>
-                                                    {s.pageCount || '?'} pages | {storySize(s)}{s.lang ? ' | ' + (s.lang === 'gungbe' ? 'Gungbe' : 'Yoruba') : ' | All'}{remoteStoryIds.has(s.id) ? ' | \u2601\uFE0F Synced' : ' | This device only'}
+                                                    {isScene(s) ? 'Animated | ' : ''}{s.pageCount || '?'} pages | {storySize(s)}{isScene(s) ? '' : s.lang ? ' | ' + (s.lang === 'gungbe' ? 'Gungbe' : 'Yoruba') : ' | All'}{remoteStoryIds.has(s.id) ? ' | \u2601\uFE0F Synced' : isScene(s) ? ' | Not published' : ' | This device only'}
                                                 </p>
                                             </div>
                                             {!remoteStoryIds.has(s.id) && (
@@ -8773,7 +8976,7 @@
                                             )}
                                             <button onClick={() => duplicateStory(s)} disabled={busy} title="Duplicate (e.g. make a Yoruba version)"
                                                 className="bg-gray-100 p-2 rounded-lg shrink-0" style={{ fontSize: 14 }}>{'\uD83D\uDCD1'}</button>
-                                            <button onClick={() => { if (isStudioStory(s)) { openStudioEdit(s); } else { setEditingStory(editingStory && editingStory.id === s.id ? null : { id: s.id, title: s.title, lang: s.lang || null }); } }}
+                                            <button onClick={() => { if (isScene(s)) { setMaker({ story: { ...sUnpack(s), published: remoteStoryIds.has(s.id) || !!s.syncedAt } }); window.scrollTo(0, 0); } else if (isStudioStory(s)) { openStudioEdit(s); } else { setEditingStory(editingStory && editingStory.id === s.id ? null : { id: s.id, title: s.title, lang: s.lang || null }); } }}
                                                 className="bg-gray-100 p-2 rounded-lg shrink-0" style={{ fontSize: 14 }}>{'\u270F\uFE0F'}</button>
                                             <button onClick={() => handleDeleteHtml(s.id)}
                                                 className="bg-red-50 text-red-400 p-2 rounded-lg hover:bg-red-100 transition-colors shrink-0">
