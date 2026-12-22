@@ -1018,7 +1018,13 @@
         .v-cover { margin-bottom: 16px; }
         .v-story { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; }
         .v-stagebox { position: relative; flex: 0 0 auto; width: 100%; height: min(84vw, 50dvh); }
-        .v-story-close { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
+        .s-box { position: absolute; inset: 0; overflow: hidden; background: #dfe8f3; } .s-box svg { width: 100%; height: 100%; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; } .s-box image { pointer-events: none; } .s-box [role=button] image { pointer-events: auto; } .v-film .s-box { pointer-events: none; } .v-cover .s-box { pointer-events: none; }
+        .s-box g { transform-box: fill-box; } .s-camera { transform-origin: 50% 60%; animation: sCamera 14s ease-out both; } .s-in { transform-box: view-box !important; animation: sIn 1.5s cubic-bezier(.3,.1,.4,1) both; }
+        .s-idle, .s-talk, .s-walk, .s-jump, .s-sleep, .s-hop { transform-origin: 50% 100%; } .s-idle { animation: sIdle 3.4s ease-in-out infinite; } .s-talk { animation: sTalk .42s ease-in-out infinite; } .s-walk { animation: sWalk .36s ease-in-out infinite; } .s-jump { animation: sJump .8s ease-in-out infinite; } .s-sleep { animation: sSleep 3s ease-in-out infinite; } .s-hop { animation: sHop .5s ease-out; }
+        .s-night > g image { filter: brightness(.86) saturate(.9); } .s-dusk > g image { filter: brightness(.95) sepia(.12); }
+        .s-spark path { fill: #fff6c4; stroke: #ffb81c; stroke-width: 2; animation: sTwinkle 1.5s ease-in-out infinite; pointer-events: none; }
+        .s-stage { height: min(100vw, 58dvh); }
+        .v-story-close { z-index: 2;  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
         .v-thing { position: absolute; right: 14px; bottom: 14px; width: 76px; height: 76px; border-radius: 24px; background: rgba(255,255,255,.95); box-shadow: var(--lift); display: flex; align-items: center; justify-content: center; animation: vHint 2.4s ease-in-out infinite; } .v-thing .v-emoji { font-size: 44px; } .v-thing .v-img { width: 52px; height: 52px; }
         .v-bars { display: flex; gap: 5px; width: 100%; max-width: 560px; } .v-bars i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); } .v-bars i.on { background: var(--a); }
         .v-caption { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 6px; display: flex; flex-direction: column; align-items: center; gap: 16px; } .v-caption > .v-storyline { margin-top: auto; } .v-caption::after { content: ''; margin-bottom: auto; }
@@ -1058,6 +1064,7 @@
             .v-prompt { min-height: 90px; padding: 0 0 12px; } .v-emoji-big { font-size: 66px; } .v-top { margin-bottom: 8px; } .v-home { padding-bottom: 12px; } .v-topright { flex-direction: row-reverse; align-items: center; gap: 8px; } .v-homebody { gap: 16px; } .v-picks { gap: 10px; } .v-pick b { font-size: 17px; padding: 3px 6px 5px; } .v-hello { gap: 10px; } .v-bubble { padding: 8px 8px 8px 12px; } .v-bubble small { display: none; } .v-bubble b { font-size: 16px; } .v-bubble i { width: 40px; height: 40px; } .v-titi { height: 44dvh; }
             .v-game .v-cols-1:has(.v-film) { grid-template-columns: 1fr 1fr; max-width: 640px; } .v-start-sub { margin-bottom: 14px; } .v-start h1 { font-size: 32px; } .v-choice img { height: 130px; } .v-choose h1 { margin: 0 0 12px; } .v-echo-clip { width: 240px; } .v-done h2 { margin: 10px 0 4px; font-size: 28px; } .v-done-clip { width: 200px; } .v-done p { margin: 4px 0 10px; }
         }
+        @keyframes sCamera { from { transform: scale(1); } to { transform: scale(1.05); } } @keyframes sIn { from { transform: translateX(var(--off)); } to { transform: none; } } @keyframes sIdle { 50% { transform: scale(1.006, 1.014); } } @keyframes sTalk { 50% { transform: translateY(-5px) scale(1.01, 1.02); } } @keyframes sWalk { 0% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(-9px); } 100% { transform: rotate(-2.5deg); } } @keyframes sJump { 0%, 100% { transform: scale(1.02, .97); } 45% { transform: translateY(-42px) scale(.99, 1.02); } } @keyframes sSleep { 50% { transform: scale(1.012, 1.05); } } @keyframes sHop { 40% { transform: translateY(-34px); } } @keyframes sTwinkle { 50% { opacity: .25; } }
         @keyframes vFade { from { opacity: 0; } } @keyframes vSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-3px); } } @keyframes vIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } @keyframes vShine { to { background-position: -220% 0; } } @keyframes vHop { 40% { transform: scale(1.05); } }
         @keyframes vShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } } @keyframes vHint { 50% { transform: scale(1.05); } } @keyframes vBeat { 30% { transform: scale(1.1); } } @keyframes vPulse { from { box-shadow: 0 0 0 0 rgba(212,44,44,.5); } to { box-shadow: 0 0 0 26px rgba(212,44,44,0); } }
         @media (prefers-reduced-motion: reduce) { .v-page *, .v-story *, .v-done *, .v-start * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
@@ -2148,7 +2155,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.15.1';
+        const APP_VERSION = '2.16.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -5016,7 +5023,7 @@
 
         // ── CLIPS ────────────────────────────────────────────────────────
         // Stills taken from the clips live in art/. V_ART lists them; the build writes it.
-        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump"];
+        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk"];
         const vPoster = (name) => { const n = 'clip-' + String(name || '').replace(/\.\w+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); return V_ART.includes(n) ? 'art/' + n + '.webp' : null; };
         // One animated clip. The still shows at once, the video fades in over it. If the
         // download fails it tries again by itself (and as soon as the connection is back)
@@ -5666,7 +5673,69 @@
         // A story is plain data: a clip, one line of easy English, and who says which
         // RECORDED line. "say" uses word ids or phrase ids ("sf_..."), so the voices are
         // the family's own. "tap" is a thing in the picture whose word she can hear.
+        // A page is either a clip, or a painted scene ("bg") with people who move about in it.
         const V_WANT = 'sf_xmqqoru502xx_';
+        const V_NAMES = { mum: 'Mummy', titi: 'Titi', boy: 'Ayo' };
+        // Width and height of each cut-out figure. The build writes it.
+        const V_SIZE = {"titi-wave":[457,772],"titi-jump":[457,735],"boy-jump":[492,723],"boy-stand":[321,772],"boy-walk":[366,764],"boy-wave":[406,772],"dog-leap":[796,767],"dog-sit":[523,782],"dog-sleep":[738,402],"dog-stand":[796,760],"mummy-hug":[412,723],"mummy-point":[337,767],"mummy-stand":[232,770],"mummy-wave":[324,770],"titi-amazed":[431,764],"titi-brush":[412,768],"titi-hungry":[412,756],"titi-sleepy":[400,772],"titi-stand":[403,764],"titi-walk":[407,764]};
+        const vArt = (n) => 'art/' + n + '.webp';
+
+        // SCENES. The picture is 1000 across and 1000 down; feet stand at (x, y). Nothing
+        // below 880 is ever shown. In "who": pose = how they start, on = pose from that spoken
+        // line onwards, from = the side they walk in from, word = what she hears on touching them.
+        const VActor = ({ a, line, talking, still, x0, vw, fit, onTap }) => {
+            const [here, setHere] = useState(still || !a.from);
+            const [hop, setHop] = useState(0);
+            useEffect(() => { if (here) return; const t = setTimeout(() => setHere(true), 1500); return () => clearTimeout(t); }, []);
+            const file = a.k === 'mum' ? 'mummy' : a.k;
+            let pose = a.pose;
+            Object.keys(a.on || {}).map(Number).sort((p, q) => p - q).forEach(k => { if (line >= k) pose = a.on[k]; });
+            if (!here && a.walk) pose = a.walk;
+            const size = V_SIZE[file + '-' + pose] || [400, 760], k = a.h * fit / 760, w = size[0] * k, h = size[1] * k;
+            const flip = here ? a.flip : a.from === 'right';   // every walking picture faces right
+            const act = still ? '' : !here ? 's-walk' : talking ? 's-talk' : pose === 'jump' || pose === 'leap' ? 's-jump' : pose === 'sleep' ? 's-sleep' : 's-idle';
+            const off = a.from === 'left' ? x0 - a.x - w : x0 + vw - a.x + w;
+            return (
+                <g transform={'translate(' + a.x + ' ' + a.y + ')'}>
+                    <g className={a.from && !still ? 's-in' : ''} style={{ '--off': off + 'px' }}>
+                        {!a.bed && <ellipse cx="0" cy="-4" rx={w * 0.42} ry={a.h * 0.03} fill="#1c1208" opacity="0.24" />}
+                        <g key={hop} className={hop ? 's-hop' : ''} onAnimationEnd={e => e.stopPropagation()}>
+                            <g className={act} role={onTap ? 'button' : undefined} aria-label={onTap ? a.label || V_NAMES[a.k] || 'Puppy' : undefined} onClick={onTap ? () => { setHop(hop + 1); onTap(a); } : undefined} style={onTap ? { cursor: 'pointer' } : undefined}>
+                                <image href={vArt(file + '-' + pose)} x={-w / 2} y={-h} width={w} height={h} transform={flip ? 'scale(-1 1)' : undefined} />
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            );
+        };
+        const VSpark = ({ at }) => <g className="s-spark" aria-hidden="true">{[[-0.5, -0.4, 1], [0.55, -0.15, 0.7], [-0.05, 0.5, 0.8]].map((q, i) => <path key={i} style={{ animationDelay: (i * 0.5) + 's' }} transform={'translate(' + (at[0] + q[0] * at[2]) + ' ' + (at[1] + q[1] * at[2]) + ') scale(' + q[2] * 1.2 + ')'} d="M0,-22 Q3,-3 22,0 Q3,3 0,22 Q-3,3 -22,0 Q-3,-3 0,-22 Z" />)}</g>;
+        const VScene = ({ page, line = -1, speaker, still, found, hint, onWord, onFind }) => {
+            const box = useRef(null);
+            const [ratio, setRatio] = useState(still ? 1.6 : 1.25);
+            React.useLayoutEffect(() => {
+                const see = () => { const r = box.current && box.current.getBoundingClientRect(); if (r && r.width && r.height) setRatio(r.width / r.height); };
+                see();
+                if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', see); return () => window.removeEventListener('resize', see); }
+                const o = new ResizeObserver(see); o.observe(box.current); return () => o.disconnect();
+            }, []);
+            const vw = Math.min(1000, 880 * ratio), vh = vw / ratio;
+            const x0 = Math.max(0, Math.min(1000 - vw, (page.cx || 500) - vw / 2)), y0 = Math.max(0, Math.min(880 - vh, page.sky === undefined ? 880 : page.sky));
+            const tap = !still && page.tap;
+            // In a wide, low picture everyone shrinks a little, so no head is cut off.
+            const fit = Math.min(1, ...page.who.filter(a => !a.bed).map(a => (a.y - y0 - 14) / a.h));
+            return (
+                <div className="s-box" ref={box}>
+                    <svg viewBox={[x0, y0, vw, vh].map(Math.round).join(' ')} preserveAspectRatio="xMidYMid slice" role="img" aria-label={page.en}>
+                        <g className={(still ? '' : 's-camera') + (/night/.test(page.bg) ? ' s-night' : /sunset/.test(page.bg) ? ' s-dusk' : '')}>
+                            <image href={vArt(page.bg)} width="1000" height="1000" />
+                            {tap && <g role="button" aria-label="Touch me" style={{ cursor: 'pointer' }} onClick={() => onWord(tap.id)}><circle cx={tap.at[0]} cy={tap.at[1]} r={tap.at[2]} fill="transparent" /><VSpark at={tap.at} /></g>}
+                            {page.who.map((a, i) => <VActor key={a.k + i} a={a} line={line} talking={speaker === a.k} still={still} fit={a.bed ? 1 : fit} x0={x0} vw={vw} onTap={still ? null : () => { if (a.find && !found) onFind(); else if (a.word) onWord(a.word); else vSound.tap(); }} />)}
+                            {page.who.filter(a => a.find && !still && (found || hint)).map(a => <VSpark key="s" at={[a.x, a.y - a.h * 0.3, a.h * 0.62]} />)}
+                        </g>
+                    </svg>
+                </div>
+            );
+        };
         const V_STORIES = [{
             id: 'titi_day', title: 'Titi\'s Day', cover: 'Going to school.mp4',
             pages: [
@@ -5683,6 +5752,34 @@
                 { clip: 'Sleeping.mp4', en: 'What a day! Good night, Titi.', say: [['titi', '339'], ['mum', '351'], ['mum', '321']], tap: '90' }
             ],
             ask: ['xmqs09mvzk7f', 'xmqs07e1ng68', 'xmqs06de3aph', 'xmqrzy4w6ssk', 'xmqs09627nm2', 'xmqrzrq2vhmu'].map(x => V_WANT + x)
+        }, {
+            id: 'titi_puppy', title: 'Titi and the Puppy', scene: 3,
+            pages: [
+                { bg: 'bedroom-day', en: 'The sun is up. Wake up, Titi!', say: [['mum', '240'], ['titi', '318']], tap: { id: '188', at: [200, 370, 95] },
+                    who: [{ k: 'mum', pose: 'hug', on: { 1: 'wave' }, x: 700, y: 830, h: 600, from: 'right', walk: 'point' }, { k: 'titi', pose: 'sleepy', on: { 1: 'wave' }, x: 430, y: 850, h: 430 }] },
+                { bg: 'bathroom', en: 'Titi brushes her teeth.', say: [['mum', '341'], ['titi', V_WANT + 'xmqs09mvzk7f']], tap: { id: '97', at: [800, 260, 90] },
+                    who: [{ k: 'mum', pose: 'point', on: { 1: 'stand' }, x: 300, y: 830, h: 600 }, { k: 'titi', pose: 'stand', on: { 1: 'brush' }, x: 590, y: 850, h: 430 }] },
+                { bg: 'garden', en: 'Woof, woof! Who is at the door?', say: [['mum', '347']], cx: 440, tap: { id: '95', at: [372, 560, 85] },
+                    who: [{ k: 'dog', pose: 'stand', flip: true, x: 560, y: 820, h: 270, from: 'right', walk: 'leap', word: '1' }] },
+                { bg: 'garden-open', en: 'It is a little puppy!', say: [['titi', '334'], ['mum', '330']], cx: 460,
+                    who: [{ k: 'mum', pose: 'stand', on: { 1: 'wave' }, x: 215, y: 810, h: 580, from: 'left', walk: 'point' }, { k: 'titi', pose: 'amazed', on: { 0: 'jump', 1: 'stand' }, x: 440, y: 845, h: 420, from: 'left', walk: 'walk' }, { k: 'dog', pose: 'sit', x: 690, y: 850, h: 260, word: '1' }] },
+                { bg: 'kitchen', en: 'The puppy is hungry. Titi is hungry too!', say: [['titi', '337'], ['mum', '237']], cx: 480, tap: { id: '108', at: [775, 545, 75] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 1: 'point' }, x: 230, y: 820, h: 590 }, { k: 'titi', pose: 'hungry', on: { 1: 'jump' }, x: 465, y: 850, h: 420 }, { k: 'dog', pose: 'sit', x: 680, y: 860, h: 250, word: '1' }] },
+                { bg: 'park-rainbow', en: 'They go to the park. Here is Ayo!', say: [['titi', '328'], ['boy', '329']], tap: { id: '230', at: [90, 400, 100] }, cx: 460,
+                    who: [{ k: 'titi', pose: 'stand', on: { 0: 'wave', 1: 'stand' }, x: 440, y: 850, h: 420, from: 'left', walk: 'walk' }, { k: 'dog', pose: 'stand', x: 220, y: 860, h: 240, from: 'left', walk: 'leap', word: '1' }, { k: 'boy', pose: 'stand', on: { 1: 'wave' }, x: 700, y: 850, h: 430 }] },
+                { bg: 'park-rainbow', en: 'Look up! What is in the sky?', say: [['titi', '345'], ['boy', '193']], sky: 60, tap: { id: '193', at: [300, 200, 100] },
+                    who: [{ k: 'titi', pose: 'amazed', x: 400, y: 770, h: 380 }, { k: 'boy', pose: 'stand', on: { 1: 'jump' }, x: 630, y: 770, h: 390 }] },
+                { bg: 'park-rainbow', en: 'Time to play. Run, puppy, run!', say: [['boy', V_WANT + 'xmqs01lcknt1'], ['titi', V_WANT + 'xmqs0a427k99']],
+                    who: [{ k: 'titi', pose: 'stand', on: { 1: 'jump' }, x: 370, y: 830, h: 410, from: 'left', walk: 'walk' }, { k: 'boy', pose: 'jump', on: { 1: 'stand' }, x: 210, y: 850, h: 420, from: 'left', walk: 'walk' }, { k: 'dog', pose: 'leap', x: 690, y: 850, h: 260, from: 'left', walk: 'leap', word: '1' }] },
+                { bg: 'garden-sunset', en: 'The sun goes down. Oh no! Where is the puppy?', say: [['mum', '344']], sky: 60, cx: 560, tap: { id: '189', at: [697, 126, 80] },
+                    who: [{ k: 'mum', pose: 'hug', x: 340, y: 750, h: 540, flip: true }, { k: 'titi', pose: 'hungry', x: 610, y: 770, h: 390, from: 'right', walk: 'walk' }] },
+                { bg: 'bedroom-night', en: 'Shh! Can you find the puppy?', find: true, say: [['titi', '345']], cx: 620,
+                    who: [{ k: 'dog', pose: 'sleep', x: 755, y: 702, h: 215, bed: true, find: true, word: '1' }, { k: 'titi', pose: 'stand', on: { 0: 'amazed' }, x: 430, y: 850, h: 420, from: 'left', walk: 'walk' }] },
+                { bg: 'bedroom-night', en: 'Good night, Titi. Good night, puppy!', say: [['titi', '339'], ['mum', '351'], ['mum', '321']], cx: 580, tap: { id: '189', at: [225, 220, 85] },
+                    who: [{ k: 'dog', pose: 'sleep', x: 755, y: 702, h: 215, bed: true, word: '1' }, { k: 'mum', pose: 'stand', on: { 1: 'hug', 2: 'wave' }, x: 560, y: 815, h: 580 }, { k: 'titi', pose: 'sleepy', x: 350, y: 850, h: 420 }] }
+            ],
+            // line, page, and the moment on that page to show
+            ask: [['337', 4, 0], ['334', 3, 0], ['347', 2, 0], [V_WANT + 'xmqs09mvzk7f', 1, 1], ['339', 10, 0]]
         }];
         const vLine = (id, words, phrases) => id.startsWith('sf_') ? phrases.find(p => p.id === id) : words.find(w => w.id === id);
         // A story opens only when every line in it is recorded in the chosen language.
@@ -5696,27 +5793,55 @@
             const [lit, setLit] = useState(-1);
             const [idle, setIdle] = useState(false);
             const [tapped, setTapped] = useState(null);
+            const [talk, setTalk] = useState(null);    // who is speaking this moment
+            const [found, setFound] = useState(false), [hint, setHint] = useState(false);
             const run = useRef(0);
             const page = story.pages[i];
             const phrases = useMemo(() => vPhrases(frames), [frames]);
             const find = (id) => vLine(id, words, phrases);
-            const thing = page && page.tap && audioKeys.has(page.tap + '_' + lang) ? find(page.tap) : null;
+            const thing = page && page.clip && page.tap && audioKeys.has(page.tap + '_' + lang) ? find(page.tap) : null;
             const split = (w) => toNFC(w[lang]).trim().split(/\s+/);
             const mark = (parts, ms, mine) => { const total = parts.join('').length || 1; let at = 0; parts.forEach((p, k) => { setTimeout(() => { if (alive.current && run.current === mine) setLit(k); }, at); at += ms * 0.9 * p.length / total; }); };
-            const read = async () => {
-                const mine = ++run.current;
-                const on = () => alive.current && run.current === mine;
-                setIdle(false); setLine(-1); setLit(-1); setTapped(null);
-                await vWait(600); if (!on()) return;
-                await vSay(page.en); if (!on()) return;
+            const lines = async (on, mine) => {
                 for (let k = 0; k < page.say.length; k++) {
                     const w = find(page.say[k][1]); if (!w) continue;
                     setLine(k); setLit(-1);
                     await vWait(350); if (!on()) return;
+                    setTalk(page.say[k][0]);
                     await vPlay(playAudio, w.id, lang, (ms) => mark(split(w), ms, mine)); if (!on()) return;
-                    setLit(-1); await vWait(500); if (!on()) return;
+                    setTalk(null); setLit(-1); await vWait(500); if (!on()) return;
                 }
                 setIdle(true);
+            };
+            const read = async () => {
+                const mine = ++run.current;
+                const on = () => alive.current && run.current === mine;
+                setIdle(false); setLine(-1); setLit(-1); setTapped(null); setTalk(null); setFound(false); setHint(false);
+                await vWait(page.bg ? 1300 : 600); if (!on()) return;
+                await vSay(page.en); if (!on()) return;
+                if (page.find) {
+                    // She looks for it herself. Help comes slowly, and she can always turn the page.
+                    await vWait(5000); if (!on()) return;
+                    setHint(true); await vWait(5000); if (on()) setIdle(true);
+                    return;
+                }
+                await lines(on, mine);
+            };
+            const onFind = async () => {
+                const mine = ++run.current, on = () => alive.current && run.current === mine;
+                setFound(true); setHint(false); setIdle(false); vSound.good(); vCheer(false);
+                const w = find('1');
+                await vWait(500); if (!on()) return;
+                if (w && audioKeys.has('1_' + lang)) { setTapped(w); await vPlay(playAudio, '1', lang); if (!on()) return; await vWait(400); if (!on()) return; }
+                setTapped(null);
+                await lines(on, mine);
+            };
+            const onWord = async (id) => {
+                const w = audioKeys.has(id + '_' + lang) && find(id); if (!w) return;
+                const mine = ++run.current;
+                setTapped(w); setLine(-1); setLit(-1); setTalk(null); vSound.tap();
+                await vPlay(playAudio, id, lang);
+                if (alive.current && run.current === mine) setIdle(true);
             };
             useEffect(() => { if (page) read(); return () => { run.current++; }; }, [i]);
             const touch = async () => {
@@ -5726,18 +5851,18 @@
                 await vPlay(playAudio, thing.id, lang);
                 if (alive.current && run.current === mine) setIdle(true);
             };
-            const sayAgain = async (k) => { const w = find(page.say[k][1]); const mine = ++run.current; setTapped(null); setLine(k); await vPlay(playAudio, w.id, lang, (ms) => mark(split(w), ms, mine)); if (alive.current && run.current === mine) { setLit(-1); setIdle(true); } };
+            const sayAgain = async (k) => { const w = find(page.say[k][1]); const mine = ++run.current; setTapped(null); setLine(k); setTalk(page.say[k][0]); await vPlay(playAudio, w.id, lang, (ms) => mark(split(w), ms, mine)); if (alive.current && run.current === mine) { setTalk(null); setLit(-1); setIdle(true); } };
 
             // Afterwards: hear a line from the story, find its clip.
             if (!page) {
-                const lines = story.ask.map(find).filter(w => w && w.clip && audioKeys.has(w.id + '_' + lang));
+                const lines = story.ask.map(q => { const w = find([].concat(q)[0]); return w && { ...w, still: Array.isArray(q) ? story.pages[q[1]] : null, at: q[2] }; }).filter(w => w && (w.clip || w.still) && audioKeys.has(w.id + '_' + lang));
                 const make = (n) => {
                     if (lines.length < 3) return null;
                     const w = lines[(n * 2) % lines.length], other = vShuffle(lines).find(o => o.id !== w.id);
                     return {
-                        answer: w.id, category: 'Stories', hearFirst: true, optionClass: 'v-film', options: vShuffle([w, other]).map(o => ({ id: o.id, label: o.english, node: <VClip name={o.clip} /> })),
+                        answer: w.id, category: 'Stories', hearFirst: true, optionClass: 'v-film', options: vShuffle([w, other]).map(o => ({ id: o.id, label: o.english, node: o.still ? <VScene page={o.still} line={o.at} still /> : <VClip name={o.clip} /> })),
                         hear: () => vPlay(playAudio, w.id, lang), rescue: () => vSay(w.english),
-                        prompt: ({ right }) => <div className="v-stack"><VEar big onClick={() => vPlay(playAudio, w.id, lang)} /><span className="v-read v-bridge">{right ? w.english : 'What did Titi say?'}</span></div>
+                        prompt: ({ right }) => <div className="v-stack"><VEar big onClick={() => vPlay(playAudio, w.id, lang)} /><span className="v-read v-bridge">{right ? w.english : story.scene === undefined ? 'What did Titi say?' : 'Which picture is it?'}</span></div>
                     };
                 };
                 return <VRounds {...props} title={story.title} gameId={'story_' + story.id} rounds={3} make={make} columns={1} />;
@@ -5747,15 +5872,15 @@
             const upcoming = story.pages[i + 1];
             return (
                 <div className="v-story">
-                    <div className="v-stagebox"><VClip key={i} name={page.clip} label={page.en} />
+                    <div className={'v-stagebox' + (page.bg ? ' s-stage' : '')}>{page.bg ? <VScene key={i} page={page} line={line} speaker={talk} found={found} hint={hint} onWord={onWord} onFind={onFind} /> : <VClip key={i} name={page.clip} label={page.en} />}
                         <button className="v-chip v-story-close" onClick={onBack} aria-label="Close the story"><VIcon name="close" /></button>
                         {thing && <button className="v-thing" onClick={touch} aria-label={'Hear ' + thing.english}><VPic word={thing} /></button>}
                     </div>
                     <div className="v-caption">
                         <div className="v-bars" aria-label={'Page ' + (i + 1) + ' of ' + story.pages.length}>{story.pages.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
                         <p className="v-read v-storyline">{page.en}</p>
-                        {w && <button key={w.id} className="v-speech v-read" onClick={() => spoken ? sayAgain(line) : touch()}>
-                            {spoken && <em>{spoken[0] === 'mum' ? 'Mummy' : 'Titi'}</em>}
+                        {w && <button key={w.id} className="v-speech v-read" onClick={() => spoken ? sayAgain(line) : page.bg ? onWord(w.id) : touch()}>
+                            {spoken && <em>{V_NAMES[spoken[0]]}</em>}
                             <span className="v-speech-words">{split(w).map((p, k) => <span key={k} className={lit === k ? 'lit' : ''}>{p}</span>)}</span>
                             <small>{w.english}</small></button>}
                     </div>
@@ -5764,6 +5889,7 @@
                         <button className="v-chip v-turn-btn" onClick={read} aria-label="Read it again"><VIcon name="repeat" size={26} /></button>
                         <button className={'v-turn-next' + (idle ? ' ready' : '')} onClick={() => setI(i + 1)} aria-label="Next page"><VIcon name="next" size={38} /></button>
                     </div>
+                    {upcoming && upcoming.bg && <div hidden>{[upcoming.bg, ...upcoming.who.flatMap(a => [a.pose, a.walk, ...Object.values(a.on || {})].filter(Boolean).map(p => (a.k === 'mum' ? 'mummy' : a.k) + '-' + p))].map(n => <img key={n} src={vArt(n)} alt="" />)}</div>}
                     {upcoming && isVideoName(upcoming.clip) && <video className="v-ahead" src={gifUrl(upcoming.clip)} preload="auto" muted aria-hidden="true" />}
                 </div>
             );
@@ -5777,7 +5903,7 @@
                     <VTop onBack={onBack} title="Stories" />
                     {ready.map(s => (
                         <button key={s.id} className="v-hero v-cover" onClick={() => { vSound.tap(); onOpen(s.id); }} aria-label={'Play ' + s.title}>
-                            <VClip name={s.cover} />
+                            {s.scene === undefined ? <VClip name={s.cover} /> : <VScene page={s.pages[s.scene]} still />}
                             <span className="v-hero-text"><small>{done.includes('story_' + s.id) ? 'Watched today' : 'Animated story'}</small><b>{s.title}</b></span>
                             <span className="v-hero-play"><VIcon name="play" size={34} /></span>
                         </button>
@@ -5914,7 +6040,8 @@
             // Fetch every still early, and then the clips, so moving about is instant and
             // works offline.
             const clipNames = (frames || []).flatMap(f => (f.fillers || []).map(x => x.imageUrl)).filter(isVideoName).join('|');
-            useEffect(() => { V_ART.forEach(n => { new Image().src = 'art/' + n + '.webp'; }); }, []);
+            // Cards and stills first; the story scenes a little later, so the first screen is never slowed.
+            useEffect(() => { const get = (l) => l.forEach(n => { new Image().src = 'art/' + n + '.webp'; }), early = (n) => /^(clip|card)-|^titi-(wave|jump)$/.test(n); get(V_ART.filter(early)); const t = setTimeout(() => get(V_ART.filter(n => !early(n))), 8000); return () => clearTimeout(t); }, []);
             useEffect(() => { if (!clipNames) return; let on = true; const t = setTimeout(() => warmClips(clipNames.split('|'), () => on), 4000); return () => { on = false; clearTimeout(t); }; }, [clipNames, online]);
             useAccent(theme);
             const rewards = useRewards({ stats, updateStats, stickers, setStickers });
