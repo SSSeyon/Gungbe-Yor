@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-linguist-v15';
+const CACHE_NAME = 'little-linguist-v16';
 
 // Local app files to pre-cache on install.
 const LOCAL_ASSETS = [

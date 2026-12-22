@@ -1036,6 +1036,31 @@
             try { localStorage.setItem('ll_cloud_words_hash', await hashString(JSON.stringify(clean))); } catch (e) {}
         };
 
+        // --- LIVE LIST PROTECTION ---
+        // The live Firestore lists are the source of truth for words and frames. The
+        // words.json pack is an old snapshot, so it must never replace a list that came
+        // from the cloud: the next admin edit would push the old list to every device.
+        // cloudBacked(kind): this device has received the live list at some point, so
+        //   its local copy is a cached live copy and the pack must leave it alone.
+        // canPushList(kind): safe to save the whole list. False only on a device that
+        //   has never heard from the cloud, whose list is just starter/pack data.
+        // kind is 'words' or 'frames'.
+        const cloudAnswered = { words: false, frames: false };
+        const noteCloudAnswer = (kind, snap) => {
+            if (!snap || (snap.metadata && snap.metadata.fromCache)) return;
+            cloudAnswered[kind] = true;
+            const list = snap.exists && snap.data() ? snap.data()[kind] : null;
+            if (Array.isArray(list) && list.length) { try { localStorage.setItem('ll_cloud_seen_' + kind, '1'); } catch (e) {} }
+        };
+        // Devices that synced before the ll_cloud_seen_ flags existed have this key. Read
+        // once at startup: on a new device the audio index can arrive before the words.
+        const syncedBeforeFlags = (() => { try { return localStorage.getItem('ll_cloud_audio_keys') !== null; } catch (e) { return false; } })();
+        const cloudBacked = (kind) => {
+            try { return syncedBeforeFlags || localStorage.getItem('ll_cloud_seen_' + kind) === '1'; } catch (e) { return syncedBeforeFlags; }
+        };
+        const canPushList = (kind) => !db || cloudAnswered[kind] || cloudBacked(kind);
+        const NOT_CONNECTED_MSG = 'This device has not loaded your online list yet, so the change was not saved. Check the internet connection, wait a moment and try again.';
+
         // Real-time words listener (mirror of fsListenFrames). Fires immediately
         // with the current cloud value and again the instant any device saves.
         const fsListenWords = (onWords) => {
@@ -1043,6 +1068,7 @@
             try {
                 return db.collection('ll_config').doc('words').onSnapshot(
                     snap => {
+                        noteCloudAnswer('words', snap);
                         if (snap && snap.exists) {
                             const data = snap.data();
                             if (data && Array.isArray(data.words)) onWords(data.words);
@@ -1216,6 +1242,7 @@
             try {
                 return db.collection('ll_config').doc('frames').onSnapshot(
                     snap => {
+                        noteCloudAnswer('frames', snap);
                         if (snap && snap.exists) {
                             const data = snap.data();
                             if (data && Array.isArray(data.frames)) onFrames(data.frames);
@@ -1458,6 +1485,16 @@
                     if (!db.objectStoreNames.contains(VIDEOS_STORE)) db.createObjectStore(VIDEOS_STORE, { keyPath: 'id' });
                 };
                 request.onsuccess = (event) => resolve(event.target.result);
+            });
+        };
+
+        // Keys only (no blobs), so it is cheap to call before a pack import.
+        const getStoredAudioKeys = async () => {
+            const idb = await initDB();
+            return new Promise((resolve, reject) => {
+                const req = idb.transaction([STORE_NAME], 'readonly').objectStore(STORE_NAME).getAllKeys();
+                req.onsuccess = () => resolve((req.result || []).map(String));
+                req.onerror = () => reject(req.error);
             });
         };
 
@@ -1794,7 +1831,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.13.1';
+        const APP_VERSION = '2.13.2';
         const REMOTE_APP_URL = 'https://ssseyon.github.io/Gungbe-Yor/app.json';
         // Sentence-frame filler GIFs/images live as real files in the GitHub Pages
         // GIFs/ folder, NOT embedded in words.json. Each filler stores only a filename
@@ -2079,6 +2116,8 @@
                     fetch(REMOTE_WORDS_URL + '?t=' + Date.now(), { cache: 'no-store' })
                         .then(r => r.json())
                         .then(data => {
+                            // The live list usually arrives first (the pack is large).
+                            if (cloudBacked('words')) return;
                             if (data.words && data.words.length) {
                                 setWords(data.words);
                                 localStorage.setItem('littleLinguistWords_v3', JSON.stringify(data.words));
@@ -2088,6 +2127,7 @@
                         })
                         .catch(() => {
                             // Network unavailable - keep INITIAL_DATA, save it so app works offline
+                            if (cloudBacked('words')) return;
                             localStorage.setItem('littleLinguistWords_v3', JSON.stringify(INITIAL_DATA));
                         });
                 }
@@ -2244,17 +2284,22 @@
                     setDownloadProgress(100);
                     const data = JSON.parse(jsonText);
 
-                    // Always update words (text only, tiny)
-                    if (data.words) {
+                    // Words and frames come from the live lists. The pack only seeds a
+                    // device that has never received them (see LIVE LIST PROTECTION).
+                    if (data.words && !cloudBacked('words')) {
                         setWords(data.words);
                         localStorage.setItem('littleLinguistWords_v3', JSON.stringify(data.words));
                     }
 
-                    if (data.frames && Array.isArray(data.frames)) {
+                    if (data.frames && Array.isArray(data.frames) && !cloudBacked('frames')) {
                         setFrames(data.frames);
                     }
 
                     if (data.audio) {
+                        // Only fill gaps: a clip already on this device or in the cloud is
+                        // newer than (or the same as) the pack's copy. Cloud clips arrive
+                        // through the background prefetch and on-demand playback.
+                        const haveClips = new Set([...(cloudAudioKeysRef.current || []), ...(await getStoredAudioKeys())]);
                         // Load stored hashes to compare against
                         const storedHashes = JSON.parse(localStorage.getItem('ll_audio_hashes') || '{}');
                         const newHashes = { ...storedHashes };
@@ -2263,6 +2308,7 @@
 
                         for (const [key, entry] of Object.entries(data.audio)) {
                             const remoteHash = entry.hash;
+                            if (haveClips.has(key)) { unchanged++; continue; }
                             // On a forced re-download, write every entry regardless of hash
                             if (!force && remoteHash && storedHashes[key] === remoteHash) {
                                 unchanged++;
@@ -2452,6 +2498,7 @@
             // effect writes localStorage but never the cloud, so a remote update or a
             // pack restore never echoes back.
             const commitFrames = (updater) => {
+                if (!canPushList('frames')) { appAlert(NOT_CONNECTED_MSG); return; }
                 setFrames(prev => {
                     const next = typeof updater === 'function' ? updater(prev) : updater;
                     beginSync();
@@ -2472,6 +2519,7 @@
             // writes localStorage but never the cloud, so a remote-sourced update
             // (or a plain load) never echoes back and clobbers another device.
             const commitWords = (updater) => {
+                if (!canPushList('words')) { appAlert(NOT_CONNECTED_MSG); return; }
                 setWords(prev => {
                     const next = typeof updater === 'function' ? updater(prev) : updater;
                     try { localStorage.setItem('littleLinguistWords_v3', JSON.stringify(next)); } catch (e) {}
@@ -2590,44 +2638,43 @@
             // later. Playback also has an on-demand fallback (handleAudioPlay) so a
             // fresh clip is audible before this finishes. Runs whenever the cloud key
             // set changes; skips clips already stored.
+            // A key-set change must NOT cancel a running download: the live index arrives
+            // moments after launch, and cancelling then meant each launch only fetched a
+            // handful of clips. One run continues and re-reads the latest keys instead.
             const prefetchingRef = useRef(false);
+            const appAliveRef = useRef(true);
+            useEffect(() => { appAliveRef.current = true; return () => { appAliveRef.current = false; }; }, []);
             useEffect(() => {
-                if (!cloudAudioKeys.length) return;
-                let cancelled = false;
+                if (!cloudAudioKeys.length || prefetchingRef.current) return;
+                prefetchingRef.current = true;
                 (async () => {
-                    if (prefetchingRef.current) return;
-                    prefetchingRef.current = true;
+                    const tried = new Set(); // one attempt per clip per run, so failures can't loop
                     try {
-                        let localKeys = new Set();
-                        try {
-                            const dbi = await initDB();
-                            localKeys = new Set(await new Promise((resolve) => {
-                                const tx = dbi.transaction([STORE_NAME], 'readonly');
-                                const req = tx.objectStore(STORE_NAME).getAllKeys();
-                                req.onsuccess = () => resolve(req.result || []);
-                                req.onerror = () => resolve([]);
-                            }));
-                        } catch (e) {}
-                        const missing = cloudAudioKeys.filter(k => !localKeys.has(k));
-                        let i = 0;
-                        const worker = async () => {
-                            while (i < missing.length && !cancelled) {
-                                const key = missing[i++];
-                                try {
-                                    const base64 = await fsGetAudioClip(key);
-                                    if (base64) {
-                                        const blob = base64ToBlob(base64);
-                                        if (blob) await saveAudioBlob(key, blob);
-                                    }
-                                } catch (e) {}
-                            }
-                        };
-                        await Promise.all([worker(), worker(), worker(), worker()]);
+                        while (appAliveRef.current) {
+                            const stored = new Set(await getStoredAudioKeys());
+                            const missing = cloudAudioKeysRef.current.filter(k => !stored.has(k) && !tried.has(k));
+                            if (!missing.length) break;
+                            let i = 0;
+                            const worker = async () => {
+                                while (i < missing.length && appAliveRef.current) {
+                                    const key = missing[i++];
+                                    tried.add(key);
+                                    try {
+                                        const base64 = await fsGetAudioClip(key);
+                                        const blob = base64 ? base64ToBlob(base64) : null;
+                                        // Re-check: a new recording may have been saved meanwhile.
+                                        if (blob && !(await getAudioBlob(key))) await saveAudioBlob(key, blob);
+                                    } catch (e) {}
+                                }
+                            };
+                            await Promise.all([worker(), worker(), worker(), worker()]);
+                        }
+                    } catch (e) {
                     } finally {
                         prefetchingRef.current = false;
+                        if (tried.size) refreshLocalAudioKeys();
                     }
                 })();
-                return () => { cancelled = true; };
             }, [cloudAudioKeys]);
 
             useEffect(() => { if(words.length) localStorage.setItem('littleLinguistWords_v3', JSON.stringify(words)); }, [words]);
@@ -2809,8 +2856,8 @@
                         (appUpdate ? 1 : 0) + (updateAvailable ? 1 : 0) + ((updateError && !updateLoading) ? 1 : 0) + (updateSuccess ? 1 : 0)
                     ) * 2.75 + 'rem' }}>
                         {mode === 'landing' && <Landing setMode={setModeWithHistory} theme={theme} changeTheme={changeTheme} currentTheme={currentTheme} stickers={stickers} />}
-                        {mode === 'parent' && <ParentManager words={words} setWords={setWords} commitWords={commitWords} uploadAudio={isAdmin ? uploadAudioToCloud : undefined} frames={frames} setFrames={setFrames} commitFrames={commitFrames} isAdmin={isAdmin} setIsAdmin={setIsAdmin} playAudio={handleAudioPlay} clearCache={clearAudioCache} theme={theme} currentTheme={currentTheme} changeTheme={changeTheme} stats={stats} settings={settings} setSettings={setSettings} localVersion={localVersion} setLocalVersion={setLocalVersion} forcePull={forcePull} checkForUpdate={checkForUpdate} updateLoading={updateLoading} downloadProgress={downloadProgress} archive={archive} archiveItem={archiveItem} restoreArchived={restoreArchived} dropArchived={dropArchived} clearArchive={clearArchive} syncState={syncState} availableAudioKeys={availableAudioKeys} audioMigrated={audioMigrated} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} addProfile={addProfile} renameProfile={renameProfile} deleteProfile={deleteProfile} onBack={() => setModeWithHistory('landing')} />}
-                        {mode === 'kid_dashboard' && <KidZone words={words} frames={frames} audioCache={audioCache} playAudio={handleAudioPlay} setMode={setModeWithHistory} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} theme={theme} stickers={stickers} setStickers={setStickers} stats={stats} updateStats={updateStats} settings={settings} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} />}
+                        {mode === 'parent' && <ParentManager words={words} setWords={setWords} commitWords={commitWords} uploadAudio={isAdmin ? uploadAudioToCloud : undefined} frames={frames} setFrames={setFrames} commitFrames={commitFrames} isAdmin={isAdmin} setIsAdmin={setIsAdmin} playAudio={handleAudioPlay} clearCache={clearAudioCache} theme={theme} currentTheme={currentTheme} changeTheme={changeTheme} stats={stats} settings={settings} setSettings={setSettings} localVersion={localVersion} setLocalVersion={setLocalVersion} forcePull={forcePull} checkForUpdate={checkForUpdate} updateLoading={updateLoading} downloadProgress={downloadProgress} archive={archive} archiveItem={archiveItem} restoreArchived={restoreArchived} dropArchived={dropArchived} clearArchive={clearArchive} syncState={syncState} availableAudioKeys={availableAudioKeys} audioMigrated={audioMigrated} cloudAudioKeys={cloudAudioKeys} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} addProfile={addProfile} renameProfile={renameProfile} deleteProfile={deleteProfile} onBack={() => setModeWithHistory('landing')} />}
+                        {mode === 'kid_dashboard' && <KidZone words={words} frames={frames} audioCache={audioCache} playAudio={handleAudioPlay} setMode={setModeWithHistory} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} theme={theme} stickers={stickers} setStickers={setStickers} stats={stats} updateStats={updateStats} settings={settings} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} cloudAudioKeys={cloudAudioKeys} />}
                     </div>
                 </div>
             );
@@ -2933,18 +2980,18 @@
             );
         };
 
-        const LibraryStats = ({ words }) => {
+        const LibraryStats = ({ words, cloudKeys }) => {
             const [audioCounts, setAudioCounts] = useState({ yoruba: 0, gungbe: 0 });
 
             useEffect(() => {
-                getAllAudioEntries().then(entries => {
-                    const keys = Object.keys(entries);
+                getStoredAudioKeys().then(stored => {
+                    const keys = [...new Set([...stored, ...(cloudKeys || [])])];
                     setAudioCounts({
                         yoruba: keys.filter(k => k.endsWith('_yoruba')).length,
                         gungbe: keys.filter(k => k.endsWith('_gungbe')).length,
                     });
                 }).catch(() => {});
-            }, [words]);
+            }, [words, cloudKeys]);
 
             const stats = [
                 { label: 'Total Words', value: words.length, colour: 'blue', icon: '📚' },
@@ -3229,7 +3276,7 @@
         // Parent dashboard health check: surfaces missing audio and orphaned
         // filler-image entries so the library can be kept complete. Read-only
         // except for the orphan clean-up button (admin only).
-        const HealthCheck = ({ words, frames, isAdmin }) => {
+        const HealthCheck = ({ words, frames, isAdmin, cloudKeys }) => {
             const [loading, setLoading] = useState(true);
             const [report, setReport] = useState(null);
             const [cleaning, setCleaning] = useState(false);
@@ -3237,8 +3284,9 @@
             const runScan = React.useCallback(async () => {
                 setLoading(true);
                 try {
-                    const entries = await getAllAudioEntries();
-                    const has = (k) => Object.prototype.hasOwnProperty.call(entries, k);
+                    // "Missing" means nobody has recorded it, so cloud clips count too.
+                    const known = new Set([...(await getStoredAudioKeys()), ...(cloudKeys || [])]);
+                    const has = (k) => known.has(k);
                     const missY = [];
                     const missG = [];
                     (words || []).forEach(w => {
@@ -3269,7 +3317,7 @@
                 } finally {
                     setLoading(false);
                 }
-            }, [words, frames]);
+            }, [words, frames, cloudKeys]);
 
             useEffect(() => { runScan(); }, [runScan]);
 
@@ -3352,7 +3400,7 @@
             );
         };
 
-        const ParentManager = ({ words, setWords, commitWords, uploadAudio, frames, setFrames, commitFrames, isAdmin, setIsAdmin, playAudio, clearCache, theme, currentTheme, changeTheme, stats, settings, setSettings, localVersion, setLocalVersion, forcePull, checkForUpdate, updateLoading, downloadProgress, archive, archiveItem, restoreArchived, dropArchived, clearArchive, syncState, availableAudioKeys, audioMigrated, profiles, activeProfileId, switchProfile, addProfile, renameProfile, deleteProfile, onBack }) => {
+        const ParentManager = ({ words, setWords, commitWords, uploadAudio, frames, setFrames, commitFrames, isAdmin, setIsAdmin, playAudio, clearCache, theme, currentTheme, changeTheme, stats, settings, setSettings, localVersion, setLocalVersion, forcePull, checkForUpdate, updateLoading, downloadProgress, archive, archiveItem, restoreArchived, dropArchived, clearArchive, syncState, availableAudioKeys, audioMigrated, cloudAudioKeys, profiles, activeProfileId, switchProfile, addProfile, renameProfile, deleteProfile, onBack }) => {
             const [view, setView] = useState('words');
             const [passInput, setPassInput] = useState('');
             const ADMIN_VIEWS = ['stories', 'review'];
@@ -3404,6 +3452,7 @@
             const [cloudProgress, setCloudProgress] = useState(0);
 
             const handlePublishWords = async () => {
+                if (!canPushList('words')) { setCloudMsg(NOT_CONNECTED_MSG); return; }
                 setCloudBusy(true); setCloudMsg('');
                 try {
                     // Skip the write entirely if the cloud already holds this exact list,
@@ -3955,8 +4004,8 @@
                                     ))}
                                 </div>
                             </div>
-                            <LibraryStats words={words} />
-                            <HealthCheck words={words} frames={frames} isAdmin={isAdmin} />
+                            <LibraryStats words={words} cloudKeys={cloudAudioKeys} />
+                            <HealthCheck words={words} frames={frames} isAdmin={isAdmin} cloudKeys={cloudAudioKeys} />
                             {isAdmin && (
                             <div className="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
                                 <h2 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><Icon name="Upload" className="text-teal-500" /> Cloud Sync</h2>
@@ -4346,7 +4395,7 @@
         // Kid Zone: tap a sentence, hear the full recording, repeat. Only sentences
         // that actually have a recording in the chosen language are shown, so there are
         // no dead taps. Audio is keyed sf_<frameId>_<fillerId>_<lang> in IndexedDB.
-        const PhrasePlay = ({ frames, lang, playAudio, onBack, onHome, theme }) => {
+        const PhrasePlay = ({ frames, lang, playableKeys, playAudio, onBack, onHome, theme }) => {
             const [available, setAvailable] = useState(null); // map baseId -> true when a recording exists
             const [playingId, setPlayingId] = useState(null);
             const [cardIndex, setCardIndex] = useState(0);
@@ -4357,22 +4406,13 @@
             const PP_SWIPE_MIN = 50;
 
             useEffect(() => {
-                let cancelled = false;
-                (async () => {
-                    const map = {};
-                    for (const frame of (frames || [])) {
-                        for (const filler of frame.fillers) {
-                            const baseId = 'sf_' + frame.id + '_' + filler.id;
-                            try {
-                                const blob = await getAudioBlob(baseId + '_' + lang);
-                                if (blob) map[baseId] = true;
-                            } catch (e) {}
-                        }
-                    }
-                    if (!cancelled) setAvailable(map);
-                })();
-                return () => { cancelled = true; };
-            }, [frames, lang]);
+                const map = {};
+                (frames || []).forEach(frame => (frame.fillers || []).forEach(filler => {
+                    const baseId = 'sf_' + frame.id + '_' + filler.id;
+                    if (playableKeys && playableKeys.has(baseId + '_' + lang)) map[baseId] = true;
+                }));
+                setAvailable(map);
+            }, [frames, lang, playableKeys]);
 
             const playSentence = (frame, filler) => {
                 const baseId = 'sf_' + frame.id + '_' + filler.id;
@@ -4560,13 +4600,23 @@
             );
         };
 
-        const KidZone = ({ words, frames, audioCache, playAudio, setMode, goHome, theme, stickers, setStickers, stats, updateStats, settings, registerBack, profiles, activeProfileId, switchProfile }) => {
+        const KidZone = ({ words, frames, audioCache, playAudio, setMode, goHome, theme, stickers, setStickers, stats, updateStats, settings, registerBack, profiles, activeProfileId, switchProfile, cloudAudioKeys }) => {
             // Package 2: once the child has been chosen this session, don't re-prompt.
             const [profilePicked, setProfilePicked] = useState(false);
             const [view, setView] = useState('lang_pick'); // lang_pick first
             const [category, setCategory] = useState(null);
             const [lang, setLang] = useState(null);
-            const [audioKeys, setAudioKeys] = useState(new Set());
+            // Clips playable right now: those stored here plus, when online, those in the
+            // cloud (playAudio fetches them on tap). Using stored clips alone hid whole
+            // Gungbe categories until the background download had finished.
+            const [storedKeys, setStoredKeys] = useState(new Set());
+            const [online, setOnline] = useState(navigator.onLine !== false);
+            useEffect(() => {
+                const on = () => setOnline(true), off = () => setOnline(false);
+                window.addEventListener('online', on); window.addEventListener('offline', off);
+                return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+            }, []);
+            const audioKeys = useMemo(() => new Set([...storedKeys, ...(online ? (cloudAudioKeys || []) : [])]), [storedKeys, cloudAudioKeys, online]);
             const [navStack, setNavStack] = useState([]);
             const navRef = useRef({ view: 'lang_pick', category: null, stack: [] });
             const shelfBackRef = useRef(null);
@@ -4631,10 +4681,8 @@
             };
 
             useEffect(() => {
-                getAllAudioEntries().then(entries => {
-                    setAudioKeys(new Set(Object.keys(entries)));
-                }).catch(() => {});
-            }, [lang, words]);
+                getStoredAudioKeys().then(keys => setStoredKeys(new Set(keys))).catch(() => {});
+            }, [lang, words, online]);
 
             // Package 4: a word is "playable" if it has a real recording OR can be
             // synthesised. Yoruba can always be spoken (device yo voice / TTS endpoint /
@@ -4662,7 +4710,7 @@
                     const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
                 }
                 return arr;
-            }, [category, view, lang, words]);
+            }, [category, view, lang, words, wordsWithAudio.length === 0]);
 
             // --- Language Picker ---
             const SATO_IMG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvZHkiIHgxPSIwIiB4Mj0iMCIgeTE9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzhiNWEyYiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM1YzMzMTciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8IS0tIERydW0gYm9keSAtLT4KICA8cmVjdCB4PSI3MCIgeT0iNDAiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTc2IiByeD0iMjQiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iIzNlMjIxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CgogIDwhLS0gRHJ1bSB0b3AgLS0+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjQwIiByeD0iNTgiIHJ5PSIxNCIgZmlsbD0iI2U2Yzk4ZiIgc3Ryb2tlPSIjM2UyMjEwIiBzdHJva2Utd2lkdGg9IjQiLz4KCiAgPCEtLSBSb3BlIGJhbmQgLS0+CiAgPHBhdGggZD0iTTc4IDY4IFE4OCA1OCA5OCA2OCBUMTE4IDY4IFQxMzggNjggVDE1OCA2OCBUMTc4IDY4IiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iNjgiIHI9IjQiIGZpbGw9IiNkOWE0NDEiLz4KICA8Y2lyY2xlIGN4PSIxMzgiIGN5PSI2OCIgcj0iNCIgZmlsbD0iI2Q5YTQ0MSIvPgogIDxjaXJjbGUgY3g9IjE3OCIgY3k9IjY4IiByPSI0IiBmaWxsPSIjZDlhNDQxIi8+CgogIDwhLS0gRGVjb3JhdGl2ZSBiYW5kcyAtLT4KICA8cGF0aCBkPSJNODYgMTEwIEw5OCA5MCBMMTEwIDExMCBMMTIyIDkwIEwxMzQgMTEwIEwxNDYgOTAgTDE1OCAxMTAgTDE3MCA5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjYiLz4KCiAgPHBhdGggZD0iTTkwIDE0NSBDMTAwIDEzNSwgMTEwIDE1NSwgMTIwIDE0NSBTMTQwIDEzNSwgMTUwIDE0NSBTMTcwIDE1NSwgMTgwIDE0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjYiLz4KCiAgPHBhdGggZD0iTTg2IDE5MCBMOTggMTcwIEwxMTAgMTkwIEwxMjIgMTcwIEwxMzQgMTkwIEwxNDYgMTcwIEwxNTggMTkwIEwxNzAgMTcwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNiIvPgoKICA8IS0tIEJvdHRvbSByaW0gLS0+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIxNiIgcng9IjU4IiByeT0iMTIiIGZpbGw9IiM2YjNmMWYiIHN0cm9rZT0iIzNlMjIxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+Cjwvc3ZnPg==';
@@ -4817,7 +4865,7 @@
             if (view === 'listen') return gameWords.length === 0 ? noWordsMessage : <ListenRepeat words={gameWords} lang={lang} playAudio={playAudio} onBack={backOrHome} onHome={goHome} theme={theme} />;
             if (view === 'quiz') return wordsWithAudio.length === 0 ? noWordsMessage : <QuizMode words={wordsWithAudio} praiseWords={praiseWords} category={category} lang={lang} playAudio={playAudio} onBack={backOrHome} onHome={goHome} theme={theme} stats={stats} updateStats={updateStats} stickers={stickers} setStickers={setStickers} settings={settings} />;
             if (view === 'stories') return <StoryShelf lang={lang} words={words} playAudio={playAudio} onBack={backOrHome} onHome={goHome} registerShelfBack={(fn) => { shelfBackRef.current = fn; }} />;
-            if (view === 'phrases') return <PhrasePlay frames={frames} lang={lang} playAudio={playAudio} onBack={backOrHome} onHome={goHome} theme={theme} />;
+            if (view === 'phrases') return <PhrasePlay frames={frames} lang={lang} playableKeys={audioKeys} playAudio={playAudio} onBack={backOrHome} onHome={goHome} theme={theme} />;
             return null;
         };
 
