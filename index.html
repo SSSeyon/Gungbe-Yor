@@ -984,11 +984,11 @@
         .v-letter .v-read { font-size: 66px; line-height: 1.25; font-weight: 700; } .v-wordtile { min-height: 80px; } .v-wordtile .v-read { font-size: 36px; font-weight: 700; }
         .v-film { padding: 0; min-height: 0; aspect-ratio: 16 / 9; } .v-film .v-clip { position: absolute; inset: 0; pointer-events: none; } .v-film.is-right::after, .v-film.is-hint::after { content: ''; position: absolute; inset: 0; border-radius: 24px; box-shadow: inset 0 0 0 7px var(--good); }
         .v-drumopt { padding: 16px 8px; } .v-drumopt .v-read { font-size: 25px; font-weight: 700; }
-        .v-withbasket .v-page { min-height: calc(100dvh - 92px); padding-bottom: 14px; }
-        .v-basket { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 728px; margin: 0 auto; width: calc(100% - 32px); padding: 8px 16px 8px 8px; border-radius: 32px; background: #fff; box-shadow: var(--lift); display: flex; align-items: center; gap: 8px; min-height: 64px; } .v-basket > i { width: 48px; height: 48px; border-radius: 50%; background: #d9700f; color: #fff; display: flex; align-items: center; justify-content: center; }
+        .v-withbasket .v-page { min-height: calc(100dvh - 112px); padding-bottom: 34px; }
+        .v-basket { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 728px; margin: 0 auto; width: calc(100% - 32px); padding: 8px 16px 8px 104px; border-radius: 32px; background: #fff; box-shadow: var(--lift); display: flex; align-items: center; gap: 8px; min-height: 64px; } .v-basket .v-basketpic { position: absolute; left: 10px; bottom: 6px; width: 84px; height: 84px; object-fit: contain; }
         .v-basket span { animation: vIn .3s ease; } .v-mini { font-size: 30px; } .v-mini-img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
         .v-drumface { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-        .v-orb { width: clamp(150px, 42vw, 190px); aspect-ratio: 1; border-radius: 50%; background: var(--a); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 34px rgba(29,36,64,.22); } .v-orb.hit { animation: vBeat .32s ease-out; } .v-orb.t-H { background: #e8622a; } .v-orb.t-M { background: #d9920a; } .v-orb.t-L { background: #2f55b8; }
+        .v-orb img { width: 82%; height: 80%; object-fit: contain; } .v-orb { width: clamp(150px, 42vw, 190px); height: clamp(150px, 42vw, 190px); border-radius: 50%; background: #fbe8cd; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 34px rgba(29,36,64,.22); } .v-orb.hit { animation: vBeat .32s ease-out; } .v-orb.t-H { background: #e8622a; } .v-orb.t-M { background: #d9920a; } .v-orb.t-L { background: #2f55b8; }
         .v-beats { display: inline-flex; gap: 8px; height: 40px; align-items: flex-start; } .v-beats i { width: 15px; height: 15px; border-radius: 50%; transition: transform .1s; } .v-beats .t-H { background: #e8622a; } .v-beats .t-M { margin-top: 12px; background: #f0b021; } .v-beats .t-L { margin-top: 24px; background: #2f55b8; } .v-beats i.on { transform: scale(1.6); }
         .v-slots, .v-tray { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .v-slots { margin-bottom: 26px; }
         .v-slot { min-width: 88px; min-height: 68px; padding: 4px 18px; border-radius: 20px; border: 3px dashed #bcc6da; font-size: 32px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; } .v-slot.next { border-color: var(--a); } .v-slot.full { border: 3px solid var(--good); background: #fff; } .v-slot.lit { background: #ffe58a; }
@@ -2251,7 +2251,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.18.0';
+        const APP_VERSION = '2.18.1';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -4876,7 +4876,7 @@
 
         // ── CLIPS ────────────────────────────────────────────────────────
         // Stills taken from the clips live in art/. V_ART lists them; the build writes it.
-        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk"];
+        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk","obj-basket","obj-drum-play","obj-drum"];
         const vPoster = (name) => { const n = 'clip-' + String(name || '').replace(/\.\w+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); return V_ART.includes(n) ? 'art/' + n + '.webp' : null; };
         // One animated clip. The still shows at once, the video fades in over it. If the
         // download fails it tries again by itself (and as soon as the connection is back)
@@ -5313,7 +5313,7 @@
             return (
                 <div className="v-withbasket">
                     <VRounds {...props} title="Fill the basket" gameId="g_basket" make={make} columns={3} />
-                    <div className="v-basket" aria-label={basket.length + ' things in the basket'}><i><VIcon name="basket" size={30} /></i>{basket.map((w, i) => <span key={i}><WordVisual word={w} emojiClassName="v-mini" imgClassName="v-mini-img" /></span>)}</div>
+                    <div className="v-basket" aria-label={basket.length + ' things in the basket'}><img className="v-basketpic" src="art/obj-basket.webp" alt="" />{basket.map((w, i) => <span key={i}><WordVisual word={w} emojiClassName="v-mini" imgClassName="v-mini-img" /></span>)}</div>
                 </div>
             );
         };
@@ -5361,8 +5361,8 @@
         const VDrumFace = ({ tones, show, onHit }) => {
             const beat = React.useContext(VBeatContext);
             return (
-                <button className="v-drumface" onClick={onHit} aria-label="Hear the drum again">
-                    <span className={'v-orb' + (beat >= 0 ? ' hit t-' + tones[beat] : '')} key={beat}><VIcon name="drum" size={74} /></span>
+                <button className="v-drumface" onClick={onHit} aria-label="Hear the drum again"><img hidden src="art/obj-drum-play.webp" alt="" />
+                    <span className={'v-orb' + (beat >= 0 ? ' hit t-' + tones[beat] : '')} key={beat}><img src={'art/obj-drum' + (beat >= 0 ? '-play' : '') + '.webp'} alt="" /></span>
                     <span style={{ visibility: show ? 'visible' : 'hidden' }}><VBeats tones={tones} live={beat} /></span>
                 </button>
             );
@@ -6630,7 +6630,7 @@
             // works offline.
             const clipNames = (frames || []).flatMap(f => (f.fillers || []).map(x => x.imageUrl)).filter(isVideoName).join('|');
             // Cards and stills first; the story scenes a little later, so the first screen is never slowed.
-            useEffect(() => { const get = (l) => l.forEach(n => { new Image().src = 'art/' + n + '.webp'; }), early = (n) => /^(clip|card)-|^titi-(wave|jump)$/.test(n); get(V_ART.filter(early)); const t = setTimeout(() => get(V_ART.filter(n => !early(n))), 8000); return () => clearTimeout(t); }, []);
+            useEffect(() => { const get = (l) => l.forEach(n => { new Image().src = 'art/' + n + '.webp'; }), early = (n) => /^(clip|card|obj)-|^titi-(wave|jump)$/.test(n); get(V_ART.filter(early)); const t = setTimeout(() => get(V_ART.filter(n => !early(n))), 8000); return () => clearTimeout(t); }, []);
             useEffect(() => { if (!clipNames) return; let on = true; const t = setTimeout(() => warmClips(clipNames.split('|'), () => on), 4000); return () => { on = false; clearTimeout(t); }; }, [clipNames, online]);
             useAccent(theme);
             const rewards = useRewards({ stats, updateStats, stickers, setStickers });
