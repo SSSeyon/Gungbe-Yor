@@ -1,9 +1,12 @@
-const CACHE_NAME = 'little-linguist-v16';
+const CACHE_NAME = 'little-linguist-v18';
+// Written by the loader in index.html: the app, already turned into plain JavaScript.
+const COMPILED_CACHE = 'little-linguist-compiled';
 
 // Local app files to pre-cache on install.
 const LOCAL_ASSETS = [
   '/Gungbe-Yor/',
   '/Gungbe-Yor/index.html',
+  '/Gungbe-Yor/app.json',
   '/Gungbe-Yor/manifest.json',
   '/Gungbe-Yor/icon-192.png',
   '/Gungbe-Yor/icon-512.png',
@@ -18,125 +21,117 @@ const CDN_ASSETS = [
   'https://unpkg.com/@babel/standalone@7.24.7/babel.min.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js',
 ];
+
+// Keep a copy of a response. The copy is taken HERE, before the caller hands the
+// original to the page: a body that has started being read can no longer be copied.
+// Always wrap the call in event.waitUntil so the browser does not stop us halfway.
+const keep = (key, res) => {
+  if (!res || res.status !== 200) return Promise.resolve();
+  const copy = res.clone();
+  return caches.open(CACHE_NAME).then(c => c.put(key, copy)).catch(() => {});
+};
+const stored = (key) => caches.open(CACHE_NAME).then(c => c.match(key));
+
+// Network first, but do not leave the child looking at a blank screen on a weak
+// signal: after `ms` use the stored copy. The download carries on and is kept for
+// next time.
+const networkFirst = (event, key, ms) => {
+  const network = fetch(event.request);
+  event.waitUntil(network.then(res => keep(key, res), () => {}));
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => stored(key).then(hit => { if (hit) resolve(hit); }), ms);
+    network.then(
+      res => { clearTimeout(timer); resolve(res); },
+      err => { clearTimeout(timer); stored(key).then(hit => hit ? resolve(hit) : reject(err)); }
+    );
+  });
+};
 
 // -- Install: pre-cache everything ------------------------------------------
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(LOCAL_ASSETS).catch(() => {});
-    await Promise.allSettled(
-      CDN_ASSETS.map(url =>
-        fetch(url)
-          .then(res => { if (res.ok) return cache.put(url, res); })
-          .catch(() => {})
-      )
-    );
+    await Promise.allSettled(LOCAL_ASSETS.map(url =>
+      fetch(url, { cache: 'no-cache' }).then(res => { if (res.ok) return cache.put(url, res); })
+    ));
+    await Promise.allSettled(CDN_ASSETS.map(url =>
+      fetch(url).then(res => { if (res.ok) return cache.put(url, res); })
+    ));
   })());
   self.skipWaiting();
 });
 
 // -- Activate: clean up old caches ------------------------------------------
+// Several apps live at ssseyon.github.io and share one cache store. Only ever delete
+// caches that carry this app's own name.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-      )
-    )
+    caches.keys().then(keys => Promise.all(
+      keys.filter(k => k.startsWith('little-linguist-') && k !== CACHE_NAME && k !== COMPILED_CACHE)
+        .map(k => caches.delete(k))
+    )).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
+
+// -- Animated clips (GIFs/) --------------------------------------------------
+// Video players ask for pieces of a file ("Range"), and a piece cannot be stored.
+// These files are small, so fetch the whole one, keep it, and cut pieces from it.
+const clipResponse = async (event, key) => {
+  let full = await stored(key);
+  if (!full) {
+    full = await fetch(key);
+    if (full.status !== 200) return full;
+    event.waitUntil(keep(key, full));
+  }
+  const range = /^bytes=(\d*)-(\d*)$/.exec(event.request.headers.get('range') || '');
+  if (!range || (!range[1] && !range[2])) return full;
+  const body = await full.arrayBuffer();
+  const size = body.byteLength;
+  const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  }
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': full.headers.get('Content-Type') || 'video/mp4',
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+};
 
 // -- Fetch -------------------------------------------------------------------
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  const url = request.url;
-
   if (request.method !== 'GET') return;
+  const url = new URL(request.url);
 
-  // CDN libraries (unpkg + gstatic Firebase): cache-first, they are versioned
-  const isCdn = CDN_ASSETS.some(cdn => url === cdn) ||
-                url.indexOf('unpkg.com/') !== -1 ||
-                url.indexOf('gstatic.com/firebasejs/') !== -1;
-  if (isCdn) {
-    event.respondWith(
-      caches.match(request).then(cached => {
-        if (cached) return cached;
-        return fetch(request).then(res => {
-          if (res.ok) caches.open(CACHE_NAME).then(c => c.put(request, res.clone()));
-          return res;
-        }).catch(() => caches.match(request));
-      })
-    );
+  // CDN libraries: cache-first, they are versioned.
+  if (url.hostname === 'unpkg.com' || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
+    event.respondWith(stored(request.url).then(hit => hit || fetch(request).then(res => {
+      event.waitUntil(keep(request.url, res));
+      return res;
+    })));
     return;
   }
 
-  // version.json, app.json, words.json: always network-first with a short timeout,
-  // falling back to cache only when offline. These three drive the update system, so
-  // a fresh copy must win over any cached one. This rule sits ABOVE the ?t= bypass so
-  // it applies whether or not the app added a cache-buster, and it still provides an
-  // offline fallback (which the bare ?t= bypass does not).
-  if (url.includes('version.json') || url.includes('app.json') || url.includes('words.json')) {
-    event.respondWith(
-      Promise.race([
-        fetch(request).then(res => {
-          if (res.ok) caches.open(CACHE_NAME).then(c => c.put(request, res.clone()));
-          return res;
-        }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
-      ]).catch(() => caches.match(request, { ignoreSearch: true }))
-    );
+  if (url.origin !== self.location.origin || !url.pathname.startsWith('/Gungbe-Yor/')) return;
+
+  // Full-length videos are large: straight from the network. "Save for offline" in the
+  // app keeps the ones she wants.
+  if (url.pathname.startsWith('/Gungbe-Yor/videos/')) return;
+
+  // Everything is stored without its query, so ?t=... cache-busters replace the one
+  // copy instead of piling up.
+  const key = url.origin + url.pathname;
+  if (url.pathname.startsWith('/Gungbe-Yor/GIFs/')) {
+    event.respondWith(clipResponse(event, key));
     return;
   }
-
-  // Sentence-frame filler GIFs: cache-first. They live as static files in the
-  // GIFs/ folder on GitHub Pages and never change once uploaded, so the first
-  // fetch is cached and every later view is instant and works offline.
-  if (url.indexOf('/Gungbe-Yor/GIFs/') !== -1) {
-    event.respondWith(
-      caches.match(request).then(cached => {
-        if (cached) return cached;
-        return fetch(request).then(res => {
-          if (res.ok && res.status === 200) {
-            caches.open(CACHE_NAME).then(c => c.put(request, res.clone()));
-          }
-          return res;
-        }).catch(() => caches.match(request));
-      })
-    );
-    return;
-  }
-
-  // Firebase Storage videos: cache-first after first play
-  if (url.includes('firebasestorage.googleapis.com')) {
-    event.respondWith(
-      caches.match(request).then(cached => {
-        if (cached) return cached;
-        return fetch(request).then(res => {
-          if (res.ok && res.status === 200) {
-            caches.open(CACHE_NAME).then(c => c.put(request, res.clone()));
-          }
-          return res;
-        });
-      })
-    );
-    return;
-  }
-
-  // Cache-buster (?t=...) requests go straight to network
-  if (url.includes('?t=')) return;
-
-  // Local origin files: network-first, fall back to cache for offline
-  if (url.startsWith(self.location.origin)) {
-    event.respondWith(
-      fetch(request)
-        .then(res => {
-          if (res.ok) caches.open(CACHE_NAME).then(c => c.put(request, res.clone()));
-          return res;
-        })
-        .catch(() => caches.match(request))
-    );
-  }
+  event.respondWith(networkFirst(event, key, 4000));
 });
