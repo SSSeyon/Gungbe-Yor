@@ -1175,6 +1175,9 @@
         .b-stage { position: relative; aspect-ratio: 5 / 4; border-radius: 16px; overflow: hidden; background: #edede8; } .b-stage .s-box, .b-stage .s-box svg, .b-stage > .v-clip { position: absolute; inset: 0; width: 100%; height: 100%; } .b-person { position: absolute; touch-action: none; cursor: grab; border-radius: 12px; border: 2px dashed transparent; } .b-person.on { border-color: #fff; box-shadow: 0 0 0 2px var(--t); }
         .b-line { display: flex; flex-direction: column; gap: 10px; } .b-line.on { border-color: var(--t); } .b-line p b { display: block; } .b-tools { display: flex; align-items: center; flex-wrap: wrap; } .b-end { margin-left: auto; } .b-up { display: flex; transform: rotate(-90deg); } .b-ready > div, .b-draft { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .b-warn { color: #8f2a20; background: #fbeceb; border-radius: 12px; padding: 12px 14px; } .b-sheet { position: fixed; inset: 0; z-index: 60; background: #f7f7f5; overflow-y: auto; padding: 14px 16px 32px; } .b-play { background: var(--bg, #fff); } .b-sheet > .b-page { max-width: 640px; margin: 0 auto; } .b-pick { display: flex; align-items: center; padding-right: 10px; }
+        .b-top > small { margin-left: auto; flex-shrink: 0; } .b-switch { display: flex; align-items: center; gap: 14px; width: 100%; } .b-switch span { flex: 1; } .b-switch i { width: 48px; height: 28px; border-radius: 14px; background: #8b8f98; position: relative; flex-shrink: 0; } .b-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; } .b-switch[aria-checked=true] i { background: var(--t); } .b-switch[aria-checked=true] i::after { transform: translateX(20px); }
+        .b-prog { height: 6px; border-radius: 3px; background: #e4e4de; overflow: hidden; } .b-prog i { display: block; height: 100%; background: var(--t); } .b-c { text-align: center; } .b-en { font-size: 19px; } .b-word .b-say { font-size: 38px; } .b-fix { width: 100%; text-align: left; } .b-page .b-tall { min-height: 60px; font-size: 18px; }
+        .b-page .b-word .b-bar button, .b-word .b-bar button { padding: 0 8px; } .b-page .b-mic { width: 92px; height: 92px; border-radius: 50%; background: var(--t); color: #fff; display: flex; align-items: center; justify-content: center; align-self: center; } .b-page .b-mic.on { background: #b3372f; box-shadow: 0 0 0 8px #f6dcd9; }
         @media (max-width: 380px) { .b-voices { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -2264,7 +2267,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.20.0';
+        const APP_VERSION = '2.21.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -2576,6 +2579,7 @@
                 const handlePop = () => {
                     // Let the Kid Zone step back one view first; only return to the
                     // landing screen when there is nothing left to step back through
+                    if (modeRef.current === 'parent' && bLeave.current) { window.history.pushState({ mode: 'parent' }, ''); bLeave.current(); return; }
                     if ((modeRef.current === 'kid_dashboard' || modeRef.current === 'adult') && kidBackRef.current && kidBackRef.current()) {
                         window.history.pushState({ mode: modeRef.current }, '');
                         return;
@@ -3667,6 +3671,10 @@
             // If an admin-only view is somehow selected without admin, bounce to words.
             useEffect(() => { if (!isAdmin && ADMIN_VIEWS.includes(view)) setView('words'); }, [isAdmin, view]);
             useEffect(() => { if (mySuggestions.length) checkMine(); }, []);
+            const [recWords, setRecWords] = useState(false);
+            // What a locked device has already sent for approval does not need recording again.
+            const wordKeys = useMemo(() => new Set([...(availableAudioKeys || []), ...(isAdmin ? [] : mySuggestions.filter(s => s.kind === 'clip' && (s.state === 'queued' || s.state === 'pending')).map(s => s.key))]), [availableAudioKeys, mySuggestions, isAdmin]);
+            const needG = bNeeds(words, wordKeys, 'gungbe').length, needY = bNeeds(words, wordKeys, 'yoruba').length;
             const [checkMsg, setCheckMsg] = useState('');
             const [checking, setChecking] = useState(false);
             const [newWord, setNewWord] = useState({ english: '', yoruba: '', gungbe: '', category: 'Animals', icon: '❓' });
@@ -4388,8 +4396,10 @@
                             </div>
                         </div>
                     )}
-                    {view === 'words' && !isAdmin && <SuggestPanel items={mySuggestions} name={myName} setName={setMyName} clearDecided={clearDecided} />}
-                    {view === 'words' && (
+                    {view === 'words' && recWords && <div className="b-sheet"><BWordRecorder words={words} commitWords={commitWords} keys={wordKeys} playAudio={playAudio} saveRecording={saveRecording} suggesting={!isAdmin} onClose={() => setRecWords(false)} /></div>}
+                    {view === 'words' && !recWords && <div className="b-page" style={{ marginBottom: 16 }}><button className="b-hero" onClick={() => setRecWords(true)}><VIcon name="mic" size={24} /><span><b>{needG || needY ? 'Record what is missing' : 'Record words'}</b><small>{!(needG || needY) ? 'Every word has a recording. Replace any of them here' : [needG && needG + ' Gungbe', needY && needY + ' Yoruba'].filter(Boolean).join(' and ') + ' to record'}</small></span><VIcon name="next" size={20} /></button></div>}
+                    {view === 'words' && !recWords && !isAdmin && <SuggestPanel items={mySuggestions} name={myName} setName={setMyName} clearDecided={clearDecided} />}
+                    {view === 'words' && !recWords && (
                         <div className="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 animate-pop">
                             <div className="mb-4">
                                 <div id="edit-form" className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-2 bg-gray-50 p-2 rounded-lg">
@@ -6316,6 +6326,118 @@
                             : <><div className="b-card b-mid"><small>{w.en}</small><p className="b-say" lang={lang === 'yoruba' ? 'yo' : 'guw'}>{w[lang]}</p></div>
                                 <div className="b-voices one"><VoiceRecorder key={w.id + lang} big solo wordId={w.id} lang={lang} name={w.en} playAudio={playAudio} suggesting={suggesting} onSave={async (...a) => { await saveRecording(...a); if (!fresh) setDone(d => d + 1); setFresh(true); }} /></div>
                                 <div className="b-bar">{fresh ? <button className="b-main" onClick={next}>Next</button> : <button className="b-plain" onClick={next}>Skip</button>}</div></>}
+                </div>
+            );
+        };
+
+        // The word recorder. A take is played straight back and only saved on "Keep", so a bad
+        // one never replaces a good recording. bLeave: the phone's back button steps through it.
+        const bLeave = { current: null };
+        const B_LANGS = [['gungbe', 'Gungbe'], ['yoruba', 'Yoruba']];
+        const bHas = (w, l) => !!(w[l] || '').trim();
+        const bNeeds = (words, keys, l) => words.filter(w => bHas(w, l) && !keys.has(w.id + '_' + l));
+        const BWordRecorder = ({ words, commitWords, keys, playAudio, saveRecording, suggesting, onClose }) => {
+            const [lang, setLang] = useState(() => bNeeds(words, keys, 'yoruba').length > bNeeds(words, keys, 'gungbe').length ? 'yoruba' : 'gungbe');
+            const [cat, setCat] = useState(''), [every, setEvery] = useState(false), [more, setMore] = useState(false);
+            const [queue, setQueue] = useState(null);   // word ids, fixed when the session starts
+            const [at, setAt] = useState(0), [kept, setKept] = useState([]);
+            const [state, setState] = useState('ready');   // ready, starting, recording, saving, taken
+            const [take, setTake] = useState(null), [fix, setFix] = useState(null);
+            const mic = useRef(null), alive = useRef(true), timer = useRef(null);
+            const langName = lang === 'yoruba' ? 'Yoruba' : 'Gungbe', code = lang === 'yoruba' ? 'yo' : 'guw';
+            const pool = (l) => every ? words.filter(w => bHas(w, l)) : bNeeds(words, keys, l);
+            const list = pool(lang), blank = words.filter(w => !bHas(w, lang)).length;
+            const order = A_CATS.flatMap(([, l]) => l.map(x => x[0]));
+            const cats = [...new Set(list.map(w => w.category))].map(c => [c, list.filter(w => w.category === c).length]).sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]));
+            const cur = cats.some(c => c[0] === cat) ? cat : '';
+            const chosen = list.filter(w => !cur || w.category === cur);
+            const w = queue && words.find(x => x.id === queue[at]);
+            const later = queue && queue.slice(at + 1).map(id => words.find(x => x.id === id)).find(Boolean);
+            const free = () => { clearTimeout(timer.current); const m = mic.current; mic.current = null; if (m) { m.off = true; try { m.stream.getTracks().forEach(t => t.stop()); } catch (e) {} } };
+            useEffect(() => { return () => { alive.current = false; free(); playback.stop(); }; }, []);
+            const clear = () => { free(); playback.stop(); setTake(null); setFix(null); setState('ready'); };
+            const begin = (ids) => { clear(); setQueue(ids); setAt(0); setKept([]); };
+            const next = () => { clear(); setAt(n => n + 1); };
+            const stop = () => { clearTimeout(timer.current); try { mic.current.rec.stop(); } catch (e) { free(); setState('ready'); } };
+            const record = async () => {
+                playback.stop(); setState('starting');
+                let stream;
+                try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+                catch (e) { if (alive.current) { setState(take ? 'taken' : 'ready'); appAlert('The microphone is not available. Allow it for this site in your browser settings, then try again.'); } return; }
+                if (!alive.current) { stream.getTracks().forEach(t => t.stop()); return; }
+                const m = { stream, off: false }, chunks = [];
+                mic.current = m;
+                try {
+                    m.rec = new MediaRecorder(stream);
+                    m.rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+                    m.rec.onstop = () => {
+                        if (m.off) return;
+                        free();
+                        if (!chunks.length) { setState(take ? 'taken' : 'ready'); appAlert('Nothing was recorded. Try again.'); return; }
+                        const blob = new Blob(chunks, { type: (m.rec.mimeType || 'audio/webm').split(';')[0] });
+                        setTake(blob); setState('taken'); playback.blob(blob);
+                    };
+                    m.rec.start(); setState('recording');
+                    timer.current = setTimeout(stop, 20000);
+                } catch (e) { free(); setState(take ? 'taken' : 'ready'); appAlert('Recording did not start. Try again.'); }
+            };
+            const keep = async () => {
+                setState('saving');
+                try { await saveRecording(w.id + '_' + lang, take, (w.english || 'Word') + ' (' + langName + ')'); }
+                catch (e) { if (alive.current) setState('taken'); appAlert('The recording could not be saved: ' + (e && e.message || e)); return false; }
+                if (alive.current) setKept(k => [...k, w.id]);
+                return true;
+            };
+            const back = async () => {
+                if (state === 'saving') return;
+                if (fix !== null) { setFix(null); return; }
+                if (!queue) { onClose(); return; }
+                if (state === 'recording' || state === 'starting') { free(); setState(take ? 'taken' : 'ready'); return; }
+                if (take && w) { playback.stop(); if (await appConfirm('Keep the recording of "' + w.english + '"?', { confirmLabel: 'Keep it', cancelLabel: 'Discard' }) && !(await keep())) return; }
+                if (!alive.current) return;
+                clear(); setQueue(null);
+            };
+            useEffect(() => { bLeave.current = back; return () => { bLeave.current = null; }; });
+            const respell = () => {
+                const text = toNFC(fix.trim());
+                if (!text) { appAlert('Write the word first.'); return; }
+                if (text !== w[lang]) commitWords(ws => ws.map(x => x.id === w.id ? { ...x, [lang]: text } : x));
+                setFix(null);
+            };
+            const top = (title, side) => <div className="b-top"><button className="b-round" onClick={back} aria-label="Back"><VIcon name="back" size={22} /></button><h2>{title}</h2>{side && <small>{side}</small>}</div>;
+            if (!queue) return (
+                <div className="b-page">{top('Record words')}
+                    <div className="b-field"><span>Language</span><div className="b-chips" role="group" aria-label="Language">{B_LANGS.map(([l, n]) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{n}, {pool(l).length}{every ? '' : ' left'}</button>)}</div></div>
+                    {cats.length > 1 && <div className="b-field"><span>Category</span><div className="b-chips" role="group" aria-label="Category"><button aria-pressed={!cur} onClick={() => setCat('')}>All</button>
+                        {cats.filter((c, i) => more || i < 6 || c[0] === cur).map(([c, n]) => <button key={c} aria-pressed={cur === c} onClick={() => setCat(c)}>{aCatName(c)} {n}</button>)}
+                        {cats.length > 6 && <button aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Fewer' : 'More'}</button>}</div></div>}
+                    <button className="b-card b-switch" role="switch" aria-checked={every} onClick={() => setEvery(!every)}><span>Include words already recorded<small>To replace an old recording</small></span><i /></button>
+                    {!list.length && <p className="b-note">Every {langName} word has a recording{suggesting ? ' or one waiting for approval' : ''}.</p>}
+                    {blank > 0 && <p className="b-note">{blank} {blank === 1 ? 'word has' : 'words have'} no {langName} yet, so {blank === 1 ? 'it is' : 'they are'} left out until someone writes {blank === 1 ? 'it' : 'them'} in.</p>}
+                    <button className="b-main" disabled={!chosen.length} onClick={() => begin(chosen.map(x => x.id))}>Start{chosen.length ? ' with ' + chosen.length + (chosen.length === 1 ? ' word' : ' words') : ''}</button>
+                </div>);
+            if (at >= queue.length) {
+                const skipped = queue.filter(id => !kept.includes(id) && words.some(x => x.id === id));
+                return <div className="b-page">{top('Record words')}
+                    <div className="b-card b-mid"><b>{kept.length} {kept.length === 1 ? 'word' : 'words'} recorded</b><p className="b-note">{skipped.length ? skipped.length + ' skipped. You can come back to ' + (skipped.length === 1 ? 'it' : 'them') + ' any time.' : 'That is all of them.'}{suggesting && kept.length ? ' An admin will listen before they are used.' : ''}</p></div>
+                    <div className="b-bar">{skipped.length > 0 && <button className="b-plain" onClick={() => begin(skipped)}>Do the skipped</button>}<button className="b-main" onClick={onClose}>Finish</button></div></div>;
+            }
+            if (!w) return <div className="b-page">{top('Record words')}<div className="b-card b-mid"><p className="b-note">This word has been deleted.</p></div><button className="b-main" onClick={next}>Next</button></div>;
+            const old = keys.has(w.id + '_' + lang), busy = state === 'saving' || state === 'starting', live = state === 'recording';
+            return (
+                <div className="b-page b-word">{top(aCatName(w.category), (at + 1) + ' of ' + queue.length)}
+                    <div className="b-prog"><i style={{ width: at / queue.length * 100 + '%' }} /></div>
+                    <div className="b-card b-mid"><span className="b-en">{w.english}</span>
+                        {fix === null ? <p className="b-say" lang={code}>{toNFC(w[lang])}</p> : <div className="b-fix"><BField label={langName} lang={lang} value={fix} onChange={setFix} /></div>}
+                        {fix === null && <small>{langName}</small>}</div>
+                    {fix !== null ? <div className="b-bar"><button className="b-plain" onClick={() => setFix(null)}>Cancel</button><button className="b-main" onClick={respell}>{suggesting ? 'Suggest' : 'Save'}</button></div>
+                        : take && !live && state !== 'starting' ? <>
+                            <div className="b-bar"><button className="b-plain" disabled={busy} onClick={() => playback.blob(take)}>Hear again</button><button className="b-plain" disabled={busy} onClick={record}>Redo</button></div>
+                            <button className="b-main b-tall" disabled={busy} onClick={async () => { if (await keep() && alive.current) next(); }}>{state === 'saving' ? 'Saving' : later ? 'Keep and go on' : 'Keep and finish'}</button>
+                            {later && <p className="b-note b-c">Next: {later.english}</p>}</>
+                            : <><button className={'b-mic' + (live ? ' on' : '')} disabled={busy} onClick={live ? stop : record} aria-label={live ? 'Stop recording' : 'Record'}><VIcon name={live ? 'stop' : 'mic'} size={34} /></button>
+                                <p className="b-note b-c" role="status">{live ? 'Recording. Tap to stop' : 'Tap to record, tap again to stop'}</p>
+                                {!live && <div className="b-bar">{old && <button className="b-plain" disabled={busy} onClick={() => playAudio(w.id, lang)}>Hear current</button>}<button className="b-plain" disabled={busy} onClick={() => setFix(w[lang])}>Fix spelling</button><button className="b-plain" disabled={busy} onClick={next}>Skip</button></div>}</>}
                 </div>
             );
         };
