@@ -2267,7 +2267,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.23.0';
+        const APP_VERSION = '2.24.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -2343,7 +2343,42 @@
                     window.speechSynthesis.speak(u);
                 } catch (e) {}
             },
-            english(text) { this.stop(); this.say(text, 'en-GB'); }
+            english(text) { this.stop(); this.silence(); if (text && 'speechSynthesis' in window) { try { enSpeak(text); } catch (e) {} } }
+        };
+        // The best English voice this device offers. Names are the only clue to quality:
+        // "Natural" is Edge, "Premium" and "Enhanced" are Apple, "Google" and "network" are online.
+        const EN_BAD = new Set();   // voices that failed since the app was opened
+        const EN_ROBOT = /espeak|compact|eloquence|^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|junior|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+        const enScore = (v) => {
+            const n = v.name || '', l = (v.lang || '').replace('_', '-').toLowerCase();
+            const kind = EN_ROBOT.test(n) ? -50 : /natural|neural/i.test(n) ? 100 : /premium/i.test(n) ? 95 : /enhanced/i.test(n) ? 85 : /siri/i.test(n) ? 80 : /^google/i.test(n) ? 65 : /network/i.test(n) ? 60 : /desktop/i.test(n) ? 20 : 40;
+            return kind + (/^en-gb/.test(l) ? 9 : /^en-ng/.test(l) ? 7 : /^en-(us|ie|au|za)/.test(l) ? 3 : 0) + (/sonia|serena|google uk english female/i.test(n) ? 2 : 0) + (v.default ? 1 : 0);
+        };
+        const enVoice = (text = '') => {
+            try {
+                const all = (window.speechSynthesis.getVoices() || []).filter(v => /^en\b/i.test((v.lang || '').replace('_', '-')) && !EN_BAD.has(v.voiceURI)
+                    && (v.localService !== false || navigator.onLine !== false)
+                    && !(/^google/i.test(v.name || '') && text.length > 160));   // Chrome cuts these short after 15 seconds
+                return all.sort((a, b) => enScore(b) - enScore(a))[0] || null;
+            } catch (e) { return null; }
+        };
+        try { window.speechSynthesis.getVoices(); } catch (e) {}   // some browsers only load the list once asked
+        // Speak English. onEnd is called once. If a voice fails, the next best one says it instead.
+        const enSpeak = (text, rate, onEnd) => {
+            const mine = playback.ticket; let done = false;
+            const end = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+            const go = (tries) => {
+                const v = enVoice(text), u = new SpeechSynthesisUtterance(text);
+                if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+                u.rate = rate || 1; u.onend = end;
+                u.onerror = (e) => {
+                    if (!v || tries < 1 || /cancel|interrupt|not-allowed/.test((e && e.error) || '') || playback.ticket !== mine) return end();
+                    EN_BAD.add(v.voiceURI); go(tries - 1);
+                };
+                enSpeak.now = u;   // kept, or Chrome may drop it before it finishes
+                window.speechSynthesis.speak(u);
+            };
+            go(2);
         };
         const yorubaVoice = () => { try { return (window.speechSynthesis.getVoices() || []).find(v => (v.lang || '').toLowerCase().indexOf('yo') === 0 || /yoruba/i.test(v.name || '')) || null; } catch (e) { return null; } };
 
@@ -4289,6 +4324,7 @@
                                             <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${settings.englishRescue !== false ? 'translate-x-6' : ''}`}></div>
                                         </button>
                                     </div>
+                                    <EnglishVoice />
                                     {isAdmin && (
                                     <div className="border-t border-gray-100 pt-3">
                                         <label className="text-gray-600 block mb-1">Yoruba voice endpoint (optional)</label>
@@ -4846,9 +4882,7 @@
             const guess = 700 + String(text || '').length * 75;
             if (!text || !('speechSynthesis' in window)) { setTimeout(end, Math.min(guess, 2500)); return; }
             try {
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = 'en-GB'; u.rate = 0.9; u.onend = end; u.onerror = end;
-                window.speechSynthesis.speak(u);
+                enSpeak(text, 0.9, end);
                 setTimeout(end, guess + 2500);
             } catch (e) { setTimeout(end, 800); }
         });
@@ -6248,6 +6282,19 @@
                 </div>
             );
         };
+        // Settings: which English voice this device ended up with, and a way to hear it.
+        const EnglishVoice = () => {
+            const [, again] = useState(0);
+            useEffect(() => { const s = window.speechSynthesis, f = () => again(n => n + 1); if (!s || !s.addEventListener) return; s.addEventListener('voiceschanged', f); return () => s.removeEventListener('voiceschanged', f); }, []);
+            const v = 'speechSynthesis' in window ? enVoice() : null;
+            return (
+                <div className="flex items-center justify-between border-t border-gray-100 pt-3" style={{ gap: 12 }}>
+                    <div style={{ minWidth: 0 }}><span className="text-gray-600 block">English voice</span>
+                        <p className="text-xs text-gray-400" style={{ overflowWrap: 'anywhere' }}>{'speechSynthesis' in window ? 'The best one found on this device: ' + (v ? v.name : 'its standard voice') + '.' : 'This device cannot read English aloud.'}</p></div>
+                    {'speechSynthesis' in window && <button className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100 shrink-0" style={{ minHeight: 36 }} onClick={() => playback.english('Good morning! Can you help Titi look for her red shoes?')}>Hear it</button>}
+                </div>
+            );
+        };
 
         // ═════════════════════════════════════════════════════════════════
         // THE PHRASE BUILDER (v2.18.0). Two kinds of phrase share the frames list:
@@ -7310,11 +7357,7 @@
                          later(() => {
                              try {
                                  playback.stop();
-                                 const u = new SpeechSynthesisUtterance(q.english || '');
-                                 u.lang = 'en-GB';
-                                 u.onend = replayTargetThenRetry;
-                                 u.onerror = replayTargetThenRetry;
-                                 window.speechSynthesis.speak(u);
+                                 enSpeak(q.english || '', 1, replayTargetThenRetry);
                                  // Safety net: if speech never reports back (no voices, tab
                                  // unfocused), still replay the word and unlock so she is
                                  // never stuck unable to retry.
@@ -7832,10 +7875,7 @@
                 try {
                     if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
                     window.speechSynthesis.cancel();
-                    const u = new SpeechSynthesisUtterance(txt);
-                    u.rate = 0.85;
-                    if (onDone) { u.onend = onDone; u.onerror = onDone; }
-                    window.speechSynthesis.speak(u);
+                    enSpeak(txt, 0.85, onDone);
                 } catch (e) { if (onDone) onDone(); }
             };
 
