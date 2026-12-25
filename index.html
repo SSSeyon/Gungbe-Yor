@@ -1135,6 +1135,9 @@
         .a-page .a-words .a-star { width: 56px; padding: 0; justify-content: center; color: #6c717b; flex-shrink: 0; } .a-page .a-words .a-star.on { color: #a86a00; }
         [data-world="adult"] .v-read { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; }
         [data-world="adult"] .v-orb:not(.hit) { background: #0b5743; } [data-world="adult"] .v-drumopt .v-read { font-size: clamp(17px, 5vw, 22px); overflow-wrap: anywhere; }
+        .a-row .a-count { flex: 0 0 auto; text-align: right; } .a-page .a-count b { font-size: 21px; line-height: 1.1; color: var(--t); }
+        .a-five button.on { background: var(--tint); } .a-page .a-mid { align-self: center; } .a-ask { font-weight: 600; } .a-page .a-center .a-ask { font-size: 28px; }
+        .a-both { display: grid; gap: 10px; } .a-page .a-second { width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--edge); background: #fff; font-weight: 500; text-align: center; }
         .a-meaning { font-size: 18px; font-weight: 600; } .a-meaning.big { font-size: 28px; }
         .a-bubble { max-width: 82%; border-radius: 18px 18px 18px 5px; padding: 10px 16px; background: #fff; border: 1px solid var(--edge); align-self: flex-start; animation: vFade .3s; } .a-bubble.you { align-self: flex-end; background: var(--tint); border-color: #b9e2d3; border-radius: 18px 18px 5px 18px; }
         .a-bubble small, .a-bubble span { display: block; font-size: 14px; color: #4d525d; } .a-bubble b { display: block; font-size: 20px; line-height: 1.35; }
@@ -1144,7 +1147,7 @@
 
         @keyframes aDot { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
         @keyframes aPulse { from { box-shadow: 0 0 0 0 rgba(179,55,47,.45); } to { box-shadow: 0 0 0 22px rgba(179,55,47,0); } }
-        @media (orientation: landscape) and (max-height: 560px) { .a-center { min-height: 150px; } }
+        @media (orientation: landscape) and (max-height: 560px) { .a-center { min-height: 150px; } .a-both { grid-template-columns: 1fr 1fr; } }
         @media (prefers-reduced-motion: reduce) { .a-page * { animation: none !important; transition: none !important; } }
     </style>
     <!-- The phrase builder and the story maker (v2.18.0). Plain CSS, classes b-*. -->
@@ -2267,7 +2270,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.25.0';
+        const APP_VERSION = '2.26.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -6048,14 +6051,14 @@
             );
         };
         // Hear it, choose what it means.
-        const AMean = ({ w, others, lang, hear, onNext }) => {
+        const AMean = ({ w, others, lang, hear, onNext, text }) => {
             const [opts] = useState(() => vShuffle([w, ...others]));
             const [wrong, setWrong] = useState([]), [right, setRight] = useState(false);
             useEffect(() => { const t = setTimeout(hear, 400); return () => clearTimeout(t); }, []);
             const pick = (o) => { if (right) return; if (o.id === w.id) setRight(true); else setWrong([...wrong, o.id]); hear(); };
             return (
                 <div className="a-step">
-                    <div className="a-card a-center"><small>What does this mean?</small><button className="a-bigsound" onClick={hear} aria-label="Hear it again"><VIcon name="sound" size={34} /></button>{right && <p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p>}</div>
+                    <div className="a-card a-center"><small>What does this mean?</small><button className="a-bigsound" onClick={hear} aria-label="Hear it again"><VIcon name="sound" size={34} /></button>{(right || text) && <p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p>}</div>
                     <div className="a-opts">{opts.map(o => { const ok = right && o.id === w.id, no = wrong.includes(o.id); return <button key={o.id} disabled={no || (right && !ok)} className={ok ? 'ok' : no ? 'no' : ''} onClick={() => pick(o)}>{o.english}{ok && <VIcon name="check" size={20} />}</button>; })}</div>
                     <button className="a-main" disabled={!right} onClick={() => onNext(!wrong.length)}>Next</button>
                 </div>
@@ -6191,6 +6194,94 @@
             );
         };
 
+        // WORDS FOR TODAY (v2.26.0). Five new words a day: meet them in a list, say each one,
+        // then hear each one and choose its meaning. Useful everyday words come first, then
+        // the rest. A word is learnt once it was right on two different days, so words already
+        // met come back at the start of the next session. Then Quick review looks after them.
+        // Nothing is saved until the end, so a day missed or left halfway keeps its words.
+        const A_FIRST = ('323 324 326 327 86 237 238 239 210 126 174 173 175 176 172 241 242 344 345 346 69 73 70 84 85 311 312 313 307 310 213 211 212 225 152 318 328 329 325 330 95 96 88 89 90 278 279 280 281 282 '
+            + '243 244 247 248 255 337 338 339 351 352 291 292 293 294 295 127 135 130 136 124 296 297 298 299 300 283 284 285 286 287 81 80 79 83 82 194 188 198 199 195 168 169 170 171 179 107 108 109 111 113 105 121 100 102 119 '
+            + '256 257 253 251 252 265 270 271 332 333 58 57 62 63 67 223 224 222 229 228 322 309 321 320 319 301 302 303 304 305 153 158 156 160 184 314 315 316').split(' ');
+        const A_THEN = ['Food', 'Daily', 'Verbs', 'Places', 'Simple sentences', 'Confirmation', 'Clothing', 'Jobs', 'Animals', 'Nature', 'Weather', 'Plants', 'Numbers', 'Vehicles', 'Colors'];
+        const aFive = (s, lang, list) => {
+            const f = (s.five || {})[lang] || {}, rec = f.rec || {}, cards = (s.cards || {})[lang] || {}, t = aDay();
+            const rank = (w) => { const a = A_FIRST.indexOf(String(w.id)); if (a >= 0) return a; const b = A_THEN.indexOf(w.category); return 1000 + (b < 0 ? 99 : b); };
+            const learnt = Object.values(rec).filter(r => r.n >= 2).length;
+            const wait = list.filter(w => rec[w.id] && rec[w.id].n < 2 && rec[w.id].d < t).sort((a, b) => rec[a.id].d - rec[b.id].d);
+            const catchUp = wait.length >= 10, fresh = [];
+            if (!catchUp) for (const w of list.filter(w => !rec[w.id] && !(cards[w.id] && cards[w.id].b >= 3)).sort((a, b) => rank(a) - rank(b))) {
+                if (fresh.length < 5 && !fresh.some(o => vClash(o, w, lang))) fresh.push(w);
+            }
+            return { learnt, done: f.day === t, fresh, back: wait.slice(0, catchUp ? 10 : 5), today: (f.last || []).map(id => list.find(w => w.id === id)).filter(Boolean) };
+        };
+        // right = { id: true | false } for every word in the session
+        const aFiveSave = (lang, ids, right) => aSave(s => {
+            const all = s.five = s.five || {}, f = all[lang] = all[lang] || {}, rec = f.rec = f.rec || {}, cards = s.cards[lang] = s.cards[lang] || {}, t = aDay();
+            Object.keys(right).forEach(id => {
+                const old = rec[id] || { n: 0, d: 0 };
+                if (old.n < 2 && old.d < t) rec[id] = { n: old.n + (right[id] ? 1 : 0), d: t };
+                if (rec[id].n >= 2 && !cards[id]) cards[id] = { b: 3, d: t + A_GAPS[3] };
+            });
+            f.day = t; f.last = ids; aPractised(s);
+        });
+        const AFiveList = ({ list, lang, hearId, onNext, note }) => {
+            const alive = useAlive(), run = useRef(0);
+            const [heard, setHeard] = useState([]), [now, setNow] = useState(null);
+            const play = async (id) => { setNow(id); setHeard(h => h.includes(id) ? h : [...h, id]); await hearId(id); };
+            const one = async (id) => { const me = ++run.current; await play(id); if (alive.current && run.current === me) setNow(null); };
+            const every = async () => { const me = ++run.current; for (const w of list) { await play(w.id); if (!alive.current || run.current !== me) return; await vWait(600); if (!alive.current || run.current !== me) return; } setNow(null); };
+            const ready = list.every(w => heard.includes(w.id));
+            return (
+                <div className="a-step"><p className="a-lead">{note}</p>
+                    <div className="a-list a-five">{list.map(w => <button key={w.id} className={now === w.id ? 'on' : ''} onClick={() => one(w.id)}><i><VIcon name="sound" size={20} /></i><span><b lang={aCode(lang)}>{toNFC(w[lang])}</b><small>{w.english}</small></span>{heard.includes(w.id) && <em aria-label="Heard"><VIcon name="check" size={20} /></em>}</button>)}</div>
+                    {onNext && ready ? <><button className="a-main" onClick={onNext}>Now say them</button><button className="a-link a-mid" onClick={every}>Play all again</button></>
+                        : <><button className="a-main" onClick={every}>{list.length === 5 ? 'Play all five' : 'Play all'}</button>{onNext && <button className="a-link a-mid" onClick={onNext}>Go straight to saying them</button>}</>}
+                </div>
+            );
+        };
+        // show = a beginner sees and hears a new word first, then repeats it.
+        const AFiveSay = ({ w, lang, hear, show, note, onRate }) => {
+            const [open, setOpen] = useState(show);
+            useEffect(() => { if (!show) return; const t = setTimeout(hear, 400); return () => clearTimeout(t); }, []);
+            return (
+                <div className="a-step">
+                    <div className="a-card a-center"><small>{note}</small><h2 className="a-ask">{w.english}</h2>
+                        {open ? <><p className="a-native" lang={aCode(lang)}>{toNFC(w[lang])}</p><ASound onClick={hear} label="Hear it again" /></> : <p className="a-lead">Say it out loud, then check</p>}</div>
+                    {open ? <div className="a-both"><button className="a-main" onClick={() => onRate(true)}>I got it</button><button className="a-second" onClick={() => onRate(false)}>Show me again later</button></div>
+                        : <button className="a-main" onClick={() => { setOpen(true); hear(); }}>Check</button>}
+                </div>
+            );
+        };
+        const AFive = ({ five, lang, hearId, isNew, pool, onBack, onDone }) => {
+            const [{ fresh, back, before }] = useState(() => ({ ...five, before: five.learnt }));   // fixed for the session
+            const steps = useMemo(() => [...back.map(w => ({ k: 'back', w })), ...(fresh.length ? [{ k: 'list' }] : []), ...fresh.map(w => ({ k: 'say', w })), ...vShuffle(fresh).map(w => ({ k: 'mean', w }))], []);
+            const [n, setN] = useState(0), [right, setRight] = useState({}), saved = useRef(false), [now, setNow] = useState(before);
+            const step = steps[n], over = n >= steps.length;
+            const mark = (id, ok) => { setRight(r => ({ ...r, [id]: ok && r[id] !== false })); window.scrollTo(0, 0); setN(n + 1); };
+            useEffect(() => { if (!over || saved.current) return; saved.current = true; const s = aFiveSave(lang, fresh.map(w => w.id), right); setNow(Object.values(s.five[lang].rec).filter(r => r.n >= 2).length); }, [over]);
+            const others = useMemo(() => { if (!step || step.k !== 'mean') return []; const near = pool.filter(o => o.category === step.w.category); return [...vOthers(step.w, fresh, 1, lang), ...vOthers(step.w, near, 2, lang), ...vOthers(step.w, pool, 2, lang)].filter((o, i, l) => l.findIndex(x => vClash(x, o, lang)) === i).slice(0, 2); }, [n]);
+            if (over) {
+                const list = [...fresh, ...back], up = now - before, soon = fresh.filter(w => right[w.id]).length;
+                return (
+                    <div className="a-page"><ATop onBack={onDone} title="Words for today" />
+                        <div className="a-end"><i><VIcon name="check" size={30} /></i><h2>{up > 0 ? now + (now === 1 ? ' word learnt' : ' words learnt') : 'Well done'}</h2>
+                            <p className="a-lead">{up > 0 && up < now ? up + ' more than before. ' : ''}{soon ? 'Get ' + (soon === 1 ? 'today\'s new word' : 'today\'s ' + soon + ' new words') + ' right once more on another day and ' + (soon === 1 ? 'it counts' : 'they count') + ' as learnt.' : up > 0 ? '' : 'The words marked "Coming back" will be here next time.'}</p></div>
+                        <AWeek days={[...(aLoad().days || []), aDay()]} />
+                        <div className="a-list">{list.map(w => <button key={w.id} onClick={() => hearId(w.id)}><span><b lang={aCode(lang)}>{toNFC(w[lang])}</b><small>{w.english}</small></span><em>{back.includes(w) && right[w.id] ? (((aLoad().five || {})[lang] || {}).rec || {})[w.id].n >= 2 ? 'Learnt' : 'Got it' : right[w.id] ? 'Got it' : 'Coming back'}</em></button>)}</div>
+                        <button className="a-main" onClick={onDone}>Finish</button></div>
+                );
+            }
+            const w = step.w, hear = () => hearId(w.id);
+            return (
+                <div className="a-page"><ATop onBack={onBack} at={n} of={steps.length} />
+                    {step.k === 'list' && <><h1 className="a-title">{fresh.length === 5 ? 'Your five words' : 'Your new words'}</h1><AFiveList list={fresh} lang={lang} hearId={hearId} onNext={() => { playback.stop(); window.scrollTo(0, 0); setN(n + 1); }} note="Listen to each one. Tap a word to hear it." /></>}
+                    {step.k === 'back' && <AFiveSay key={n} w={w} lang={lang} hear={hear} show={false} note="From before. How do you say" onRate={(ok) => mark(w.id, ok)} />}
+                    {step.k === 'say' && <AFiveSay key={n} w={w} lang={lang} hear={hear} show={isNew} note={isNew ? 'Listen, then say it' : 'How do you say'} onRate={(ok) => mark(w.id, ok)} />}
+                    {step.k === 'mean' && <AMean key={n} w={w} others={others} lang={lang} hear={hear} text onNext={(ok) => mark(w.id, ok)} />}
+                </div>
+            );
+        };
+
         const APhrases = ({ units, all, lang, find, hearId, start }) => {
             const [q, setQ] = useState('');
             const flat = aFlat;
@@ -6259,6 +6350,10 @@
             const common = { lang, find, hearId, isNew, pool: poolOf(view && view.unit), onBack: close, onDone: () => { close(); setTab('today'); } };
             const plain = all.filter(w => !w.clip && !w.whole);
             if (view && view.k === 'session') return <ASession key={view.unit.id} unit={view.unit} {...common} />;
+            const five = aFive(data, lang, plain);
+            if (view && view.k === 'five') return five.done && !view.live
+                ? <div className="a-page"><ATop onBack={close} title="Words for today" />{five.today.length ? <AFiveList list={five.today} lang={lang} hearId={hearId} note="Done for today. Hear them again as often as you like." /> : <p className="a-lead">Done for today.</p>}</div>
+                : <AFive key="five" five={five} lang={lang} hearId={hearId} isNew={isNew} pool={plain} onBack={close} onDone={() => { close(); setTab('today'); }} />;
             if (view && view.k === 'review') return <ASession key="review" review={view.ids} {...common} />;
             if (view && view.k === 'deck') return <ASession key={view.mode} {...common} title={view.title} near={view.near} pool={all.filter(w => !w.clip && !w.whole)} {...(view.mode === 'quiz' ? { quiz: view.ids } : { review: view.ids })} onDone={close} />;
             if (view && view.k === 'words') {
@@ -6300,6 +6395,7 @@
                         <h1 className="a-title">{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}</h1>
                         {today ? <div className="a-today"><small>{doneToday ? 'Done for today. Ready for more?' : 'Today, about 5 minutes'}</small><h2>{today.title}</h2><p>{talks(today) ? 'Listen, say it, then talk with ' + (today.talk.who === 'A friend' ? 'a friend' : today.talk.who) : 'Listen, then say it'}</p><button onClick={() => start(today)}><VIcon name="play" size={20} />Start</button></div>
                             : <div className="a-card"><b>Not enough recordings yet</b><small>Sessions open once the greetings are recorded in this language, or when you are back online.</small></div>}
+                        {(five.fresh.length + five.back.length > 0 || five.done || five.learnt > 0) && <button className="a-card a-row" onClick={() => { if (five.done || five.fresh.length + five.back.length) setView({ k: 'five', live: !five.done }); }}><i><VIcon name="cards" size={22} /></i><span><b>Words for today</b><small>{five.done ? 'Done for today. More tomorrow' : five.fresh.length ? five.fresh.length + ' new' + (five.back.length ? ', ' + five.back.length + ' from before' : five.fresh.length === 1 ? ' word' : ' words') : five.back.length ? five.back.length + ' to finish learning' : 'You have done every recorded word'}</small></span><span className="a-count"><b>{five.learnt}</b><small>learnt</small></span><VIcon name="next" size={20} /></button>}
                         {due.length > 0 && <button className="a-card a-row" onClick={() => setView({ k: 'review', ids: due.slice(0, 10) })}><i><VIcon name="repeat" size={22} /></i><span><b>Quick review</b><small>{due.length} to refresh</small></span><VIcon name="next" size={20} /></button>}
                         <AWeek days={data.days || Object.values(done)} />
                         {units.length > 0 && <><h2 className="a-sub">Your topics</h2>
