@@ -1145,9 +1145,20 @@
         .a-pickers { display: grid; gap: 12px; } .a-page .a-pickers b { font-size: 21px; }
         .v-start .v-grown { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
 
+        /* Listen and repeat: one word, readable from across a room; the whole screen is the pause button */
+        .a-choose button[aria-pressed=true] { background: var(--tint); } .a-choose button:disabled { opacity: .55; }
+        .a-chips { display: flex; flex-wrap: wrap; gap: 8px; } .a-page .a-chips button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; border: 1px solid var(--edge); font-weight: 500; font-size: 15px; } .a-page .a-chips button[aria-pressed=true] { background: #0b5743; border-color: #0b5743; color: #fff; }
+        .a-page.a-loop { position: fixed; inset: 0; z-index: 30; max-width: none; margin: 0; min-height: 0; background: #0b5743; color: #fff; padding-bottom: calc(18px + env(safe-area-inset-bottom)); overflow: hidden; user-select: none; -webkit-user-select: none; }
+        .a-page.a-loop::before { background: #0b5743; } .a-loop > * { position: relative; pointer-events: none; } .a-loop button { pointer-events: auto; } .a-loop > .a-loop-tap { position: absolute; inset: 0; width: 100%; height: 100%; } .a-page .a-loop-tap:focus-visible { outline-color: #fff; outline-offset: -6px; }
+        .a-loop .a-round { background: rgba(255,255,255,.14); border-color: transparent; color: #fff; } .a-loop .a-bar { background: rgba(255,255,255,.22); } .a-loop .a-bar i { background: #fff; } .a-page.a-loop small { color: #d5f0e6; white-space: nowrap; }
+        .a-loop-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+        .a-loop-mid em { font-style: normal; font-size: 20px; font-weight: 600; padding: 6px 20px; border-radius: 24px; color: #d5f0e6; } .a-loop-mid em.on { background: #fff; color: #0b5743; }
+        .a-huge { font-weight: 700; line-height: 1.25; letter-spacing: -.01em; max-width: 100%; } .a-under { font-size: clamp(20px, 5.5vw, 32px); line-height: 1.3; color: #d5f0e6; } .a-loop-hint { text-align: center; color: #d5f0e6; }
+        .a-loop-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; } .a-page .a-loop-keys button { min-height: 76px; border-radius: 18px; background: rgba(255,255,255,.14); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; } .a-page .a-loop-keys button:active { background: rgba(255,255,255,.28); } .a-page.a-loop button:focus-visible { outline-color: #fff; }
+
         @keyframes aDot { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
         @keyframes aPulse { from { box-shadow: 0 0 0 0 rgba(179,55,47,.45); } to { box-shadow: 0 0 0 22px rgba(179,55,47,0); } }
-        @media (orientation: landscape) and (max-height: 560px) { .a-center { min-height: 150px; } .a-both { grid-template-columns: 1fr 1fr; } }
+        @media (orientation: landscape) and (max-height: 560px) { .a-page.a-loop { gap: 6px; } .a-loop-mid { gap: 4px; } .a-loop-hint { display: none; } .a-huge { line-height: 1.12; } .a-under { font-size: 22px; } .a-page .a-loop-keys button { min-height: 60px; } .a-center { min-height: 150px; } .a-both { grid-template-columns: 1fr 1fr; } }
         @media (prefers-reduced-motion: reduce) { .a-page * { animation: none !important; transition: none !important; } }
     </style>
     <!-- The phrase builder and the story maker (v2.18.0). Plain CSS, classes b-*. -->
@@ -2270,7 +2281,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.26.0';
+        const APP_VERSION = '2.27.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -3251,27 +3262,28 @@
 
             // Play a word or sentence. Resolves once it has started (or cannot). Moving on
             // before a slow clip arrives cancels it: see playback.ticket.
+            const clipUrl = async (wordId, lang) => {
+                const audioKey = wordId + '_' + lang;
+                if (audioCacheRef.current[audioKey]) return audioCacheRef.current[audioKey];
+                let blob = await getAudioBlob(audioKey);
+                // Not stored yet, but the cloud has it: fetch it now and keep it, so the
+                // next tap is instant and works offline.
+                if (!blob && cloudAudioKeysRef.current.includes(audioKey)) {
+                    const version = clipVersionsRef.current[audioKey] || 0;
+                    const base64 = await fsGetAudioClip(audioKey);
+                    blob = base64 ? base64ToBlob(base64) : null;
+                    if (blob) saveAudioBlob(audioKey, blob).then(() => { if (version) setHeld(audioKey, version); }).catch(() => {});
+                }
+                return blob ? (audioCacheRef.current[audioKey] = URL.createObjectURL(blob)) : null;
+            };
             const handleAudioPlay = async (wordId, lang) => {
                 const audioKey = `${wordId}_${lang}`;
                 const ticket = playback.stop();
                 const current = () => playback.ticket === ticket;
                 if (audioCacheRef.current[audioKey]) { playback.url(audioCacheRef.current[audioKey]); return; }
                 try {
-                    let blob = await getAudioBlob(audioKey);
-                    // Not stored yet, but the cloud has it: fetch it now and keep it, so the
-                    // next tap is instant and works offline.
-                    if (!blob && cloudAudioKeysRef.current.includes(audioKey)) {
-                        const version = clipVersionsRef.current[audioKey] || 0;
-                        const base64 = await fsGetAudioClip(audioKey);
-                        blob = base64 ? base64ToBlob(base64) : null;
-                        if (blob) saveAudioBlob(audioKey, blob).then(() => { if (version) setHeld(audioKey, version); }).catch(() => {});
-                    }
-                    if (blob) {
-                        const url = URL.createObjectURL(blob);
-                        audioCacheRef.current[audioKey] = url;
-                        if (current()) playback.url(url);
-                        return;
-                    }
+                    const url = await clipUrl(wordId, lang);
+                    if (url) { if (current()) playback.url(url); return; }
                     if (!current()) return;
                     // No recording anywhere. English is spoken. Yoruba only by something that
                     // really speaks Yoruba, never a voice from another language. Gungbe never.
@@ -3336,7 +3348,7 @@
                             syncState={syncState} availableAudioKeys={availableAudioKeys} audioMigrated={audioMigrated} cloudAudioKeys={cloudAudioKeys}
                             profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} addProfile={addProfile} renameProfile={renameProfile} deleteProfile={deleteProfile}
                             onBack={() => setModeWithHistory('landing')} />}
-                        {mode === 'adult' && <AdultZone words={words} frames={frames} playAudio={handleAudioPlay} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} settings={settings} cloudAudioKeys={cloudAudioKeys} />}
+                        {mode === 'adult' && <AdultZone words={words} frames={frames} playAudio={handleAudioPlay} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} settings={settings} cloudAudioKeys={cloudAudioKeys} clipUrl={clipUrl} />}
                         {mode === 'kid_dashboard' && <KidZone words={words} frames={frames} playAudio={handleAudioPlay} setMode={setModeWithHistory} registerBack={(fn) => { kidBackRef.current = fn; }} goHome={() => setModeWithHistory('landing')} theme={theme} stickers={stickers} setStickers={setStickers} stats={stats} updateStats={updateStats} settings={settings} profiles={profiles} activeProfileId={activeProfileId} switchProfile={switchProfile} cloudAudioKeys={cloudAudioKeys} />}
                     </div>
                 </div>
@@ -6282,6 +6294,164 @@
             );
         };
 
+        // LISTEN AND REPEAT (v2.27.0). Hands-free practice for cooking or walking. For someone
+        // who understands some: English, a gap to say it, then the recording twice. For a
+        // beginner: the recording, the English, a gap to repeat it, then the recording again.
+        // One player is used throughout, started by the learner's own tap, and the gaps are
+        // silent sound rather than timers: phones then let it carry on by itself. It never
+        // changes what counts as learnt, because nobody checked what was said.
+        const A_GAP = { short: 3000, long: 5500 };
+        const aSilent = {};
+        const aSilence = (ms) => {
+            if (aSilent[ms]) return aSilent[ms];
+            const n = Math.round(ms * 8), b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+            [...'RIFF'].forEach((c, i) => { b[i] = c.charCodeAt(0); }); [...'WAVEfmt '].forEach((c, i) => { b[8 + i] = c.charCodeAt(0); }); [...'data'].forEach((c, i) => { b[36 + i] = c.charCodeAt(0); });
+            v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+            return aSilent[ms] = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+        };
+        const aTimes = (n) => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
+        const AListenSet = ({ mine, saved, topics, first, isNew, onBack, onStart }) => {
+            const [set, setSet] = useState(() => { const o = aLoad().listen || {}; return { what: o.what || 'mine', topic: o.topic || '', min: o.min || 10, gap: o.gap || 'short' }; });
+            const put = (o) => setSet(s => ({ ...s, ...o }));
+            const lists = { mine, saved, topic: (topics.find(t => t.id === set.topic) || {}).list || [] };
+            const what = set.what === 'topic' || lists[set.what].length ? set.what : mine.length ? 'mine' : 'topic';
+            const list = lists[what], many = Math.min(list.length, set.min * 2), times = many ? Math.max(1, Math.round(set.min * 60 / (set.gap === 'long' ? 13 : 10) / many)) : 0;
+            const go = () => {
+                aSave(s => { s.listen = { ...set, what }; });
+                // Half are the ones most in need of practice, the rest change every time.
+                const need = what === 'mine' ? list.slice(0, Math.ceil(many / 2)) : [], rest = vShuffle(list.filter(w => !need.includes(w)));
+                const el = new Audio(aSilence(300)); el.play().catch(() => {});   // inside the tap, so the phone allows the rest
+                onStart({ el, list: [...need, ...rest].slice(0, many), min: set.min, gap: A_GAP[set.gap] });
+            };
+            const pick = (label, key, opts) => <div className="a-level" role="group" aria-label={label}><span>{label}</span><div className="a-lang">{opts.map(([id, name]) => <button key={id} aria-pressed={set[key] === id} onClick={() => put({ [key]: id })}>{name}</button>)}</div></div>;
+            return (
+                <div className="a-page"><ATop onBack={onBack} title="Listen and repeat" />
+                    <p className="a-lead">{isNew ? 'Hear a word and what it means. Say it in the gap, then hear it again.' : 'Hear the English. Say it in the gap, then hear the recording twice.'} You can keep your hands free.</p>
+                    <h2 className="a-sub">What to practise</h2>
+                    <div className="a-list a-choose">{[['mine', 'repeat', first ? 'Today\'s new words' : 'Words I\'m learning', mine.length], ['saved', 'star', 'Saved words', saved.length], ['topic', 'book', 'A topic', null]].map(([id, icon, name, n]) => <button key={id} aria-pressed={what === id} disabled={n === 0} onClick={() => put({ what: id })}><i>{icon === 'star' ? <AStar on /> : <VIcon name={icon} size={20} />}</i><span><b>{name}</b><small>{n === null ? 'Food, family, places and more' : n ? n + ' to practise' : id === 'saved' ? 'Nothing saved yet' : 'Nothing yet'}</small></span>{what === id && <VIcon name="check" size={20} />}</button>)}</div>
+                    {what === 'topic' && <div className="a-chips" role="group" aria-label="Topic">{topics.map(t => <button key={t.id} aria-pressed={set.topic === t.id} onClick={() => put({ topic: t.id })}>{t.name}</button>)}</div>}
+                    {pick('Minutes', 'min', [[5, '5'], [10, '10'], [15, '15']])}
+                    {pick('Gap to speak', 'gap', [['short', 'Short'], ['long', 'Longer']])}
+                    <button className="a-main" disabled={!many} onClick={go}>Start</button>
+                    <p className="a-lead a-mid">{many ? many + (many === 1 ? ' word, ' : ' words, ') + 'each about ' + aTimes(times) + '. ' : 'Choose a topic to start. '}Keep the app open while you listen.</p>
+                </div>
+            );
+        };
+        const AListen = ({ go, lang, isNew, clipUrl, hearId, onBack, onDone }) => {
+            const { el, list, min, gap } = go, total = min * 60000;
+            const [word, setWord] = useState(list[0]), [phase, setPhase] = useState('load'), [shown, setShown] = useState(isNew), [paused, setPaused] = useState(false);
+            const [left, setLeft] = useState(total), [over, setOver] = useState(false), [fail, setFail] = useState(false), [heard, setHeard] = useState([]);
+            const m = useRef({ q: [], i: 0, part: 0, run: 0, ran: 0, since: 0, urls: {}, bad: [], ok: [], miss: 0, paused: false, loading: false, begun: false, over: false, gone: false, lock: null, day: false }).current;
+            const parts = isNew ? ['native', 500, 'english', gap, 'native', 1300] : ['english', gap, 'native', 900, 'native', 1300];
+            const spent = () => m.ran + (m.since ? Date.now() - m.since : 0);
+            const clock = (on) => { m.ran = spent(); m.since = on ? Date.now() : 0; };
+            const awake = async (on) => {
+                try {
+                    if (m.lock) { const l = m.lock; m.lock = null; l.release().catch(() => {}); }
+                    if (!on || !navigator.wakeLock) return;
+                    const l = await navigator.wakeLock.request('screen');
+                    if (m.paused || m.over || m.gone || m.lock) l.release().catch(() => {}); else m.lock = l;
+                } catch (e) {}
+            };
+            const english = async (text) => {
+                const k = enClip(text); if (!k) return null;
+                if (!m.urls[k]) try { const r = await fetch(k); if (r.ok) m.urls[k] = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' })); } catch (e) {}
+                return m.urls[k] || null;
+            };
+            const load = async (w) => { const [native, eng] = await Promise.all([withTimeout(clipUrl(w.id, lang), 8000).catch(() => null), withTimeout(english(w.english), 6000).catch(() => null)]); if (native && !m.ok.includes(w)) m.ok.push(w); return { native, english: eng }; };
+            const at = (i) => {   // rounds of the whole list, never the same word twice running
+                while (m.q.length <= i) { const r = vShuffle(list.filter(w => !m.bad.includes(w))); if (!r.length) return null; if (r.length > 1 && r[0] === m.q[m.q.length - 1]) r.push(r.shift()); m.q.push(...r); }
+                return m.q[i];
+            };
+            const start = async (i) => {
+                const me = ++m.run; m.i = i; m.loading = true; m.begun = false; el.pause(); playback.stop();
+                if (m.paused) { m.paused = false; setPaused(false); awake(true); }
+                if (!m.since) clock(true);
+                while (m.q[i] && m.bad.includes(m.q[i])) m.q.splice(i, 1);
+                const w = at(i); if (!w) { m.loading = false; clock(false); awake(false); setFail(true); return; }
+                setWord(w); setPhase('load'); setShown(isNew);
+                const src = await load(w); if (m.run !== me) return;
+                if (!src.native) {   // out of signal: after three misses keep to the words already here
+                    m.bad = ++m.miss < 3 ? [...m.bad, w] : list.filter(x => !m.ok.includes(x) || m.bad.includes(x));
+                    start(i); return;
+                }
+                m.miss = 0;
+                m.src = src; m.loading = false; m.part = 0;
+                const next = at(i + 1); if (next) load(next);
+                try { if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new window.MediaMetadata({ title: w.english, artist: 'Listen and repeat' }); } catch (e) {}
+                if (!m.paused) part();
+            };
+            const ended = (me) => {
+                if (m.run !== me || m.over || m.gone) return;
+                if (m.part + 1 < parts.length) { m.part++; m.begun = false; if (!m.paused) part(); return; }
+                const w = at(m.i); setHeard(h => h.includes(w) ? h : [...h, w]);
+                if (spent() >= total) finish(); else start(m.i + 1);
+            };
+            const part = () => {
+                const me = m.run, p = parts[m.part], w = at(m.i); m.begun = true; m.voice = false;
+                setPhase(p === gap ? 'gap' : typeof p === 'number' ? 'rest' : p); if (p === 'native') setShown(true);
+                const mine = () => m.run === me && parts[m.part] === p;
+                const say = () => {   // no saved clip for this English: the device reads it
+                    m.voice = true; let done = false; const n = m.part, end = () => { if (!done) { done = true; if (m.run === me && m.part === n && m.voice && !m.paused) ended(me); } };
+                    if (enCan(w.english)) enSpeak(w.english, 0.9, end); setTimeout(end, 3000 + w.english.length * 75);
+                };
+                if (p === 'english' && !m.src.english) return say();
+                el.src = typeof p === 'number' ? aSilence(p === gap ? p + Math.min(4000, Math.max(0, w[lang].length - 12) * 80) : p) : m.src[p];
+                el.play().catch(e => {
+                    if (!mine() || m.paused || (e && e.name === 'AbortError')) return;
+                    if (e && e.name === 'NotAllowedError') return hold();
+                    if (p === 'native') { m.bad.push(w); start(m.i); } else if (p === 'english') say(); else hold();
+                });
+            };
+            const hold = () => { if (m.paused || m.over) return; m.paused = true; clock(false); el.pause(); if (m.voice) playback.stop(); setPaused(true); awake(false); };
+            const resume = () => { if (!m.paused || m.over) return; m.paused = false; clock(true); setPaused(false); awake(true); if (m.loading) return; if (!m.begun || m.voice || !el.src) part(); else el.play().catch(() => hold()); };
+            const finish = () => { m.over = true; m.run++; clock(false); el.pause(); awake(false); setOver(true); window.scrollTo(0, 0); };
+            const again = () => { m.over = false; m.ran = 0; setLeft(total); setOver(false); awake(true); start(m.i + 1); };
+            const skip = (by) => start(Math.max(0, m.i + by));
+            useEffect(() => {
+                m.gone = false;
+                el.onended = () => { if (!m.voice && !m.loading) ended(m.run); };
+                // A phone call or another app can stop the sound: show that it is paused.
+                el.onpause = () => { if (el.paused && !el.ended && !m.loading && !m.voice && !m.paused && !m.over && !m.gone) hold(); };
+                const seen = () => { if (document.visibilityState === 'visible' && !m.paused && !m.over) awake(true); };
+                document.addEventListener('visibilitychange', seen);
+                const ms = navigator.mediaSession, keys = { play: resume, pause: hold, nexttrack: () => skip(1), previoustrack: () => skip(-1) };
+                if (ms) Object.keys(keys).forEach(k => { try { ms.setActionHandler(k, keys[k]); } catch (e) {} });
+                const tick = setInterval(() => { if (m.over) return; const s = spent(); setLeft(Math.max(0, total - s)); if (s >= 60000 && !m.day) { m.day = true; aSave(aPractised); } }, 500);
+                awake(true); start(0);
+                (async () => { for (const w of list) { if (m.gone) return; await load(w); } })();   // fetch the rest now, in case the signal goes
+                return () => {
+                    m.gone = true; m.run++; clearInterval(tick); document.removeEventListener('visibilitychange', seen); awake(false);
+                    el.onended = el.onpause = null; el.pause(); el.removeAttribute('src');
+                    if (ms) Object.keys(keys).forEach(k => { try { ms.setActionHandler(k, null); ms.metadata = null; } catch (e) {} });
+                    Object.values(m.urls).forEach(u => URL.revokeObjectURL(u));
+                };
+            }, []);
+            if (over) return (
+                <div className="a-page"><ATop onBack={onDone} title="Listen and repeat" />
+                    <div className="a-end"><i><VIcon name="check" size={30} /></i><h2>{min} minutes done</h2><p className="a-lead">You practised {heard.length} {heard.length === 1 ? 'word' : 'words'}. Tap any of them to hear it again.</p></div>
+                    <AWeek days={aLoad().days || []} />
+                    <button className="a-main" onClick={onDone}>Finish</button><button className="a-link a-mid" onClick={again}>Keep going for {min} more minutes</button>
+                    <div className="a-list">{heard.map(w => <button key={w.id} onClick={() => hearId(w.id)}><span><b lang={aCode(lang)}>{toNFC(w[lang])}</b><small>{w.english}</small></span><VIcon name="sound" size={20} /></button>)}</div></div>
+            );
+            if (fail) return <div className="a-page"><ATop onBack={onBack} title="Listen and repeat" /><p className="a-lead">The recordings could not be loaded. Check your connection and try again.</p><button className="a-main" onClick={onBack}>Go back</button></div>;
+            const native = toNFC(word[lang]).trim(), big = shown ? native : word.english;
+            // As large as fits: the longest word must fit the width, and all of it the height.
+            const longest = Math.max(4, ...big.split(/\s+/).map(s => [...s.normalize('NFC').replace(/[\u0300-\u036f]/g, '')].length)), len = big.length, lines = Math.min(big.split(/\s+/).length, Math.ceil(len / 4));
+            const size = `min(${Math.round(120 / longest)}vw, ${len <= 10 ? 120 : len <= 22 ? 84 : 56}px, ${len <= 10 ? 24 : len <= 22 ? 17 : 11}vh, max(10vw, calc((100vh - 385px) / ${lines * 1.25})))`;
+            const mins = Math.ceil(left / 60000);
+            return (
+                <div className="a-page a-loop">
+                    <button className="a-loop-tap" onClick={paused ? resume : hold} aria-label={paused ? 'Play' : 'Pause'} />
+                    <div className="a-top"><button className="a-round" onClick={onBack} aria-label="Back"><VIcon name="back" size={22} /></button><div className="a-bar"><i style={{ width: Math.min(100, (1 - left / total) * 100) + '%' }} /></div><small>{mins} min left</small></div>
+                    <div className="a-loop-mid"><em className={phase === 'gap' && !paused ? 'on' : ''}>{paused ? 'Paused' : phase === 'gap' ? 'Your turn' : phase === 'load' ? '\u00a0' : 'Listen'}</em>
+                        <p className="a-huge" style={{ fontSize: size }} lang={shown ? aCode(lang) : 'en'}>{big}</p><p className="a-under">{shown ? word.english : '\u00a0'}</p></div>
+                    <p className="a-loop-hint">{paused ? 'Tap anywhere to carry on' : 'Tap anywhere to pause'}</p>
+                    <div className="a-loop-keys"><button onClick={() => skip(-1)}><VIcon name="back" size={26} />Last word</button><button onClick={() => skip(1)}>Next word<VIcon name="next" size={26} /></button></div>
+                </div>
+            );
+        };
+
         const APhrases = ({ units, all, lang, find, hearId, start }) => {
             const [q, setQ] = useState('');
             const flat = aFlat;
@@ -6297,7 +6467,7 @@
             );
         };
 
-        const AdultZone = ({ words, frames, playAudio, registerBack, goHome, settings, cloudAudioKeys }) => {
+        const AdultZone = ({ words, frames, playAudio, registerBack, goHome, settings, cloudAudioKeys, clipUrl }) => {
             const [data, setData] = useState(aLoad);
             const [lang, setLangRaw] = useState(() => aLoad().lang || null);
             const [tab, setTab] = useState('today');
@@ -6354,6 +6524,13 @@
             if (view && view.k === 'five') return five.done && !view.live
                 ? <div className="a-page"><ATop onBack={close} title="Words for today" />{five.today.length ? <AFiveList list={five.today} lang={lang} hearId={hearId} note="Done for today. Hear them again as often as you like." /> : <p className="a-lead">Done for today.</p>}</div>
                 : <AFive key="five" five={five} lang={lang} hearId={hearId} isNew={isNew} pool={plain} onBack={close} onDone={() => { close(); setTab('today'); }} />;
+            // What Listen and repeat plays: words not yet learnt, then the rest by when they are due.
+            const rec = ((data.five || {})[lang] || {}).rec || {}, soonest = (o) => Object.keys(o).sort((a, b) => o[a].d - o[b].d);
+            const met = [...new Set([...soonest(rec).filter(id => rec[id].n < 2), ...soonest(seen), ...Object.keys(rec)])].map(find).filter(Boolean);
+            const learning = met.length ? met : five.fresh;
+            if (view && view.k === 'listen') return <AListenSet mine={learning} first={!met.length} saved={fav.map(find).filter(Boolean)} isNew={isNew} onBack={close} onStart={(go) => setView({ k: 'loop', go, from: view })}
+                topics={A_CATS.flatMap(([, l]) => l).map(([id]) => ({ id, name: aCatName(id), list: plain.filter(w => w.category === id) })).filter(t => t.list.length >= 3)} />;
+            if (view && view.k === 'loop') return <AListen go={view.go} lang={lang} isNew={isNew} clipUrl={clipUrl} hearId={hearId} onBack={close} onDone={() => { setData(aLoad()); setView(null); }} />;
             if (view && view.k === 'review') return <ASession key="review" review={view.ids} {...common} />;
             if (view && view.k === 'deck') return <ASession key={view.mode} {...common} title={view.title} near={view.near} pool={all.filter(w => !w.clip && !w.whole)} {...(view.mode === 'quiz' ? { quiz: view.ids } : { review: view.ids })} onDone={close} />;
             if (view && view.k === 'words') {
@@ -6396,6 +6573,7 @@
                         {today ? <div className="a-today"><small>{doneToday ? 'Done for today. Ready for more?' : 'Today, about 5 minutes'}</small><h2>{today.title}</h2><p>{talks(today) ? 'Listen, say it, then talk with ' + (today.talk.who === 'A friend' ? 'a friend' : today.talk.who) : 'Listen, then say it'}</p><button onClick={() => start(today)}><VIcon name="play" size={20} />Start</button></div>
                             : <div className="a-card"><b>Not enough recordings yet</b><small>Sessions open once the greetings are recorded in this language, or when you are back online.</small></div>}
                         {(five.fresh.length + five.back.length > 0 || five.done || five.learnt > 0) && <button className="a-card a-row" onClick={() => { if (five.done || five.fresh.length + five.back.length) setView({ k: 'five', live: !five.done }); }}><i><VIcon name="cards" size={22} /></i><span><b>Words for today</b><small>{five.done ? 'Done for today. More tomorrow' : five.fresh.length ? five.fresh.length + ' new' + (five.back.length ? ', ' + five.back.length + ' from before' : five.fresh.length === 1 ? ' word' : ' words') : five.back.length ? five.back.length + ' to finish learning' : 'You have done every recorded word'}</small></span><span className="a-count"><b>{five.learnt}</b><small>learnt</small></span><VIcon name="next" size={20} /></button>}
+                        {learning.length > 0 && <button className="a-card a-row" onClick={() => setView({ k: 'listen' })}><i><VIcon name="ear" size={22} /></i><span><b>Listen and repeat</b><small>Hands-free practice while you cook or walk</small></span><VIcon name="next" size={20} /></button>}
                         {due.length > 0 && <button className="a-card a-row" onClick={() => setView({ k: 'review', ids: due.slice(0, 10) })}><i><VIcon name="repeat" size={22} /></i><span><b>Quick review</b><small>{due.length} to refresh</small></span><VIcon name="next" size={20} /></button>}
                         <AWeek days={data.days || Object.values(done)} />
                         {units.length > 0 && <><h2 className="a-sub">Your topics</h2>
