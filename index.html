@@ -2267,7 +2267,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.24.0';
+        const APP_VERSION = '2.25.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -2343,7 +2343,7 @@
                     window.speechSynthesis.speak(u);
                 } catch (e) {}
             },
-            english(text) { this.stop(); this.silence(); if (text && 'speechSynthesis' in window) { try { enSpeak(text); } catch (e) {} } }
+            english(text) { this.stop(); this.silence(); if (text && enCan(text)) { try { enSpeak(text); } catch (e) {} } }
         };
         // The best English voice this device offers. Names are the only clue to quality:
         // "Natural" is Edge, "Premium" and "Enhanced" are Apple, "Google" and "network" are online.
@@ -2363,11 +2363,42 @@
             } catch (e) { return null; }
         };
         try { window.speechSynthesis.getVoices(); } catch (e) {}   // some browsers only load the list once asked
+        // English lines made ahead of time with one good voice, as voice/<name>.mp3. The build
+        // fills in which ones exist; anything else is read by the device.
+        const V_SPOKEN = new Set(["aeroplane","afternoon","ambulance","angry","ant","apple","are-they-in-the-bathroom","are-they-in-the-kitchen","avocado","baby","backpack","bag","banana","bank","bat","bathroom","beach","beans","bed","bee","beef","belt","bicycle","biscuit","black","blue","boat","book","bottle","boy","bracelet","bread","bring-it","broom","brown","brush-your-teeth","bucket","bus","butter","butterfly","cake","camel","can-you-help-titi-look","cap","car","cat","catch","catfish","chair","chameleon","chicken","choo-choo-time-to-play","church","circle","clap","cleaner","clock","close-the-window","cloud","cockroach","coconut","cold","come-here","computer","cook","corn","cow","crab","crayfish","cricket","crocodile","cry","cup","curtain","dance","deer","desert","desk","doctor","dog","donkey","door","dove","draw","drink","driver","drum","duck","ear","eat","egg","eight","elephant","evening","eye","fan","farm","farmer","father","fifty","fire-engine","fire-station","firefighter","fish","five","flower","fly","forest","fork","four","fox","frog","fruit","games","giraffe","girl","give-me-water","glasses","gloves","goat","good-afternoon","good-evening","good-morning-can-you-help-titi-look-for-her-red-shoes","good-morning-this-is-titi","good-morning-titi-has-school-today","good-morning","good-night-titi-good-night-puppy","good-night","goodbye","gorilla","grapes","grass","green","hand","handbag","happy","head","heart","heat","helicopter","hello-hi","here-comes-the-bus","hill","hmm-not-here","home-house","hoodie","horse","hospital","how-are-you","hundred","i-am-fine","i-am-hungry","i-am-thirsty","i-am-tired","i-dont-know","i-like-apples","i-love-you","i-want-to-brush-my-teeth","i-want-to-dance","i-want-to-drink-water","i-want-to-eat-an-orange","i-want-to-eat","i-want-to-go-home","i-want-to-go-to-school","i-want-to-play","i-want-to-read","i-want-to-run","i-want-to-sing","i-want-to-sit","i-want-to-sleep","i-want-to-walk","i-want-to-wash-my-hands","i-want-to-wear-my-clothes","i-want-to-wear-my-shoes","i-want-water","im-not-sure","it-is-a-little-puppy","it-was-the-puppy","juice","jump","jungle","key","kitchen","knife","lake","lamp","laugh","leaf","leg","lemon","library","lie","light","lightning","lion","listen-to-me","listen","lizard","lobster","lock","look-at-this","look-up-what-is-in-the-sky","lorry","man","mango","market","milk","mirror","money","monkey","month","moon","morning","mosque","mosquito","mother","motorcycle","mountain","mouse","mouth","necklace","night","nine","no-shoes-here","no","nose","not-here","now-her-red-shoes","nurse","octopus","off-to-school-bye-bye-puppy","oh-no-where-are-her-red-shoes","older-sibling","one","onion","open-the-door","orange","owl","paint","pan","park","parrot","peach","peacock","pear","pepper","phone","pick-it-up","pig","pigeon","pineapple","plate","play","playground","please","police-car","police-station","police","pork","pot","potato","pull","purse","push","put-it-down","pyjamas","rabbit","radio","rain","rainbow","raincoat","rat","read","rectangle","red-shoes-on-hooray","red","restaurant","rice","ring","river","rumble-titis-tummy-is-empty","run","sad","scared","scarf","school-is-over-bye-bye","school","sea","seed","seven","shark","sheep","shelf","shh-can-you-find-the-puppy","ship","shirt","shoes","shop-store","shorts","sick","sing","sit-down","sit","six","skip","skirt","sky","sleep","smile","snake","soap","socks","sofa","sorry","soup","spider","splash-splash","spoon","square","squirrel","stand-up","stand","star","starfish","stomach","stone","stories","storm","strawberry","student","submarine","sun","sweater","table","talk","teacher","teeth","television","ten","thank-you","the-puppy-is-hungry-titi-is-hungry-too","the-puppy-wants-to-play","the-sun-goes-down-oh-no-where-is-the-puppy","the-sun-is-up-wake-up-titi","they-go-to-the-park-here-is-ayo","this-is-a-dog","three","throw","thunder","time-to-play-run-puppy-run","tired","titi-brushes-her-teeth","titi-is-in-the-bathroom","titi-opens-a-big-book","toad","today","toilet","tomato","tomorrow","tongue","toothbrush","toothpaste","tortoise","towel","train","tree","triangle","tricycle","trousers","truck","true","turkey","twenty","two","umbrella","uniform","valley","wake","walk","wallet","wardrobe","wash-your-hands","watch","water","watermelon","wave","week","welcome","well-done","whale","what-a-day-good-night-titi","what-will-titi-wear","white","wind","window","wolf","woman","woof-woof-who-has-the-red-shoes","woof-woof-who-is-at-the-door","words","worker","write","yam","year","yellow","yes","yesterday","younger-sibling","zebra","zoo"]);
+        const enKey = (t) => {
+            const k = String(t || '').normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            if (k.length <= 60) return k;
+            let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+            return k.slice(0, 48) + '-' + h.toString(36);
+        };
+        const enClip = (text) => { const k = enKey(text); return k && V_SPOKEN.has(k) ? 'voice/' + k + '.mp3' : null; };
+        const enCan = (text) => 'speechSynthesis' in window || !!enClip(text);
         // Speak English. onEnd is called once. If a voice fails, the next best one says it instead.
         const enSpeak = (text, rate, onEnd) => {
-            const mine = playback.ticket; let done = false;
+            playback.silence();
+            const mine = playback.ticket, clip = enClip(text); let done = false;
             const end = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+            const play = async () => {
+                const stop = new AbortController(), late = setTimeout(() => stop.abort(), 2500);
+                let url = null;
+                try {
+                    const res = await fetch(clip, { signal: stop.signal }); if (!res.ok) throw Error('missing');
+                    const blob = new Blob([await res.arrayBuffer()], { type: 'audio/mpeg' }); clearTimeout(late);
+                    if (playback.ticket !== mine) return end();
+                    playback.silence();
+                    const a = new Audio(url = URL.createObjectURL(blob)); playback.audio = a;
+                    const over = () => { URL.revokeObjectURL(url); end(); };
+                    a.onended = over; a.onpause = over;   // paused = something else is playing now
+                    await a.play();
+                } catch (e) {
+                    clearTimeout(late); if (url) URL.revokeObjectURL(url);
+                    if (done || playback.ticket !== mine || (url && e && e.name === 'AbortError')) return end();
+                    playback.audio = null; go(2);
+                }
+            };
             const go = (tries) => {
+                if (!('speechSynthesis' in window)) return end();
                 const v = enVoice(text), u = new SpeechSynthesisUtterance(text);
                 if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
                 u.rate = rate || 1; u.onend = end;
@@ -2378,7 +2409,7 @@
                 enSpeak.now = u;   // kept, or Chrome may drop it before it finishes
                 window.speechSynthesis.speak(u);
             };
-            go(2);
+            if (clip) play(); else go(2);
         };
         const yorubaVoice = () => { try { return (window.speechSynthesis.getVoices() || []).find(v => (v.lang || '').toLowerCase().indexOf('yo') === 0 || /yoruba/i.test(v.name || '')) || null; } catch (e) { return null; } };
 
@@ -4880,7 +4911,7 @@
             playback.stop();
             let done = false; const end = () => { if (!done) { done = true; resolve(); } };
             const guess = 700 + String(text || '').length * 75;
-            if (!text || !('speechSynthesis' in window)) { setTimeout(end, Math.min(guess, 2500)); return; }
+            if (!text || !enCan(text)) { setTimeout(end, Math.min(guess, 2500)); return; }
             try {
                 enSpeak(text, 0.9, end);
                 setTimeout(end, guess + 2500);
@@ -4980,7 +5011,7 @@
         // Fetch the phrase clips quietly ahead of time, one after another, so they are
         // there when she opens them, and offline. Skipped on data saver or a very slow line.
         // After a failure it waits and carries on with the ones still missing.
-        const warmClips = async (names, live) => {
+        const warmClips = async (names, live, to = gifUrl) => {
             const left = new Set(names);
             for (let pass = 0; pass < 8 && left.size && live(); pass++) {
                 if (pass) await vWait(Math.min(120000, 10000 * pass));
@@ -4990,7 +5021,7 @@
                 for (const n of [...left]) {
                     if (!live()) return;
                     try {
-                        const url = new URL(gifUrl(n)).href;
+                        const url = new URL(to(n), location.href).href;
                         if (!(await caches.match(url))) { const res = await fetch(url); if (!res.ok && res.status !== 404) break; }
                         left.delete(n);
                     } catch (e) { break; }
@@ -6283,6 +6314,7 @@
             );
         };
         // Settings: which English voice this device ended up with, and a way to hear it.
+        const EN_SAMPLE = 'Good morning! Can you help Titi look for her red shoes?';
         const EnglishVoice = () => {
             const [, again] = useState(0);
             useEffect(() => { const s = window.speechSynthesis, f = () => again(n => n + 1); if (!s || !s.addEventListener) return; s.addEventListener('voiceschanged', f); return () => s.removeEventListener('voiceschanged', f); }, []);
@@ -6290,8 +6322,8 @@
             return (
                 <div className="flex items-center justify-between border-t border-gray-100 pt-3" style={{ gap: 12 }}>
                     <div style={{ minWidth: 0 }}><span className="text-gray-600 block">English voice</span>
-                        <p className="text-xs text-gray-400" style={{ overflowWrap: 'anywhere' }}>{'speechSynthesis' in window ? 'The best one found on this device: ' + (v ? v.name : 'its standard voice') + '.' : 'This device cannot read English aloud.'}</p></div>
-                    {'speechSynthesis' in window && <button className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100 shrink-0" style={{ minHeight: 36 }} onClick={() => playback.english('Good morning! Can you help Titi look for her red shoes?')}>Hear it</button>}
+                        <p className="text-xs text-gray-400" style={{ overflowWrap: 'anywhere' }}>{V_SPOKEN.size > 0 && V_SPOKEN.size + ' lines have their own recording. For anything else: '}{'speechSynthesis' in window ? (V_SPOKEN.size ? 'the' : 'The') + ' best one found on this device: ' + (v ? v.name : 'its standard voice') + '.' : 'This device cannot read English aloud.'}</p></div>
+                    {enCan(EN_SAMPLE) && <button className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100 shrink-0" style={{ minHeight: 36 }} onClick={() => playback.english(EN_SAMPLE)}>Hear it</button>}
                 </div>
             );
         };
@@ -6910,6 +6942,7 @@
             // Cards and stills first; the story scenes a little later, so the first screen is never slowed.
             useEffect(() => { const get = (l) => l.forEach(n => { new Image().src = 'art/' + n + '.webp'; }), early = (n) => /^(clip|card|obj)-|^titi-(wave|jump)$/.test(n); get(V_ART.filter(early)); const t = setTimeout(() => get(V_ART.filter(n => !early(n))), 8000); return () => clearTimeout(t); }, []);
             useEffect(() => { if (!clipNames) return; let on = true; const t = setTimeout(() => warmClips(clipNames.split('|'), () => on), 4000); return () => { on = false; clearTimeout(t); }; }, [clipNames, online]);
+            useEffect(() => { if (!V_SPOKEN.size) return; let on = true; const t = setTimeout(() => warmClips([...V_SPOKEN], () => on, n => 'voice/' + n + '.mp3'), 15000); return () => { on = false; clearTimeout(t); }; }, [online]);
             useAccent(theme);
             const rewards = useRewards({ stats, updateStats, stickers, setStickers });
             const made = useMadeStories(online);
@@ -7862,7 +7895,7 @@
             // reader returns cleanly without a stranded locked orientation
             const leaveWith = (fn) => {
                 stopAuto();
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                playback.stop();
                 if (document.fullscreenElement || document.webkitFullscreenElement) {
                     if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
                     else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
@@ -7873,8 +7906,8 @@
             // Speak text; onDone fires when speech finishes (or immediately if unsupported)
             const speak = (txt, onDone) => {
                 try {
-                    if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
-                    window.speechSynthesis.cancel();
+                    if (!enCan(txt)) { if (onDone) onDone(); return; }
+                    playback.stop();
                     enSpeak(txt, 0.85, onDone);
                 } catch (e) { if (onDone) onDone(); }
             };
@@ -7960,7 +7993,7 @@
                 autoReadRef.current = false;
                 if (turnTimer.current) clearTimeout(turnTimer.current);
                 try { if (audioRef.current) audioRef.current.pause(); } catch (e) { /* noop */ }
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                playback.stop();
             }, []);
 
             if (!pages.length) {
@@ -8023,7 +8056,7 @@
                         <button onClick={() => leaveWith(onBack)} style={{ background: 'rgba(255,255,255,0.14)', border: 'none', borderRadius: 18, padding: '0 14px', height: 36, color: 'white', fontSize: 14, fontWeight: 700, fontFamily: 'sans-serif' }}>← Back</button>
                         <button onClick={() => leaveWith(onHome || onBack)} style={{ background: 'rgba(255,255,255,0.14)', border: 'none', borderRadius: '50%', width: 36, height: 36, color: 'white', fontSize: 17 }}>🏠</button>
                         <div style={{ flex: 1, textAlign: 'center', color: 'rgba(255,255,255,0.65)', fontSize: 13, fontFamily: 'sans-serif', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{story.title}</div>
-                        <button onClick={() => { if (autoRead) { stopAuto(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } else { startAutoRead(); } }}
+                        <button onClick={() => { if (autoRead) { stopAuto(); playback.stop(); } else { startAutoRead(); } }}
                             style={{ background: autoRead ? 'linear-gradient(135deg,#ef4444,#dc2626)' : 'linear-gradient(135deg,#6366f1,#8b5cf6)', border: 'none', borderRadius: 18, padding: '0 14px', height: 36, color: '#fff', fontSize: 13, fontWeight: 800, fontFamily: 'sans-serif', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                             <span style={{ fontSize: 15 }}>{autoRead ? '⏸' : '🔊'}</span> {autoRead ? 'Stop' : 'Read for me'}
                         </button>

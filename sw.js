@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-linguist-v30';
+const CACHE_NAME = 'little-linguist-v31';
 // Clips (GIFs/) and stills (art/). Kept through app updates.
 const MEDIA_CACHE = 'little-linguist-media';
 // Written by the loader in index.html: the app, already turned into plain JavaScript.
@@ -175,7 +175,7 @@ self.addEventListener('fetch', (event) => {
   // copy instead of piling up.
   const key = url.origin + url.pathname;
   // Stills: the stored copy at once, and a fresh one fetched quietly for next time.
-  if (url.pathname.startsWith('/Gungbe-Yor/art/')) {
+  if (url.pathname.startsWith('/Gungbe-Yor/art/') || url.pathname.startsWith('/Gungbe-Yor/voice/')) {
     event.respondWith((async () => {
       const media = await caches.open(MEDIA_CACHE);
       const hit = await media.match(key);
