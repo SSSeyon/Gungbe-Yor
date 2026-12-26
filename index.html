@@ -1192,6 +1192,13 @@
         .b-top > small { margin-left: auto; flex-shrink: 0; } .b-switch { display: flex; align-items: center; gap: 14px; width: 100%; } .b-switch span { flex: 1; } .b-switch i { width: 48px; height: 28px; border-radius: 14px; background: #8b8f98; position: relative; flex-shrink: 0; } .b-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; } .b-switch[aria-checked=true] i { background: var(--t); } .b-switch[aria-checked=true] i::after { transform: translateX(20px); }
         .b-prog { height: 6px; border-radius: 3px; background: #e4e4de; overflow: hidden; } .b-prog i { display: block; height: 100%; background: var(--t); } .b-c { text-align: center; } .b-en { font-size: 19px; } .b-word .b-say { font-size: 38px; } .b-word .b-say.long { font-size: 28px; } .b-fix { width: 100%; text-align: left; } .b-page .b-tall { min-height: 60px; font-size: 18px; }
         .b-page .b-word .b-bar button, .b-word .b-bar button { padding: 0 8px; } .b-page .b-mic { width: 92px; height: 92px; border-radius: 50%; background: var(--t); color: #fff; display: flex; align-items: center; justify-content: center; align-self: center; } .b-page .b-mic.on { background: #b3372f; box-shadow: 0 0 0 8px #f6dcd9; }
+        /* Recordings */ .b-tabs { display: flex; flex-wrap: wrap; gap: 4px; } .b-tabs > button { flex: 1 0 80px; min-height: 40px; } .b-sheet { margin: 0 !important; }
+        .b-page .b-duo { display: grid; grid-template-columns: 1fr 1fr; } .b-page .b-duo button { min-height: 48px; border-radius: 12px; text-align: center; font-size: 16px; } .b-page select.b-search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #c4c5be; border-radius: 12px; background: #fff; color: #1f2430; font-size: 16px; }
+        .b-clip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 66px; } .b-clip > span:not(.b-round) { flex: 1; min-width: 0; } .b-clip.b-flat { padding: 0; min-height: 0; } .b-clip b { display: block; } .b-page .b-clip .b-round { background: var(--tint); border-color: transparent; color: #085041; } .b-page .b-clip .b-none { background: #edede8; color: #5a5f6b; } .b-page .b-clip .b-solid { background: var(--t); color: #fff; width: 54px; height: 54px; }
+        .b-open { flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 10px; color: #5a5f6b; } .b-open > span { flex: 1; min-width: 0; } .b-open b { color: #1f2430; } .b-open b, .b-open small { overflow-wrap: anywhere; } .b-open em { font-style: normal; font-size: 13px; color: #8a4b08; }
+        .b-mid.b-low { min-height: 120px; gap: 4px; padding: 12px 16px; } .b-ok { background: var(--tint); color: #085041; border-radius: 12px; padding: 12px 14px; } .b-page .b-danger { color: #a32d22; align-self: center; } .b-page .b-pair { flex-direction: row; align-items: center; gap: 10px; color: #085041; } .b-page .b-voices .b-pair { min-height: 62px; justify-content: flex-start; background: #fff; } .b-pair b { display: block; }
+        .b-wave { padding: 0 22px; } .b-wave > div { position: relative; height: 96px; display: flex; align-items: center; gap: 2px; background: #f4f5f1; border-radius: 6px; } .b-wave i { flex: 1; min-width: 0; border-radius: 2px; background: var(--t); } .b-wave i.off { background: #c9cbc4; }
+        .b-page .b-wave button { position: absolute; top: 0; bottom: 0; width: 44px; margin-left: -44px; touch-action: none; cursor: ew-resize; border-radius: 8px; } .b-page .b-wave button.end { margin-left: 0; } .b-wave button::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 20px; background: #0b5743; border-radius: 8px 0 0 8px; } .b-wave button.end::after { right: auto; left: 0; border-radius: 0 8px 8px 0; } .b-wave button::before { content: ''; position: absolute; z-index: 1; top: 50%; right: 9px; width: 2px; height: 26px; margin-top: -13px; background: #fff; border-radius: 1px; } .b-wave button.end::before { right: auto; left: 9px; }
         @media (max-width: 380px) { .b-voices { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -1613,6 +1620,16 @@
             return failed;
         };
 
+        // Take a recording away from everybody. `gone` tells devices that already have a copy
+        // to drop it; without it they would go on playing it, or send it back.
+        const fsDeleteAudioClip = async (key) => {
+            await withTimeout(db.collection('ll_config').doc('audio').set(
+                { keys: firebase.firestore.FieldValue.arrayRemove(key), gone: { [key]: Date.now() }, updatedAt: Date.now() },
+                { merge: true }
+            ));
+            try { await withTimeout(db.collection('audio_clips').doc(key).delete()); } catch (e) {} // no longer listed, so nothing plays it
+        };
+
         // Real-time listener for the set of audio keys that exist in the cloud.
         const fsListenAudioKeys = (onKeys) => {
             if (!db) return () => {};
@@ -1621,7 +1638,7 @@
                     snap => {
                         if (snap && snap.exists) {
                             const data = snap.data();
-                            if (data && Array.isArray(data.keys)) onKeys(data.keys, data.v || {});
+                            if (data && Array.isArray(data.keys)) onKeys(data.keys, data.v || {}, data.gone || {});
                         }
                     },
                     err => { try { console.warn('Audio keys listener error:', err && err.code, err && err.message); } catch (_) {} }
@@ -2281,7 +2298,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.27.0';
+        const APP_VERSION = '2.28.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -2982,10 +2999,62 @@
                 });
             };
 
+            // Recordings an admin has deleted, removed from this device too. One made here since
+            // then and still waiting to go online is kept.
+            const dropDeletedClips = async (keys, gone) => {
+                try {
+                    const online = new Set(keys), stored = new Set(await getStoredAudioKeys());
+                    const drop = Object.keys(gone).filter(k => !online.has(k) && stored.has(k) && !getPendingClips()[k]);
+                    for (const k of drop) { await deleteStored(k); dropCachedClip(k); }
+                    if (drop.length) setLocalAudioKeys(prev => prev.filter(k => !drop.includes(k)));
+                } catch (e) {}
+            };
+            // The recording in use, from this device or the cloud, and a copy of it kept before a change.
+            const clipBlob = async (key) => {
+                const here = await getAudioBlob(key).catch(() => null);
+                if (here && !isStaleClip(key, clipVersionsRef.current, getHeld())) return here;
+                const online = db && navigator.onLine !== false && cloudAudioKeysRef.current.includes(key) ? await withTimeout(fsGetAudioClip(key), 8000).catch(() => null) : null;
+                return (online && base64ToBlob(online)) || here || null;
+            };
+            const keepOld = async (key) => {
+                const was = await clipBlob(key).catch(() => null);
+                if (was) await saveAudioBlob(key + R_OLD, was);
+                return !!was;
+            };
+            recKit.current = {
+                blob: (id, lang) => clipBlob(id + '_' + lang),
+                versions: () => ({ ...clipVersionsRef.current, ...getPendingClips() }),
+                // Saving keeps the present one, so the two simply change places.
+                putBack: async (key) => {
+                    const old = await getAudioBlob(key + R_OLD);
+                    if (!old) throw new Error('It is no longer on this device.');
+                    const had = await clipBlob(key);
+                    await saveRecording(key, old);
+                    if (!had) await deleteStored(key + R_OLD);
+                },
+                remove: async (key) => {
+                    if (!db || navigator.onLine === false) throw new Error('Connect to the internet first, so it can be removed for everybody.');
+                    if (!(await keepOld(key))) throw new Error('A copy could not be kept, so nothing was changed. Try again.');
+                    const waitingAt = getPendingClips()[key];
+                    setPendingClip(key, null);
+                    try { await fsDeleteAudioClip(key); }
+                    catch (e) {
+                        if (waitingAt) setPendingClip(key, waitingAt);
+                        throw e && e.code === 'permission-denied' ? new Error('The cloud refused. In Settings, tap Lock, then enter the passphrase again.') : e;
+                    }
+                    await deleteStored(key);
+                    dropCachedClip(key);
+                    setLocalAudioKeys(prev => prev.filter(k => k !== key));
+                    setCloudAudioKeys(prev => { const next = prev.filter(k => k !== key); writeJson('ll_cloud_audio_keys', next); return next; });
+                    countWaiting();
+                }
+            };
+
             // A recording or picture made here. Admins: use it now and send it. Others: keep
             // it apart from the live one and send it for approval.
             const saveRecording = async (key, blob, label) => {
                 if (isAdminRef.current) {
+                    await keepOld(key).catch(() => {}); // so it can be put back
                     await saveAudioBlob(key, blob);
                     setPendingClip(key, Date.now());
                     dropCachedClip(key);
@@ -3090,6 +3159,7 @@
                         const blob = /^data:(audio|video)\//.test(s.data || '') ? base64ToBlob(s.data) : null;
                         if (!/^[\w-]+_(yoruba|gungbe)$/.test(key) || !blob) throw new Error('This recording is not readable. Decline it.');
                         const at = await fsSaveAudioClip(key, blob);
+                        await keepOld(key).catch(() => {});
                         await saveAudioBlob(key, blob);
                         setHeld(key, at);
                         setPendingClip(key, null);
@@ -3192,8 +3262,9 @@
             // offline from the last-known cloud state.
             useEffect(() => {
                 const unsubW = fsListenWords(mergeRemoteWords);
-                const unsubK = fsListenAudioKeys((keys, versions) => {
+                const unsubK = fsListenAudioKeys((keys, versions, gone) => {
                     clipVersionsRef.current = versions;
+                    dropDeletedClips(keys, gone);
                     setCloudAudioKeys(keys);
                     try { localStorage.setItem('ll_cloud_audio_keys', JSON.stringify(keys)); } catch (e) {}
                 });
@@ -3752,7 +3823,7 @@
             // If an admin-only view is somehow selected without admin, bounce to words.
             useEffect(() => { if (!isAdmin && ADMIN_VIEWS.includes(view)) setView('words'); }, [isAdmin, view]);
             useEffect(() => { if (mySuggestions.length) checkMine(); }, []);
-            const [recWords, setRecWords] = useState(false);
+            const [recWords, setRecWords] = useState(false), [recOne, setRecOne] = useState(null);
             // What a locked device has already sent for approval does not need recording again.
             const wordKeys = useMemo(() => new Set([...(availableAudioKeys || []), ...(isAdmin ? [] : mySuggestions.filter(s => s.kind === 'clip' && (s.state === 'queued' || s.state === 'pending')).map(s => s.key))]), [availableAudioKeys, mySuggestions, isAdmin]);
             const needG = bNeeds(words, wordKeys, 'gungbe').length, needY = bNeeds(words, wordKeys, 'yoruba').length;
@@ -4068,7 +4139,7 @@
                     const entries = await getAllAudioEntries();
                     const audio = {};
                     for (const [key, val] of Object.entries(entries)) {
-                        if (key.indexOf('ttsc_') === 0 || key.indexOf('sfimg_') === 0 || key.endsWith(SUG_SUFFIX)) continue;
+                        if (key.indexOf('ttsc_') === 0 || key.indexOf('sfimg_') === 0 || key.endsWith(SUG_SUFFIX) || key.endsWith(R_OLD)) continue;
                         audio[key] = { data: typeof val === 'string' ? val : await blobToBase64(val) };
                     }
                     const missing = (cloudAudioKeys || []).filter(k => !audio[k]).length;
@@ -4177,8 +4248,9 @@
                     {isAdmin && suggestions.length > 0 && view !== 'approvals' && (
                         <button onClick={() => setView('approvals')} className="w-full bg-amber-100 text-amber-800 rounded-xl p-3 text-sm font-bold text-left">📬 {suggestions.length} suggested change{suggestions.length === 1 ? '' : 's'} waiting for you. Tap to review.</button>
                     )}
-                    <div className="flex gap-1 mb-4 bg-white p-1.5 rounded-xl shadow-sm overflow-x-auto no-scrollbar">
+                    <div className="b-tabs mb-4 bg-white p-1.5 rounded-xl shadow-sm">
                         <button onClick={() => setView('words')} className={`flex-1 py-2 rounded-lg font-bold text-xs ${view === 'words' ? 'bg-blue-100 text-blue-700' : 'text-gray-500'}`}>Words</button>
+                        <button onClick={() => setView('recordings')} className={`flex-1 py-2 px-1 rounded-lg font-bold text-xs ${view === 'recordings' ? 'bg-teal-100 text-teal-700' : 'text-gray-500'}`}>Recordings</button>
                         {isAdmin && <button onClick={() => setView('review')} className={`flex-1 py-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 ${view === 'review' ? 'bg-amber-100 text-amber-700' : 'text-gray-500'}`}>Review{unverifiedCount > 0 && !suggestions.length && view !== 'approvals' && <span className="inline-flex items-center justify-center text-[9px] leading-none bg-amber-500 text-white rounded-full px-1.5 py-1 min-w-[16px]">{unverifiedCount}</span>}</button>}
                         {isAdmin && (suggestions.length > 0 || view === 'approvals') && <button onClick={() => setView('approvals')} className={`flex-1 py-2 px-1 rounded-lg font-bold text-xs ${view === 'approvals' ? 'bg-amber-100 text-amber-700' : 'text-gray-500'}`}>Approve</button>}
                         <button onClick={() => setView('phrases')} className={`flex-1 py-2 rounded-lg font-bold text-xs ${view === 'phrases' ? 'bg-teal-100 text-teal-700' : 'text-gray-500'}`}>Phrases</button>
@@ -4186,6 +4258,8 @@
                         <button onClick={() => setView('stats')} className={`flex-1 py-2 rounded-lg font-bold text-xs ${view === 'stats' ? 'bg-purple-100 text-purple-700' : 'text-gray-500'}`}>Stats</button>
                         <button onClick={() => setView('settings')} className={`flex-1 py-2 rounded-lg font-bold text-xs ${view === 'settings' ? 'bg-gray-100 text-gray-700' : 'text-gray-500'}`}>Settings</button>
                     </div>
+
+                    {view === 'recordings' && <RList words={words} frames={frames} commitWords={commitWords} commitFrames={commitFrames} keys={wordKeys} playAudio={playAudio} saveRecording={saveRecording} suggesting={!isAdmin} />}
 
                     {view === 'phrases' && (
                         <>
@@ -4478,6 +4552,7 @@
                             </div>
                         </div>
                     )}
+                    {view === 'words' && recOne && <div className="b-sheet"><RPage items={words} ids={[recOne]} from={wordKeys.has(recOne + '_yoruba') || !wordKeys.has(recOne + '_gungbe') ? 'yoruba' : 'gungbe'} keys={wordKeys} respell={bRespellWord(commitWords)} playAudio={playAudio} saveRecording={saveRecording} suggesting={!isAdmin} onClose={() => setRecOne(null)} /></div>}
                     {view === 'words' && recWords && <div className="b-sheet"><BWordRecorder words={words} commitWords={commitWords} keys={wordKeys} playAudio={playAudio} saveRecording={saveRecording} suggesting={!isAdmin} onClose={() => setRecWords(false)} /></div>}
                     {view === 'words' && !recWords && <div className="b-page" style={{ marginBottom: 16 }}><BRecordHero needG={needG} needY={needY} what={['word', 'words']} onClick={() => setRecWords(true)} /></div>}
                     {view === 'words' && !recWords && !isAdmin && <SuggestPanel items={mySuggestions} name={myName} setName={setMyName} clearDecided={clearDecided} />}
@@ -4564,8 +4639,7 @@
                                             <div className="flex gap-2 shrink-0" style={{ marginLeft: 'auto' }}>
                                                  {!isDeleting && (
                                                      <>
-                                                        <VoiceRecorder wordId={word.id} lang="yoruba" name={word.english} playAudio={playAudio} onSave={saveRecording} label="Y" suggesting={!isAdmin}/>
-                                                        <VoiceRecorder wordId={word.id} lang="gungbe" name={word.english} playAudio={playAudio} onSave={saveRecording} label="G" suggesting={!isAdmin}/>
+                                                        <button onClick={() => setRecOne(word.id)} aria-label={'Recordings of ' + word.english} className="flex items-center gap-1 bg-gray-100 rounded-full px-2 py-1 text-xs font-bold text-gray-600"><Icon name="Mic" size={14}/> Recordings</button>
                                                         <button onClick={() => pickWordImage(word.id)} disabled={imageBusyId === word.id} title={word.imageRef ? 'Change picture' : 'Add picture'} className={`p-2 rounded hover:bg-purple-50 ${word.imageRef ? 'text-purple-500' : 'text-gray-400'} disabled:opacity-50`}>{imageBusyId === word.id ? '…' : '📷'}</button>
                                                         {isAdmin && word.imageRef && <button onClick={() => removeWordImage(word.id)} title="Remove picture (revert to emoji)" className="text-gray-400 p-2 hover:bg-gray-100 rounded text-xs">✕img</button>}
                                                         <button onClick={() => startEdit(word)} className="text-blue-400 p-2 hover:bg-blue-50 rounded"><Icon name="Edit" size={16}/></button>
@@ -6715,10 +6789,10 @@
         const BWordRecorder = ({ words, commitWords, ...rest }) => <BRecorder items={words} what={['word', 'words']} groupName={aCatName} order={A_CATS.flatMap(([, l]) => l.map(x => x[0]))} respell={(w, l, text) => commitWords(ws => ws.map(x => x.id === w.id ? { ...x, [l]: text } : x))} {...rest} />;
         // items: { id, english, yoruba, gungbe, category }. An item may carry `part`, the piece of
         // it that "Fix spelling" changes, when the rest is shared with other phrases.
-        const BRecorder = ({ items, what, groupName, order = [], respell, keys, playAudio, saveRecording, suggesting, onClose }) => {
-            const [lang, setLang] = useState(() => bNeeds(items, keys, 'yoruba').length > bNeeds(items, keys, 'gungbe').length ? 'yoruba' : 'gungbe');
+        const BRecorder = ({ items, what, groupName, order = [], respell, keys, playAudio, saveRecording, suggesting, onClose, ids, startLang }) => {
+            const [lang, setLang] = useState(() => startLang || (bNeeds(items, keys, 'yoruba').length > bNeeds(items, keys, 'gungbe').length ? 'yoruba' : 'gungbe'));
             const [cat, setCat] = useState(''), [every, setEvery] = useState(false), [more, setMore] = useState(false);
-            const [queue, setQueue] = useState(null);   // word ids, fixed when the session starts
+            const [queue, setQueue] = useState(ids || null);   // word ids, fixed when the session starts
             const [at, setAt] = useState(0), [kept, setKept] = useState([]);
             const [state, setState] = useState('ready');   // ready, starting, recording, saving, taken
             const [take, setTake] = useState(null), [fix, setFix] = useState(null);
@@ -6773,7 +6847,7 @@
                 if (state === 'recording' || state === 'starting') { free(); setState(take ? 'taken' : 'ready'); return; }
                 if (take && w) { playback.stop(); if (await appConfirm('Keep the recording of "' + w.english + '"?', { confirmLabel: 'Keep it', cancelLabel: 'Discard' }) && !(await keep())) return; }
                 if (!alive.current) return;
-                clear(); setQueue(null);
+                clear(); if (ids) onClose(); else setQueue(null);
             };
             useEffect(() => { bLeave.current = back; return () => { bLeave.current = null; }; });
             const spell = (x) => toNFC((x.part || x)[lang] || '');
@@ -6804,7 +6878,7 @@
             if (!w) return <div className="b-page">{top('Record ' + what[1])}<div className="b-card b-mid"><p className="b-note">This {what[0]} has been deleted.</p></div><button className="b-main" onClick={next}>Next</button></div>;
             const old = keys.has(w.id + '_' + lang), busy = state === 'saving' || state === 'starting', live = state === 'recording';
             return (
-                <div className="b-page b-word">{top(groupName(w.category), (at + 1) + ' of ' + queue.length)}
+                <div className="b-page b-word">{top(ids ? 'Record' : groupName(w.category), (at + 1) + ' of ' + queue.length)}
                     <div className="b-prog"><i style={{ width: at / queue.length * 100 + '%' }} /></div>
                     <div className="b-card b-mid"><span className="b-en">{w.english}</span>
                         {fix === null ? <p className={'b-say' + (w[lang].length > 16 ? ' long' : '')} lang={code}>{toNFC(w[lang])}</p> : <div className="b-fix"><BField label={w.part ? langName + ' for "' + w.part.en + '"' : langName} lang={lang} value={fix} onChange={setFix} /></div>}
@@ -6836,6 +6910,271 @@
             );
         };
 
+        // --- RECORDINGS (v2.28.0) ---
+        // One place to hear, replace, trim, put back or delete any recording of a word or phrase.
+        // recKit is filled in by the app: { blob, remove, putBack, versions }.
+        const recKit = { current: null };
+        const R_OLD = '__old';                       // the recording before the last change, on this device
+        const R_MARKS = 'll_rec_redo', R_OK = 'll_rec_ok';
+        const rCode = (l) => l === 'yoruba' ? 'yo' : 'guw', rName = (l) => l === 'yoruba' ? 'Yoruba' : 'Gungbe';
+        const rMark = (key, on) => { const m = readJson(R_MARKS, {}); if (on) m[key] = Date.now(); else delete m[key]; writeJson(R_MARKS, m); };
+        const rOk = (key) => { const m = readJson(R_OK, {}); m[key] = Date.now(); writeJson(R_OK, m); };
+        // Heard and passed since it was last changed. The upload can finish a little after the listening.
+        const rPassed = (key, ok, v) => !!ok[key] && !((v[key] || 0) > ok[key] + 600000);
+
+        // Sound as plain samples, so it can be drawn and cut. Works before any tap, unlike a normal AudioContext.
+        const R_RATE = 24000;
+        const rDecode = async (blob) => {
+            const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext, data = await blob.arrayBuffer();
+            const buf = await new Promise((ok, bad) => { const p = new Ctx(1, 1, 44100).decodeAudioData(data, ok, bad); if (p && p.catch) p.catch(bad); });
+            const ctx = new Ctx(1, Math.max(1, Math.ceil(buf.duration * R_RATE)), R_RATE), src = ctx.createBufferSource();
+            src.buffer = buf; src.connect(ctx.destination); src.start();
+            const out = await new Promise((ok, bad) => { ctx.oncomplete = e => ok(e.renderedBuffer); const p = ctx.startRendering(); if (p && p.then) p.then(ok, bad); });
+            return out.getChannelData(0);
+        };
+        const rPeaks = (pcm, n) => { const size = pcm.length / n, out = []; for (let i = 0; i < n; i++) { let top = 0; for (let j = Math.floor(i * size); j < Math.min(pcm.length, (i + 1) * size); j++) top = Math.max(top, Math.abs(pcm[j])); out.push(top); } const max = Math.max(...out, 0.001); return out.map(x => x / max); };
+        // Where the voice starts and ends, as parts of the whole, with a little room left either side.
+        const rVoice = (pcm) => {
+            const step = R_RATE / 100, loud = [];
+            for (let i = 0; i + step <= pcm.length; i += step) { let sum = 0; for (let j = i; j < i + step; j++) sum += pcm[j] * pcm[j]; loud.push(Math.sqrt(sum / step)); }
+            const least = Math.max(0.004, Math.max(0, ...loud) * 0.05), first = loud.findIndex(x => x > least);
+            if (first < 0) return null;
+            let last = loud.length - 1; while (loud[last] <= least) last--;
+            return [Math.max(0, (first - 12) * step / pcm.length), Math.min(1, (last + 21) * step / pcm.length)];
+        };
+        // The part between two points, as a WAV file. Long ones use a lower rate to stay small enough to send.
+        const rCut = (pcm, [a, b]) => {
+            let part = pcm.slice(Math.floor(a * pcm.length), Math.ceil(b * pcm.length)), rate = R_RATE;
+            if (part.length > 13 * R_RATE) { const half = new Float32Array(Math.floor(part.length / 2)); for (let i = 0; i < half.length; i++) half[i] = (part[2 * i] + part[2 * i + 1]) / 2; part = half; rate /= 2; }
+            const n = part.length, soft = Math.min(rate / 200, n / 2), view = new DataView(new ArrayBuffer(44 + n * 2));
+            const word = (o, s) => [...s].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+            word(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); word(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); word(36, 'data'); view.setUint32(40, n * 2, true);
+            for (let i = 0; i < n; i++) { const fade = Math.min(1, i / soft, (n - 1 - i) / soft); view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, part[i] * fade)) * 32767, true); }
+            return new Blob([view], { type: 'audio/wav' });
+        };
+
+        // The sound as a picture, with an end to drag on each side.
+        const RTrim = ({ pcm, cut, onCut }) => {
+            const box = useRef(null), bars = useMemo(() => rPeaks(pcm, 56), [pcm]), secs = pcm.length / R_RATE, least = Math.min(1, 0.2 / secs);
+            const move = (end, x) => onCut(end ? [cut[0], Math.min(1, Math.max(x, cut[0] + least))] : [Math.max(0, Math.min(x, cut[1] - least)), cut[1]]);
+            const drag = (end) => (e) => { if (e.type === 'pointerdown') e.currentTarget.setPointerCapture(e.pointerId); else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; const r = box.current.getBoundingClientRect(); move(end, (e.clientX - r.left) / r.width); };
+            const keys = (end) => (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); move(end, cut[end] + d * 0.05 / secs); } };
+            return <div className="b-wave"><div ref={box}>
+                {bars.map((h, i) => <i key={i} className={(i + .5) / bars.length < cut[0] || (i + .5) / bars.length > cut[1] ? 'off' : ''} style={{ height: 8 + h * 88 + '%' }} />)}
+                {[0, 1].map(end => <button key={end} className={end ? 'end' : ''} style={{ left: cut[end] * 100 + '%' }} role="slider" aria-label={end ? 'End' : 'Start'} aria-valuemin={0} aria-valuemax={+secs.toFixed(1)} aria-valuenow={+(cut[end] * secs).toFixed(2)} aria-valuetext={(cut[end] * secs).toFixed(1) + ' seconds'} onPointerDown={drag(end)} onPointerMove={drag(end)} onKeyDown={keys(end)} />)}
+            </div></div>;
+        };
+
+        // One word or phrase. Nothing changes until "Use the new one".
+        // ids: the words to walk through; the page moves between them with Next.
+        const RPage = ({ items, ids, start = 0, from, keys, respell, playAudio, saveRecording, suggesting, onClose, onChanged }) => {
+            const [at, setAt] = useState(start), [lang, setLang] = useState(from);
+            const [now, setNow] = useState(undefined), [old, setOld] = useState(null), [mine, setMine] = useState(null);
+            const [take, setTake] = useState(null);      // { blob, pcm, made }: made is false when trimming the present one
+            const [cut, setCut] = useState([0, 1]), [state, setState] = useState('ready');
+            const [note, setNote] = useState(''), [fix, setFix] = useState(null), [tick, setTick] = useState(0);
+            const mic = useRef(null), alive = useRef(true), timer = useRef(null);
+            const it = items.find(x => x.id === ids[at]), key = ids[at] + '_' + lang, text = it ? toNFC(it[lang] || '').trim() : '';
+            const free = () => { clearTimeout(timer.current); const m = mic.current; mic.current = null; if (m) { m.off = true; try { m.stream.getTracks().forEach(t => t.stop()); } catch (e) {} } };
+            useEffect(() => { alive.current = true; return () => { alive.current = false; free(); playback.stop(); }; }, []);
+            useEffect(() => {
+                let on = true;
+                (async () => {
+                    const [a, b, c] = await Promise.all([recKit.current.blob(ids[at], lang).catch(() => null), getAudioBlob(key + R_OLD).catch(() => null), suggesting ? getAudioBlob(key + SUG_SUFFIX).catch(() => null) : null]);
+                    if (on) { setNow(a || null); setOld(b || null); setMine(c || null); }
+                })();
+                return () => { on = false; };
+            }, [key, tick]);
+            const reload = () => { setTick(t => t + 1); if (onChanged) onChanged(); };
+            const clear = () => { free(); playback.stop(); setTake(null); setCut([0, 1]); setFix(null); setState('ready'); };
+            const open = async (blob, made) => {
+                setCut([0, 1]); setTake({ blob, made, pcm: null }); setState('ready');
+                let pcm = null; try { pcm = await rDecode(blob); } catch (e) {}
+                if (!alive.current) return;
+                setTake(t => t && t.blob === blob ? { ...t, pcm, plain: !pcm } : t);
+            };
+            const stop = () => { clearTimeout(timer.current); try { mic.current.rec.stop(); } catch (e) { free(); setState('ready'); } };
+            const record = async () => {
+                playback.stop(); setNote(''); setState('starting');
+                let stream;
+                try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+                catch (e) { if (alive.current) { setState('ready'); appAlert('The microphone is not available. Allow it for this site in your browser settings, then try again.'); } return; }
+                if (!alive.current) { stream.getTracks().forEach(t => t.stop()); return; }
+                const m = { stream, off: false }, chunks = [];
+                mic.current = m;
+                try {
+                    m.rec = new MediaRecorder(stream);
+                    m.rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+                    m.rec.onstop = () => {
+                        if (m.off) return;
+                        free();
+                        if (!chunks.length) { setState('ready'); appAlert('Nothing was recorded. Try again.'); return; }
+                        const blob = new Blob(chunks, { type: (m.rec.mimeType || 'audio/webm').split(';')[0] });
+                        playback.blob(blob); open(blob, true);
+                    };
+                    m.rec.start(); setState('recording');
+                    timer.current = setTimeout(stop, 20000);
+                } catch (e) { free(); setState('ready'); appAlert('Recording did not start. Try again.'); }
+            };
+            const trimmed = cut[0] > 0.001 || cut[1] < 0.999;
+            const result = () => take.pcm && trimmed ? rCut(take.pcm, cut) : take.blob;
+            const use = async () => {
+                setState('saving'); playback.stop();
+                try { await saveRecording(key, result(), (it.english || 'Recording') + ' (' + rName(lang) + ')'); }
+                catch (e) { if (alive.current) setState('ready'); appAlert('The recording could not be saved: ' + (e && e.message || e)); return false; }
+                rMark(key, false); rOk(key);
+                if (alive.current) { clear(); setNote(suggesting ? 'Sent for approval.' : 'Saved. This is the one everybody hears now.'); reload(); }
+                return true;
+            };
+            // Before moving away from a take that has not been saved.
+            const leave = async (go) => {
+                if (state === 'saving' || state === 'starting') return;
+                if (state === 'recording') { free(); setState('ready'); return; }
+                if (take && (take.made || trimmed)) { playback.stop(); if (await appConfirm('Use the new recording of "' + it.english + '"?', { confirmLabel: suggesting ? 'Send it' : 'Use it', cancelLabel: 'Throw away' }) && !(await use())) return; }
+                if (!alive.current) return;
+                clear(); setNote(''); go();
+            };
+            const goTo = (n) => leave(() => { setNow(undefined); setOld(null); setMine(null); setAt(n); });
+            const back = () => fix !== null ? setFix(null) : take ? leave(() => {}) : leave(onClose);
+            useEffect(() => { bLeave.current = back; return () => { bLeave.current = null; }; });
+            const spell = it ? toNFC((it.part || it)[lang] || '') : '';
+            const saveSpelling = () => {
+                const t = toNFC(fix.trim());
+                if (!t) { appAlert('Write it first.'); return; }
+                if (t !== spell) respell(it, lang, t);
+                setFix(null);
+            };
+            const putBack = async () => {
+                playback.stop(); setState('saving');
+                try { await recKit.current.putBack(key); setNote('The earlier recording is back. The other one is kept here in its place.'); }
+                catch (e) { appAlert('It could not be put back: ' + (e && e.message || e)); }
+                if (alive.current) { setState('ready'); reload(); }
+            };
+            const remove = async () => {
+                playback.stop();
+                if (!(await appConfirm('Delete the ' + rName(lang) + ' recording of "' + it.english + '" for everybody? A copy stays on this device, so you can put it back from this page.', { danger: true, confirmLabel: 'Delete' }))) return;
+                setState('saving');
+                try { await recKit.current.remove(key); rMark(key, false); setNote('Deleted. You can put it back below.'); }
+                catch (e) { appAlert('Not deleted: ' + (e && e.message || e)); }
+                if (alive.current) { setState('ready'); reload(); }
+            };
+            const top = <div className="b-top"><button className="b-round" onClick={back} aria-label="Back"><VIcon name="back" size={22} /></button><h2>{it ? it.english : 'Recordings'}</h2>{ids.length > 1 && <small>{at + 1} of {ids.length}</small>}</div>;
+            const nextRow = ids.length > 1 && <div className="b-bar"><button className="b-plain" disabled={at === 0} onClick={() => goTo(at - 1)}>Previous</button><button className="b-plain" disabled={at + 1 >= ids.length} onClick={() => goTo(at + 1)}>Next</button></div>;
+            if (!it) return <div className="b-page">{top}<div className="b-card b-mid"><p className="b-note">This has been deleted.</p></div>{nextRow}</div>;
+            const live = state === 'recording', busy = state === 'saving' || state === 'starting', voice = take && take.pcm && rVoice(take.pcm), secs = take && take.pcm ? take.pcm.length / R_RATE : 0;
+            const quiet = voice && (voice[0] + 1 - voice[1]) * secs > 0.15 && (Math.abs(voice[0] - cut[0]) + Math.abs(voice[1] - cut[1])) * secs > 0.03;
+            const row = (label, small, blob, side) => <div className="b-clip"><button className="b-round" disabled={!blob || live || busy} onClick={() => playback.blob(blob)} aria-label={'Play: ' + label}><VIcon name="play" size={20} /></button><span><b>{label}</b>{small && <small>{small}</small>}</span>{side}</div>;
+            return (
+                <div className="b-page b-word">{top}
+                    <div className="b-chips b-duo" role="group" aria-label="Language">{['yoruba', 'gungbe'].map(l => <button key={l} aria-pressed={lang === l} disabled={live || busy} onClick={() => l !== lang && leave(() => { setNow(undefined); setOld(null); setMine(null); setLang(l); })}>{rName(l)}</button>)}</div>
+                    <div className="b-card b-mid b-low">
+                        {fix !== null ? <div className="b-fix"><BField label={it.part ? rName(lang) + ' for "' + it.part.en + '"' : rName(lang)} lang={lang} value={fix} onChange={setFix} /></div>
+                            : text ? <p className={'b-say' + (text.length > 16 ? ' long' : '')} lang={rCode(lang)}>{text}</p> : <p className="b-note">No {rName(lang)} has been written for this yet.</p>}
+                        {fix !== null ? <div className="b-bar" style={{ width: '100%' }}><button className="b-plain" onClick={() => setFix(null)}>Cancel</button><button className="b-main" onClick={saveSpelling}>{suggesting ? 'Suggest' : 'Save'}</button></div>
+                            : !live && (text || !it.part) && <button className="b-link" onClick={() => setFix(spell)}>{text ? 'Fix spelling' : 'Write it'}</button>}</div>
+                    {fix === null && <>
+                        {note && !take && !live && <p className="b-ok" role="status">{note}</p>}
+                        {!take && <div className="b-list">
+                            {now === undefined ? <p className="b-clip b-note">Loading</p> : now ? row('In the app now', '', now, !live && <button className="b-link" disabled={busy} onClick={() => { setNote(''); open(now, false); }}>Trim</button>) : <p className="b-clip b-note">{keys.has(key) && !mine ? 'The recording could not be loaded. Check the connection.' : 'Not recorded yet.'}</p>}
+                            {mine && row('Yours', 'Waiting for approval', mine)}
+                            {!suggesting && old && !live && row(now ? 'The one before' : 'The one you deleted', 'Kept on this device', old, <button className="b-link" disabled={busy} onClick={putBack}>Put it back</button>)}
+                        </div>}
+                        {take && !live ? <>
+                            <div className="b-card b-edit">
+                                <div className="b-clip b-flat"><button className="b-round b-solid" disabled={busy} onClick={() => playback.blob(result())} aria-label="Play the new one"><VIcon name="play" size={22} /></button><span><b>{take.made ? 'Your new one' : 'Trim this recording'}</b><small>{take.pcm ? ((cut[1] - cut[0]) * secs).toFixed(1) + ' seconds. ' : ''}Not saved yet</small></span></div>
+                                {take.made && now && <div className="b-clip b-flat"><button className="b-round" disabled={busy} onClick={() => playback.blob(now)} aria-label="Play the one in the app now"><VIcon name="play" size={20} /></button><span>In the app now</span></div>}
+                                {take.pcm ? <><RTrim pcm={take.pcm} cut={cut} onCut={setCut} /><p className="b-note b-c">Drag the two ends to cut what you do not want</p></> : <p className="b-note b-c">{take.plain ? 'This one cannot be trimmed on this device.' : 'Drawing the sound'}</p>}
+                                {(quiet || trimmed) && <div className="b-bar">{quiet && <button className="b-plain" disabled={busy} onClick={() => setCut(voice)}>Cut the silence</button>}{trimmed && <button className="b-plain" disabled={busy} onClick={() => setCut([0, 1])}>Undo the cut</button>}</div>}
+                            </div>
+                            <button className="b-main b-tall" disabled={busy || (!take.made && !trimmed)} onClick={use}>{state === 'saving' ? 'Saving' : suggesting ? 'Send for approval' : take.made ? now ? 'Use the new one' : 'Save it' : 'Use the trimmed one'}</button>
+                            <div className="b-bar"><button className="b-plain" disabled={busy} onClick={record}>{take.made ? 'Record again' : 'Record a new one'}</button><button className="b-plain" disabled={busy} onClick={clear}>{take.made ? 'Throw away' : 'Cancel'}</button></div>
+                        </> : (text || live) && <>
+                            <button className={'b-mic' + (live ? ' on' : '')} disabled={busy} onClick={live ? stop : record} aria-label={live ? 'Stop recording' : now ? 'Record a new one' : 'Record'}><VIcon name={live ? 'stop' : 'mic'} size={34} /></button>
+                            <p className="b-note b-c" role="status">{live ? 'Recording. Tap to stop' : now ? 'Tap to record a new one. This one stays until you choose' : 'Tap to record, tap again to stop'}</p></>}
+                        {!take && !live && nextRow}
+                        {!take && !live && now && !suggesting && <button className="b-link b-danger" disabled={busy} onClick={remove}>Delete this recording</button>}
+                    </>}
+                </div>
+            );
+        };
+
+        // Hear them one after another and mark the ones to do again.
+        const RCheck = ({ items, ids, lang, playAudio, onClose, onRedo }) => {
+            const [at, setAt] = useState(0), [redo, setRedo] = useState([]), it = items.find(x => x.id === ids[at]), done = at >= ids.length;
+            const hear = () => it && playAudio(it.id, lang);
+            useEffect(() => { if (!done) hear(); return () => { playback.stop(); }; }, [at]);
+            const say = (bad) => { const key = ids[at] + '_' + lang; rMark(key, bad); if (bad) setRedo(r => [...r.filter(x => x !== ids[at]), ids[at]]); else { rOk(key); setRedo(r => r.filter(x => x !== ids[at])); } setAt(at + 1); };
+            const back = () => { if (at > 0 && !done) setAt(at - 1); else onClose(); };
+            useEffect(() => { bLeave.current = onClose; return () => { bLeave.current = null; }; });
+            const top = <div className="b-top"><button className="b-round" onClick={onClose} aria-label="Back"><VIcon name="back" size={22} /></button><h2>Check {rName(lang)}</h2>{!done && <small>{at + 1} of {ids.length}</small>}</div>;
+            const text = it ? toNFC(it[lang] || '') : '';
+            const bin = redo.length > 0 && <button className="b-go b-row" onClick={() => onRedo(redo)}><VIcon name="mic" size={22} /><span><b>Record the {redo.length} you marked</b></span><VIcon name="next" size={18} /></button>;
+            if (done) return <div className="b-page">{top}<div className="b-card b-mid"><b>That is all of them</b><p className="b-note">{redo.length ? redo.length + ' to record again. They are also kept under "To redo".' : 'Nothing to record again.'}</p></div>{bin}<button className="b-main" onClick={onClose}>Finish</button></div>;
+            return <div className="b-page b-word">{top}
+                <div className="b-prog"><i style={{ width: at / ids.length * 100 + '%' }} /></div>
+                <div className="b-card b-mid"><span className="b-en">{it ? it.english : 'Deleted'}</span><p className={'b-say' + (text.length > 16 ? ' long' : '')} lang={rCode(lang)}>{text}</p></div>
+                <div className="b-bar"><button className="b-plain b-tall" onClick={hear}>Hear again</button><button className="b-plain b-tall" onClick={() => say(true)}>Redo later</button></div>
+                <button className="b-main b-tall" onClick={() => say(false)}>Sounds good</button>
+                {at > 0 && <button className="b-link" onClick={back}>Go back one</button>}{bin}</div>;
+        };
+
+        const bPhraseItems = (frames) => frames.flatMap(f => isWhole(f) ? [{ id: 'sf_' + f.id, f, category: B_TOPICS.some(t => t[0] === f.topic) ? f.topic : B_TOPICS[0][0], english: f.en, yoruba: f.yoruba || '', gungbe: f.gungbe || '' }]
+            : (f.fillers || []).map(x => ({ id: 'sf_' + f.id + '_' + x.id, f, part: x, category: 'p:' + f.id, english: vJoin(f.en, x.en), yoruba: f.yoruba && x.yoruba ? vJoin(f.yoruba, x.yoruba) : '', gungbe: f.gungbe && x.gungbe ? vJoin(f.gungbe, x.gungbe) : '' })));
+        const bPhraseGroup = (frames, c) => { const f = c.startsWith('p:') && frames.find(x => 'p:' + x.id === c); return f ? f.en.includes('___') ? f.en : f.en + ' ___' : bTopic(c); };
+        const bRespellWord = (commitWords) => (w, l, text) => commitWords(ws => ws.map(x => x.id === w.id ? { ...x, [l]: text } : x));
+        const bRespellPhrase = (setFrames) => (it, l, text) => setFrames(fs => fs.map(f => f.id !== it.f.id ? f : it.part ? { ...f, fillers: f.fillers.map(x => x.id === it.part.id ? { ...x, [l]: text } : x) } : { ...f, [l]: text }));
+
+        // The Recordings tab.
+        const RList = ({ words, frames, commitWords, commitFrames, keys, playAudio, saveRecording, suggesting }) => {
+            const [lang, setLangRaw] = useState(() => localStorage.getItem('ll_rec_lang') === 'gungbe' ? 'gungbe' : 'yoruba');
+            const setLang = (l) => { setLangRaw(l); try { localStorage.setItem('ll_rec_lang', l); } catch (e) {} };
+            const [show, setShow] = useState('have'), [group, setGroup] = useState(''), [q, setQ] = useState(''), [room, setRoom] = useState(40);
+            const [view, setView] = useState(null), [, again] = useState(0);
+            const redraw = () => again(n => n + 1), marks = readJson(R_MARKS, {}), v = recKit.current.versions();
+            const items = useMemo(() => [...words.map(w => ({ ...w, set: 'w:' + w.category })), ...bPhraseItems(frames).map(p => ({ ...p, set: 'f:' + p.category }))], [words, frames]);
+            const setName = (c) => c.startsWith('w:') ? aCatName(c.slice(2)) : bPhraseGroup(frames, c.slice(2));
+            const respell = (it, l, text) => it.f ? bRespellPhrase(commitFrames)(it, l, text) : bRespellWord(commitWords)(it, l, text);
+            const key = (w) => w.id + '_' + lang, has = (w) => keys.has(key(w));
+            const inGroup = items.filter(w => !group || (group === 'w' || group === 'f' ? w.set[0] === group : w.set === group));
+            const sets = { have: inGroup.filter(has), none: inGroup.filter(w => !has(w)), redo: inGroup.filter(w => marks[key(w)]) };
+            sets.fresh = sets.have.filter(w => v[key(w)]).sort((a, b) => v[key(b)] - v[key(a)]);
+            const want = bFlat(q), list = want ? items.filter(w => [w.english, w.yoruba, w.gungbe].some(x => bFlat(x).includes(want))).sort((a, b) => (bFlat(b.english) === want) - (bFlat(a.english) === want) || bFlat(b.english).startsWith(want) - bFlat(a.english).startsWith(want)) : sets[show];
+            const ok = readJson(R_OK, {}), left = sets.have.filter(w => !rPassed(key(w), ok, v) && !marks[key(w)]);
+            const shared = { items, playAudio, suggesting, saveRecording, keys, respell };
+            const close = () => { setView(null); redraw(); };
+            const topics = (letter) => [...new Set(items.filter(w => w.set[0] === letter).map(w => w.set))];
+            const sheet = view && (view.k === 'page' ? <RPage {...shared} key={view.n} ids={view.ids} start={view.at} from={lang} onClose={close} onChanged={redraw} />
+                : view.k === 'check' ? <RCheck items={items} ids={view.ids} lang={lang} playAudio={playAudio} onClose={close} onRedo={(ids) => setView({ k: 'page', n: Date.now(), ids, at: 0 })} />
+                : <BRecorder {...shared} ids={view.ids} startLang={lang} what={['word or phrase', 'words and phrases']} groupName={(c) => c} onClose={close} />);
+            const pick = (s) => { setShow(s); setRoom(40); setQ(''); };
+            const can = sets.none.filter(w => bHas(w, lang));
+            return <>
+                {sheet && <div className="b-sheet">{sheet}</div>}
+                <div className="b-page" style={sheet ? { display: 'none' } : { marginBottom: 16 }}>
+                    <input className="b-search" type="search" value={q} onChange={e => { setQ(e.target.value); setRoom(40); }} placeholder="Search words and phrases" aria-label="Search words and phrases" />
+                    <div className="b-chips b-duo" role="group" aria-label="Language">{['yoruba', 'gungbe'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => { setLang(l); setRoom(40); }}>{rName(l)}</button>)}</div>
+                    {!want && <><div className="b-chips" role="group" aria-label="Show">{[['have', 'Recorded'], ['none', 'Missing'], ['fresh', 'Newest'], ['redo', 'To redo']].map(([s, n]) => <button key={s} aria-pressed={show === s} onClick={() => pick(s)}>{n}{s !== 'fresh' ? ' ' + sets[s].length : ''}</button>)}</div>
+                        <select className="b-search" value={group} onChange={e => { setGroup(e.target.value); setRoom(40); }} aria-label="Topic"><option value="">All words and phrases</option>
+                            <optgroup label="Words"><option value="w">All words</option>{topics('w').map(c => <option key={c} value={c}>{setName(c)}</option>)}</optgroup>
+                            <optgroup label="Phrases"><option value="f">All phrases</option>{topics('f').map(c => <option key={c} value={c}>{setName(c)}</option>)}</optgroup></select>
+                        {show === 'have' && sets.have.length > 0 && <button className="b-hero" onClick={() => setView({ k: 'check', ids: (left.length ? left : sets.have).map(w => w.id) })}><VIcon name="ear" size={24} /><span><b>{left.length ? 'Check them all' : 'Check them all again'}</b><small>{left.length ? 'Listen one after another and mark the bad ones. ' + left.length + ' to check' : 'You have checked every one here'}</small></span><VIcon name="next" size={20} /></button>}
+                        {show === 'none' && can.length > 0 && <button className="b-hero" onClick={() => setView({ k: 'record', ids: can.map(w => w.id) })}><VIcon name="mic" size={24} /><span><b>Record them one by one</b><small>{can.length} to record</small></span><VIcon name="next" size={20} /></button>}
+                        {show === 'redo' && sets.redo.length > 0 && <button className="b-hero" onClick={() => setView({ k: 'page', n: Date.now(), ids: sets.redo.map(w => w.id), at: 0 })}><VIcon name="mic" size={24} /><span><b>Record them one by one</b><small>{sets.redo.length} marked to do again</small></span><VIcon name="next" size={20} /></button>}</>}
+                    {list.length > 0 ? <div className="b-list">{list.slice(0, room).map((w, i) => <div key={w.id} className="b-clip">
+                        {has(w) ? <button className="b-round" onClick={() => rHear(w.id, lang, suggesting, playAudio)} aria-label={'Play ' + w.english}><VIcon name="play" size={20} /></button> : <span className="b-round b-none"><VIcon name="mic" size={20} /></span>}
+                        <button className="b-open" onClick={() => { playback.stop(); setView({ k: 'page', n: Date.now(), ids: list.map(x => x.id), at: i }); }} aria-label={'Open ' + w.english}><span><b>{w.english}</b><small lang={rCode(lang)}>{toNFC(w[lang] || '') || 'No ' + rName(lang) + ' written yet'}</small>{(marks[key(w)] || (want && !has(w))) && <em>{marks[key(w)] ? 'To redo' : 'Not recorded yet'}</em>}</span><VIcon name="next" size={18} /></button></div>)}</div>
+                        : <p className="b-note">{want ? 'Nothing matches "' + q + '".' : show === 'redo' ? 'Nothing is marked. Use "Check them all" under Recorded to mark the ones you want to do again.' : show === 'none' ? 'Everything here has a recording.' : show === 'fresh' ? 'No recent recordings here.' : 'Nothing recorded here yet.'}</p>}
+                    {list.length > room && <button className="b-plain" onClick={() => setRoom(room + 80)}>Show more, {list.length - room} left</button>}
+                </div></>;
+        };
+        // A person without the passphrase hears their own waiting recording first.
+        const rHear = async (id, lang, suggesting, playAudio) => {
+            const mine = suggesting ? await getAudioBlob(id + '_' + lang + SUG_SUFFIX).catch(() => null) : null;
+            if (mine) playback.blob(mine); else playAudio(id, lang);
+        };
+        // Beside a word or phrase elsewhere in the settings: its two recordings, and the way in to change them.
+        const RPair = ({ id, keys, onOpen }) => <div className="b-voices">{['yoruba', 'gungbe'].map(l => <button key={l} className="b-voice b-pair" onClick={() => onOpen(l)}><VIcon name="mic" size={20} /><span><b>{rName(l)}</b><small>{keys.has(id + '_' + l) ? 'Hear or change' : 'Record'}</small></span></button>)}</div>;
         const PhraseManager = ({ frames, setFrames, playAudio, saveRecording, suggesting, archiveItem, availableAudioKeys, sentKeys }) => {
             const keys = availableAudioKeys || new Set();
             const [view, setView] = useState(null);     // null, 'paste', 'record'
@@ -6844,10 +7183,7 @@
             const [form, setForm] = useState({});
             const [q, setQ] = useState('');
             // One item per sentence to say. A pattern's sentences share its wording, so only the last part is theirs to respell.
-            const items = frames.flatMap(f => isWhole(f) ? [{ id: 'sf_' + f.id, f, category: B_TOPICS.some(t => t[0] === f.topic) ? f.topic : B_TOPICS[0][0], english: f.en, yoruba: f.yoruba || '', gungbe: f.gungbe || '' }]
-                : (f.fillers || []).map(x => ({ id: 'sf_' + f.id + '_' + x.id, f, part: x, category: 'p:' + f.id, english: vJoin(f.en, x.en), yoruba: f.yoruba && x.yoruba ? vJoin(f.yoruba, x.yoruba) : '', gungbe: f.gungbe && x.gungbe ? vJoin(f.gungbe, x.gungbe) : '' })));
-            const groupName = (c) => { const f = c.startsWith('p:') && frames.find(x => 'p:' + x.id === c); return f ? f.en.includes('___') ? f.en : f.en + ' ___' : bTopic(c); };
-            const respell = (it, l, text) => setFrames(fs => fs.map(f => f.id !== it.f.id ? f : it.part ? { ...f, fillers: f.fillers.map(x => x.id === it.part.id ? { ...x, [l]: text } : x) } : { ...f, [l]: text }));
+            const items = bPhraseItems(frames), groupName = (c) => bPhraseGroup(frames, c), respell = bRespellPhrase(setFrames);
             const heard = sentKeys || keys, needG = bNeeds(items, heard, 'gungbe').length, needY = bNeeds(items, heard, 'yoruba').length;
             const trim = (v) => ({ en: v.en.trim(), yoruba: toNFC(v.yoruba.trim()), gungbe: toNFC(v.gungbe.trim()) });
             const blank = (kind, more) => ({ kind, en: '', yoruba: '', gungbe: '', topic: 'friends', imageUrl: '', ...more });
@@ -6871,6 +7207,8 @@
             const save = suggesting ? 'Suggest' : 'Save';
             if (view === 'paste') return <BPaste frames={frames} commit={setFrames} onClose={() => setView(null)} />;
             if (view === 'record') return <div className="b-sheet"><BRecorder items={items} what={['phrase', 'phrases']} groupName={groupName} respell={respell} keys={heard} playAudio={playAudio} saveRecording={saveRecording} suggesting={suggesting} onClose={() => setView(null)} /></div>;
+            if (view && view.id) return <div className="b-sheet"><RPage items={items} ids={[view.id]} from={view.lang} keys={heard} playAudio={playAudio} saveRecording={saveRecording} suggesting={suggesting} onClose={() => setView(null)}
+                respell={(it, l, text) => { respell(it, l, text); setForm(f => ({ ...f, [l]: text })); }} /></div>;
             const want = bFlat(q), hit = (...t) => !want || t.some(x => bFlat(x).includes(want));
             const row = (id, title, yo, gu, clip, f, w) => (
                 <div key={id} className={'b-item' + (open === id ? ' open' : '')}>
@@ -6880,7 +7218,7 @@
                     {open === id && <div className="b-edit"><BThree v={form} set={setForm} />
                         {w ? <BClips frames={frames} value={form.imageUrl} onPick={n => setForm({ ...form, imageUrl: n })} /> : <BTopics value={form.topic} onPick={t => setForm({ ...form, topic: t })} />}
                         {w && <p className="b-note">Record the whole sentence, not just the last word.</p>}
-                        <BVoices id={id} name={title} playAudio={playAudio} saveRecording={saveRecording} suggesting={suggesting} />
+                        <RPair id={id} keys={heard} onOpen={l => setView({ id, lang: l })} />
                         <div className="b-bar"><button className="b-del" onClick={() => remove(f, w)} aria-label={'Delete ' + title}><Icon name="Trash2" size={18} /></button><button className="b-main" onClick={() => w ? saveWord(f, w) : saveFrame(f)}>{save}</button></div></div>}
                 </div>
             );
