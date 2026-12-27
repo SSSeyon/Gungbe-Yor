@@ -1029,6 +1029,7 @@
         .v-bars { display: flex; gap: 5px; width: 100%; max-width: 560px; } .v-bars i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); } .v-bars i.on { background: var(--a); }
         .v-caption { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 6px; display: flex; flex-direction: column; align-items: center; gap: 16px; } .v-caption > .v-storyline { margin-top: auto; } .v-caption::after { content: ''; margin-bottom: auto; }
         .v-storyline { font-size: clamp(24px, 6.4vw, 32px); line-height: 1.35; text-align: center; max-width: 620px; }
+        .v-told { color: var(--ink); padding: 4px 12px; border-radius: 18px; } .v-told small { display: block; font-size: 18px; color: var(--soft); } .v-seg.v-tell { position: absolute; z-index: 2; top: max(14px, env(safe-area-inset-top)); right: 12px; margin: 0; } .v-tell button { padding: 0 14px; } @media (orientation: portrait) and (max-height: 700px) { .v-story .v-stagebox { height: 42dvh; aspect-ratio: auto; } .v-story .v-caption { padding: 10px 14px 4px; gap: 8px; } .v-story .v-storyline { font-size: 21px; } .v-story .v-speech { padding: 6px 16px 8px; } .v-story .v-speech-words { font-size: 25px; line-height: 1.25; } }
         .v-speech { background: var(--bg); border-radius: 24px; padding: 12px 24px 14px; text-align: center; animation: vIn .3s ease; max-width: 100%; } .v-speech em { display: block; font-style: normal; font-size: 15px; font-weight: 700; color: var(--a); }
         .v-speech-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1.4; } .v-speech-words span { padding: 0 5px; border-radius: 10px; transition: background .12s; } .v-speech-words .lit { background: #ffe58a; } .v-speech small { font-size: 17px; color: var(--soft); }
         .v-turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px calc(16px + env(safe-area-inset-bottom)); max-width: 620px; width: 100%; margin: 0 auto; }
@@ -2298,7 +2299,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.28.0';
+        const APP_VERSION = '2.29.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -5053,7 +5054,7 @@
 
         // ── CLIPS ────────────────────────────────────────────────────────
         // Stills taken from the clips live in art/. V_ART lists them; the build writes it.
-        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk","obj-basket","obj-drum-play","obj-drum","obj-shoes","titi-socks-look","titi-socks-shrug","titi-socks-stand","titi-socks-walk"];
+        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk","obj-basket","obj-drum-play","obj-drum","obj-shoes","titi-socks-look","titi-socks-shrug","titi-socks-stand","titi-socks-walk","titi-sweep","titi-water","titi-carry","titi-plate","mummy-basket","mummy-spoon","mummy-pot","market","obj-table","obj-veg"];
         const vPoster = (name) => { const n = 'clip-' + String(name || '').replace(/\.\w+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); return V_ART.includes(n) ? 'art/' + n + '.webp' : null; };
         // One animated clip. The still shows at once, the video fades in over it. If the
         // download fails it tries again by itself (and as soon as the connection is back)
@@ -5711,7 +5712,7 @@
         const V_WANT = 'sf_xmqqoru502xx_';
         const V_NAMES = { mum: 'Mummy', titi: 'Titi', boy: 'Ayo' };
         // Width and height of each cut-out figure. The build writes it.
-        const V_SIZE = {"titi-wave":[457,772],"titi-jump":[457,735],"boy-jump":[492,723],"boy-stand":[321,772],"boy-walk":[366,764],"boy-wave":[406,772],"dog-leap":[796,767],"dog-sit":[523,782],"dog-sleep":[738,402],"dog-stand":[796,760],"mummy-hug":[412,723],"mummy-point":[337,767],"mummy-stand":[232,770],"mummy-wave":[324,770],"titi-amazed":[431,764],"titi-brush":[412,768],"titi-hungry":[412,756],"titi-sleepy":[400,772],"titi-stand":[403,764],"titi-walk":[407,764],"obj-shoes":[500,331],"titi-socks-look":[386,726],"titi-socks-shrug":[432,773],"titi-socks-stand":[407,764],"titi-socks-walk":[411,768]};
+        const V_SIZE = {"titi-wave":[457,772],"titi-jump":[457,735],"boy-jump":[492,723],"boy-stand":[321,772],"boy-walk":[366,764],"boy-wave":[406,772],"dog-leap":[796,767],"dog-sit":[523,782],"dog-sleep":[738,402],"dog-stand":[796,760],"mummy-hug":[412,723],"mummy-point":[337,767],"mummy-stand":[232,770],"mummy-wave":[324,770],"titi-amazed":[431,764],"titi-brush":[412,768],"titi-hungry":[412,756],"titi-sleepy":[400,772],"titi-stand":[403,764],"titi-walk":[407,764],"obj-shoes":[500,331],"titi-socks-look":[386,726],"titi-socks-shrug":[432,773],"titi-socks-stand":[407,764],"titi-socks-walk":[411,768],"titi-sweep":[417,772],"titi-water":[417,768],"titi-carry":[402,752],"titi-plate":[402,760],"mummy-basket":[307,770],"mummy-spoon":[276,770],"mummy-pot":[235,767],"obj-table":[1119,429],"obj-veg":[360,424],"market":[1000,1000]};
         const vArt = (n) => 'art/' + n + '.webp';
 
         // SCENES. The picture is 1000 across and 1000 down; feet stand at (x, y). Nothing
@@ -5846,7 +5847,46 @@
             ],
             // the first, third and last are asked, the others only stand beside them
             ask: [[V_WANT + 'xmqs07e1ng68', 1, 0], ['318', 0, 0], ['347', 5, 0], ['352', 7, 0], ['331', 8, 1]]
+        }, {
+            // "tell" is the storyteller's line in the language itself. Once all of them are recorded, the
+            // story gets a button to switch the storytelling from English. Wording: V_TOLD.
+            id: 'titi_saturday', title: 'Titi\'s Saturday', scene: 5,
+            needs: ['titi-sweep', 'titi-water', 'titi-carry', 'titi-plate', 'mummy-basket', 'mummy-spoon', 'mummy-pot', 'market', 'obj-table', 'obj-veg'],
+            pages: [
+                { bg: 'bedroom-day', en: 'It is Saturday. Titi is at home.', tell: 'sf_sat01', say: [['titi', '318']], cx: 480, tap: { id: '188', at: [200, 370, 95] },
+                    who: [{ k: 'mum', pose: 'wave', x: 690, y: 830, h: 600, from: 'right', walk: 'point' }, { k: 'titi', pose: 'stand', on: { 0: 'wave' }, x: 410, y: 850, h: 430 }] },
+                { bg: 'bedroom-day', en: 'Titi sweeps her room.', tell: 'sf_sat02', say: [['mum', '331']], cx: 480, tap: { id: '90', at: [790, 650, 105] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'hug' }, x: 640, y: 820, h: 590, from: 'right', walk: 'point' }, { k: 'titi', pose: 'sweep', x: 360, y: 855, h: 430, word: '116' }] },
+                { bg: 'garden', en: 'Titi waters the flowers.', tell: 'sf_sat03', say: [['titi', '345']], cx: 480, tap: { id: '231', at: [150, 640, 85] },
+                    who: [{ k: 'titi', pose: 'water', x: 380, y: 850, h: 420, word: '86' }, { k: 'dog', pose: 'sit', x: 690, y: 850, h: 250, word: '1' }] },
+                { bg: 'market', en: 'They go to the market.', tell: 'sf_sat04', say: [['mum', '344']], cx: 500, tap: { id: '213', at: [500, 330, 110] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'point' }, x: 660, y: 820, h: 590, from: 'left', walk: 'point' }, { k: 'titi', pose: 'stand', x: 370, y: 850, h: 420, from: 'left', walk: 'walk' }] },
+                { bg: 'market', en: 'Mummy buys tomatoes and peppers.', tell: 'sf_sat05', say: [['mum', '349']], cx: 500, tap: { id: '81', at: [254, 408, 75] },
+                    who: [{ k: 'mum', pose: 'basket', x: 690, y: 820, h: 590 }, { k: 'titi', pose: 'stand', on: { 0: 'carry' }, x: 300, y: 850, h: 420 }, { k: 'obj', pose: 'veg', label: 'Tomatoes', x: 485, y: 860, h: 150, word: '79' }] },
+                { bg: 'kitchen', en: 'Mummy cooks soup.', tell: 'sf_sat06', say: [['titi', '337']], cx: 480, tap: { id: '113', at: [388, 440, 80] },
+                    who: [{ k: 'mum', pose: 'spoon', on: { 0: 'pot' }, x: 330, y: 815, h: 590, word: '85' }, { k: 'titi', pose: 'stand', on: { 0: 'hungry' }, x: 600, y: 855, h: 420, from: 'right', walk: 'walk' }] },
+                { bg: 'garden-open', en: 'Ayo comes to visit Titi.', tell: 'sf_sat07', say: [['mum', '330']], cx: 480, tap: { id: '231', at: [150, 640, 85] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'wave' }, x: 215, y: 810, h: 570 }, { k: 'titi', pose: 'jump', on: { 0: 'stand' }, x: 430, y: 850, h: 410 }, { k: 'boy', pose: 'stand', on: { 0: 'wave' }, x: 700, y: 850, h: 430, from: 'right', walk: 'walk' }] },
+                { bg: 'bathroom', en: 'Everybody washes their hands.', tell: 'sf_sat08', say: [['mum', '340'], ['titi', V_WANT + 'xmqs09627nm2']], cx: 560, tap: { id: '119', at: [786, 486, 60] },
+                    who: [{ k: 'mum', pose: 'point', on: { 1: 'stand' }, x: 290, y: 815, h: 580 }, { k: 'boy', pose: 'stand', x: 505, y: 850, h: 420 }, { k: 'titi', pose: 'stand', on: { 1: 'wave' }, x: 700, y: 855, h: 410, from: 'left', walk: 'walk' }] },
+                { bg: 'kitchen', en: 'They eat together.', tell: 'sf_sat09', say: [['boy', '353'], ['titi', '323']], cx: 480,
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'hug' }, x: 480, y: 800, h: 590 }, { k: 'titi', pose: 'stand', on: { 1: 'jump' }, x: 270, y: 835, h: 430 }, { k: 'boy', pose: 'stand', on: { 0: 'wave', 1: 'stand' }, x: 690, y: 835, h: 440 }, { k: 'obj', pose: 'table', label: 'Table', x: 480, y: 872, h: 270, word: '89' }] },
+                { bg: 'kitchen', en: 'Titi washes the plates.', tell: 'sf_sat10', say: [['mum', '331'], ['mum', '351']], cx: 480,
+                    who: [{ k: 'mum', pose: 'stand', on: { 1: 'hug' }, x: 300, y: 815, h: 590 }, { k: 'titi', pose: 'plate', x: 580, y: 855, h: 430, word: '108' }] }
+            ],
+            ask: [['337', 5, 0], ['344', 3, 0], ['330', 6, 0], [V_WANT + 'xmqs09627nm2', 7, 1], ['353', 8, 0]]
         }];
+        // The storyteller's lines, to be added to the phrases for recording. The Yoruba is a draft for a
+        // fluent speaker to check; the Gungbe is theirs to write.
+        const V_TOLD = [{ story: 'Titi\'s Saturday', lines: [
+            ['sat01', 'It is Saturday. Titi is at home.', 'Ọjọ́ Àbámẹ́ta ni. Titi wà nílé.'], ['sat02', 'Titi sweeps her room.', 'Titi ń gbá yàrá rẹ̀.'],
+            ['sat03', 'Titi waters the flowers.', 'Titi ń bomi rin òdòdó.'], ['sat04', 'They go to the market.', 'Wọ́n lọ sí ọjà.'],
+            ['sat05', 'Mummy buys tomatoes and peppers.', 'Màmá ra tòmátì àti ata.'], ['sat06', 'Mummy cooks soup.', 'Màmá ń se ọbẹ̀.'],
+            ['sat07', 'Ayo comes to visit Titi.', 'Ayọ̀ wá kí Titi.'], ['sat08', 'Everybody washes their hands.', 'Gbogbo wọn fọ ọwọ́ wọn.'],
+            ['sat09', 'They eat together.', 'Wọ́n jẹun pọ̀.'], ['sat10', 'Titi washes the plates.', 'Titi ń fọ àwo.']
+        ].map(([id, en, yoruba]) => ({ id, en, yoruba: toNFC(yoruba), gungbe: '', topic: 'story', fillers: [] })) }];
+        // The whole story can be told in the language: every page has its line, written and recorded.
+        const vCanTell = (story, lang, audioKeys, find) => story.pages.every(p => { const w = p.tell && audioKeys.has(p.tell + '_' + lang) && find(p.tell); return !!(w && (w[lang] || '').trim()); });
         const vLine = (id, words, phrases) => id.startsWith('sf_') ? phrases.find(p => p.id === id) : words.find(w => w.id === id);
         // A story opens only when every line in it is recorded in the chosen language.
         const vStoryReady = (story, lang, audioKeys, words, frames) => { const ph = vPhrases(frames); return (story.needs || []).every(n => V_SIZE[n]) && story.pages.every(p => p.say.every(s => audioKeys.has(s[1] + '_' + lang) && !!vLine(s[1], words, ph))); };
@@ -5867,6 +5907,10 @@
             const phrases = useMemo(() => vPhrases(frames), [frames]);
             const find = (id) => vLine(id, words, phrases);
             const thing = page && page.clip && page.tap && audioKeys.has(page.tap + '_' + lang) ? find(page.tap) : null;
+            const [own, setOwn] = useState(() => localStorage.getItem('ll_story_own') === '1'), [help, setHelp] = useState(false);
+            const canTell = useMemo(() => vCanTell(story, lang, audioKeys, find), [story, lang, audioKeys, phrases]);
+            const told = canTell && own && page ? find(page.tell) : null, langName = lang === 'yoruba' ? 'Yoruba' : 'Gungbe';
+            const tellIn = (v) => { if (v === own) return; vSound.tap(); setOwn(v); try { localStorage.setItem('ll_story_own', v ? '1' : '0'); } catch (e) {} };
             const split = (w) => toNFC(w[lang]).trim().split(/\s+/);
             const mark = (parts, ms, mine) => { const total = parts.join('').length || 1; let at = 0; parts.forEach((p, k) => { setTimeout(() => { if (alive.current && run.current === mine) setLit(k); }, at); at += ms * 0.9 * p.length / total; }); };
             const lines = async (on, mine) => {
@@ -5883,9 +5927,10 @@
             const read = async () => {
                 const mine = ++run.current;
                 const on = () => alive.current && run.current === mine;
-                setIdle(false); setLine(-1); setLit(-1); setTapped(null); setTalk(null); setFound(false); setHint(false); setSeen([]);
+                setIdle(false); setLine(-1); setLit(-1); setTapped(null); setTalk(null); setFound(false); setHint(false); setSeen([]); setHelp(false);
                 await vWait(page.bg ? 1300 : 600); if (!on()) return;
-                await vSay(page.en); if (!on()) return;
+                if (told) await vPlay(playAudio, told.id, lang); else await vSay(page.en);
+                if (!on()) return;
                 if (page.find) {
                     // She looks for it herself. Help comes slowly, and she can always turn the page.
                     await vWait(5000); if (!on()) return;
@@ -5922,7 +5967,9 @@
                 await vPlay(playAudio, id, lang);
                 if (alive.current && run.current === mine) setIdle(true);
             };
-            useEffect(() => { if (page) read(); return () => { run.current++; }; }, [i]);
+            useEffect(() => { if (page) read(); return () => { run.current++; }; }, [i, !!told]);
+            // Told in the language, she can touch the line to hear it again and then what it means.
+            const explain = async () => { const mine = ++run.current, on = () => alive.current && run.current === mine; setTapped(null); setLine(-1); setLit(-1); setTalk(null); setHelp(true); await vPlay(playAudio, told.id, lang); if (!on()) return; await vWait(250); if (!on()) return; await vSay(page.en); if (on()) setIdle(true); };
             const touch = async () => {
                 if (!thing) return;
                 const mine = ++run.current;
@@ -5954,12 +6001,13 @@
             return (
                 <div className="v-story">
                     <div className={'v-stagebox' + (page.bg ? ' s-stage' : '')}>{page.bg ? <VScene key={i} page={page} line={line} speaker={talk} found={found} hint={hint} seen={seen} onWord={onWord} onFind={onFind} onLook={onLook} /> : <VClip key={i} name={page.clip} label={page.en} />}
+                        {canTell && <div className="v-seg v-tell" role="group" aria-label="Storytelling">{[[false, 'English'], [true, langName]].map(([v, n]) => <button key={n} aria-pressed={own === v} className={own === v ? 'on' : ''} onClick={() => tellIn(v)}>{n}</button>)}</div>}
                         <button className="v-chip v-story-close" onClick={onBack} aria-label="Close the story"><VIcon name="close" /></button>
                         {thing && <button className="v-thing" onClick={touch} aria-label={'Hear ' + thing.english}><VPic word={thing} /></button>}
                     </div>
                     <div className="v-caption">
                         <div className="v-bars" aria-label={'Page ' + (i + 1) + ' of ' + story.pages.length}>{story.pages.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
-                        <p className="v-read v-storyline">{page.en}</p>
+                        {told ? <button className="v-read v-storyline v-told" onClick={explain} lang={lang === 'yoruba' ? 'yo' : 'guw'}>{toNFC(told[lang])}{help && <small lang="en">{page.en}</small>}</button> : <p className="v-read v-storyline">{page.en}</p>}
                         {w && <button key={w.id} className="v-speech v-read" onClick={() => spoken ? sayAgain(line) : page.bg ? onWord(w.id) : touch()}>
                             {spoken && <em>{V_NAMES[spoken[0]]}</em>}
                             <span className="v-speech-words">{split(w).map((p, k) => <span key={k} className={lit === k ? 'lit' : ''}>{p}</span>)}</span>
@@ -7152,6 +7200,9 @@
             return <>
                 {sheet && <div className="b-sheet">{sheet}</div>}
                 <div className="b-page" style={sheet ? { display: 'none' } : { marginBottom: 16 }}>
+                    {!suggesting && V_TOLD.map(t => { const need = t.lines.filter(l => !frames.some(f => f.id === l.id)); return need.length > 0 && <div key={t.story} className="b-card b-edit"><b>New story: {t.story}</b>
+                        <p className="b-note">It can be told in Yoruba and Gungbe once its {t.lines.length} lines are recorded. The Yoruba is a draft for a fluent speaker to check, and the Gungbe is for them to write.</p>
+                        <button className="b-main" onClick={() => { commitFrames(fs => [...fs, ...need.filter(l => !fs.some(f => f.id === l.id))]); setGroup('f:story'); pick('none'); }}>Add {need.length === 1 ? 'the line' : 'the ' + need.length + ' lines'} to record</button></div>; })}
                     <input className="b-search" type="search" value={q} onChange={e => { setQ(e.target.value); setRoom(40); }} placeholder="Search words and phrases" aria-label="Search words and phrases" />
                     <div className="b-chips b-duo" role="group" aria-label="Language">{['yoruba', 'gungbe'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => { setLang(l); setRoom(40); }}>{rName(l)}</button>)}</div>
                     {!want && <><div className="b-chips" role="group" aria-label="Show">{[['have', 'Recorded'], ['none', 'Missing'], ['fresh', 'Newest'], ['redo', 'To redo']].map(([s, n]) => <button key={s} aria-pressed={show === s} onClick={() => pick(s)}>{n}{s !== 'fresh' ? ' ' + sets[s].length : ''}</button>)}</div>
