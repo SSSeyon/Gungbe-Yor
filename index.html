@@ -1022,6 +1022,8 @@
         .s-box g { transform-box: fill-box; } .s-camera { transform-origin: 50% 60%; animation: sCamera 14s ease-out both; } .s-in { transform-box: view-box !important; animation: sIn 1.5s cubic-bezier(.3,.1,.4,1) both; }
         .s-idle, .s-talk, .s-walk, .s-jump, .s-sleep, .s-hop { transform-origin: 50% 100%; } .s-idle { animation: sIdle 3.4s ease-in-out infinite; } .s-talk { animation: sTalk .42s ease-in-out infinite; } .s-walk { animation: sWalk .36s ease-in-out infinite; } .s-jump { animation: sJump .8s ease-in-out infinite; } .s-sleep { animation: sSleep 3s ease-in-out infinite; } .s-hop { animation: sHop .5s ease-out; }
         .s-night > g image { filter: brightness(.86) saturate(.9); } .s-dusk > g image { filter: brightness(.95) sepia(.12); }
+        .s-grey { filter: brightness(.74) saturate(.55); } .s-dim { filter: brightness(.9) saturate(.82); } .s-greying { animation: sGrey 3.5s ease-in-out both; } .s-clearing { animation: sGrey 4s ease-in-out reverse both; }
+        .s-fall { animation: sFall 1s linear infinite; pointer-events: none; } .s-plop { transform-origin: 50% 50%; animation: sPlop 1.1s ease-out infinite; pointer-events: none; } .s-leaf { transform-box: view-box !important; animation: sLeaf 3.2s linear infinite; pointer-events: none; } .s-gust { animation: sGust 2.4s ease-in-out infinite; pointer-events: none; } .s-flash { animation: sFlash 1.4s ease-out both; pointer-events: none; } .s-sash { transition: transform .7s cubic-bezier(.5,0,.8,.6); pointer-events: none; } .s-splash { transform-origin: 50% 100%; animation: sSplash .7s ease-out both; pointer-events: none; }
         .s-spark path { fill: #fff6c4; stroke: #ffb81c; stroke-width: 2; animation: sTwinkle 1.5s ease-in-out infinite; pointer-events: none; }
         .s-stage { height: min(100vw, 58dvh); }
         .v-story-close { z-index: 2;  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
@@ -1065,6 +1067,7 @@
             .v-prompt { min-height: 90px; padding: 0 0 12px; } .v-emoji-big { font-size: 66px; } .v-top { margin-bottom: 8px; } .v-home { padding-bottom: 12px; } .v-topright { flex-direction: row-reverse; align-items: center; gap: 8px; } .v-homebody { gap: 16px; } .v-picks { gap: 10px; } .v-pick b { font-size: 17px; padding: 3px 6px 5px; } .v-hello { gap: 10px; } .v-bubble { padding: 8px 8px 8px 12px; } .v-bubble small { display: none; } .v-bubble b { font-size: 16px; } .v-bubble i { width: 40px; height: 40px; } .v-titi { height: 44dvh; }
             .v-game .v-cols-1:has(.v-film) { grid-template-columns: 1fr 1fr; max-width: 640px; } .v-start-sub { margin-bottom: 14px; } .v-start h1 { font-size: 32px; } .v-choice img { height: 130px; } .v-choose h1 { margin: 0 0 12px; } .v-echo-clip { width: 240px; } .v-done h2 { margin: 10px 0 4px; font-size: 28px; } .v-done-clip { width: 200px; } .v-done p { margin: 4px 0 10px; }
         }
+        @keyframes sGrey { from { filter: brightness(1) saturate(1); } to { filter: brightness(.74) saturate(.55); } } @keyframes sFall { from { transform: translate(0, 0); } to { transform: translate(-120px, 1000px); } } @keyframes sPlop { 0% { transform: scale(.2); opacity: .9; } 70%, 100% { transform: scale(1); opacity: 0; } } @keyframes sLeaf { from { transform: translate(-160px, 0) rotate(0); } 50% { transform: translate(500px, 70px) rotate(8deg); } to { transform: translate(1160px, -30px) rotate(0); } } @keyframes sGust { 0% { stroke-dashoffset: 460; opacity: 0; } 40% { opacity: .8; } 100% { stroke-dashoffset: -460; opacity: 0; } } @keyframes sFlash { 0% { opacity: 0; } 18% { opacity: .7; } 100% { opacity: 0; } } @keyframes sSplash { 0% { transform: scale(.5, .1); opacity: 1; } 45% { transform: scale(1, 1); opacity: 1; } 100% { transform: scale(1.25, .5); opacity: 0; } }
         @keyframes sCamera { from { transform: scale(1); } to { transform: scale(1.05); } } @keyframes sIn { from { transform: translateX(var(--off)); } to { transform: none; } } @keyframes sIdle { 50% { transform: scale(1.006, 1.014); } } @keyframes sTalk { 50% { transform: translateY(-5px) scale(1.01, 1.02); } } @keyframes sWalk { 0% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(-9px); } 100% { transform: rotate(-2.5deg); } } @keyframes sJump { 0%, 100% { transform: scale(1.02, .97); } 45% { transform: translateY(-42px) scale(.99, 1.02); } } @keyframes sSleep { 50% { transform: scale(1.012, 1.05); } } @keyframes sHop { 40% { transform: translateY(-34px); } } @keyframes sTwinkle { 50% { opacity: .25; } }
         @keyframes vFade { from { opacity: 0; } } @keyframes vSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-3px); } } @keyframes vIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } @keyframes vShine { to { background-position: -220% 0; } } @keyframes vHop { 40% { transform: scale(1.05); } }
         @keyframes vShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } } @keyframes vHint { 50% { transform: scale(1.05); } } @keyframes vBeat { 30% { transform: scale(1.1); } } @keyframes vPulse { from { box-shadow: 0 0 0 0 rgba(212,44,44,.5); } to { box-shadow: 0 0 0 26px rgba(212,44,44,0); } }
@@ -4981,6 +4984,39 @@
             good() { [523, 659, 784].forEach((f, i) => this.note(f, i * 0.1, 0.3, 0.22)); },
             soft() { this.note(494, 0, 0.22, 0.12); this.note(392, 0.16, 0.24, 0.12); },
             tap() { this.note(660, 0, 0.09, 0.08); },
+            // Weather, made from noise so it needs no files. rain(level) keeps going until rain(0).
+            // It stays quiet: the voices must always be easy to hear.
+            hiss() {
+                const ctx = this.get(); if (!ctx) return null;
+                if (!this.noise) { const n = ctx.sampleRate * 2, d = (this.noise = ctx.createBuffer(1, n, ctx.sampleRate)).getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+                const src = ctx.createBufferSource(); src.buffer = this.noise; src.loop = true; return src;
+            },
+            rain(level) {
+                try {
+                    if (!level) { if (this.wet) { const w = this.wet, t = w.g.context.currentTime; this.wet = null; w.g.gain.cancelScheduledValues(t); w.g.gain.setTargetAtTime(0, t, 0.25); w.src.stop(t + 1.5); } return; }
+                    if (!this.wet) {
+                        const src = this.hiss(); if (!src) return;
+                        const ctx = this.ctx, f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; g.gain.value = 0;
+                        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(); this.wet = { src, f, g };
+                    }
+                    const [vol, tone] = { light: [0.012, 5200], heavy: [0.035, 3600], inside: [0.02, 750] }[level], t = this.ctx.currentTime;
+                    this.wet.g.gain.setTargetAtTime(vol, t, 0.5); this.wet.f.frequency.setTargetAtTime(tone, t, 0.3);
+                } catch (e) {}
+            },
+            // One burst of noise that swells and fades.
+            burst(kind, from, to, up, len, vol) {
+                try {
+                    const src = this.hiss(); if (!src) return;
+                    const ctx = this.ctx, t = ctx.currentTime, f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = kind;
+                    f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+                    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + up); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+                    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t, Math.random()); src.stop(t + len + 0.05);
+                } catch (e) {}
+            },
+            wind() { this.burst('bandpass', 350, 900, 0.9, 2.4, 0.12); },
+            thunder() { this.burst('lowpass', 260, 60, 0.12, 2.6, 0.28); },
+            splash() { this.burst('bandpass', 1800, 600, 0.02, 0.4, 0.2); },
+            shut() { this.burst('lowpass', 500, 90, 0.01, 0.22, 0.4); },
             // The talking drum follows a word's tones, so the drum "says" the word.
             BEAT: 0.36,
             drum(tones) {
@@ -5746,7 +5782,37 @@
             );
         };
         const VSpark = ({ at }) => <g className="s-spark" aria-hidden="true">{[[-0.5, -0.4, 1], [0.55, -0.15, 0.7], [-0.05, 0.5, 0.8]].map((q, i) => <path key={i} style={{ animationDelay: (i * 0.5) + 's' }} transform={'translate(' + (at[0] + q[0] * at[2]) + ' ' + (at[1] + q[1] * at[2]) + ') scale(' + q[2] * 1.2 + ')'} d="M0,-22 Q3,-3 22,0 Q3,3 0,22 Q-3,3 -22,0 Q-3,-3 0,-22 Z" />)}</g>;
-        const VScene = ({ page, line = -1, speaker, still, found, hint, seen = [], onWord, onFind, onLook }) => {
+        // WEATHER, drawn over a painted scene. page.sky2 = 'greying' | 'grey' | 'clearing' (outdoors) | 'dim' (indoors) for the light,
+        // page.rain = 'light' | 'heavy' (outdoors) | 'inside' (seen through the window), page.wind = leaves blow past,
+        // page.boom = one soft flash with thunder, page.shut = a window for her to close (the lines after the
+        // first wait for it), page.pools = puddles to splash in.
+        const V_GLASS = {
+            bedroom: ['M96,167 L290,191 L289,371 L98,364 Z', 'M100,378 L290,386 L288,565 L101,573 Z'],
+            kitchen: ['M553,198 H630 V408 H534 V330 Z', 'M655,198 H738 L752,330 V408 H655 Z']
+        };
+        const vDrops = (n, seed) => Array.from({ length: n }, (_, i) => { const a = Math.sin((i + 1) * seed) * 43758.5453, b = Math.sin((i + 1) * seed * 1.7) * 24634.6345; return [(a - Math.floor(a)) * 1140, (b - Math.floor(b)) * 1000]; });
+        const V_RAIN = [[80, 12.9, 34, 3, 1.05, 0.55], [75, 78.2, 52, 4, 0.72, 0.62]].map(([n, seed, len, width, time, op]) => ({ d: vDrops(n, seed).map(([x, y]) => [0, 1].map(k => 'M' + Math.round(x + k * 120) + ',' + Math.round(y - k * 1000) + ' l' + (-len * 0.12).toFixed(1) + ',' + len).join(' ')).join(' '), width, time, op }));
+        const VRain = ({ level }) => <g aria-hidden="true" style={{ pointerEvents: 'none' }}>{(level === 'light' ? V_RAIN.slice(0, 1) : V_RAIN).map((r, i) => <path key={i} className="s-fall" style={{ animationDuration: (level === 'light' ? 1.3 : r.time) + 's', transformBox: 'view-box' }} d={r.d} stroke="#e4f0fb" strokeWidth={r.width} strokeLinecap="round" fill="none" opacity={r.op} />)}</g>;
+        const VPlops = ({ heavy }) => <g aria-hidden="true">{vDrops(heavy ? 22 : 10, 5.3).map(([x, y], i) => <ellipse key={i} className="s-plop" style={{ animationDelay: -((i * 0.37) % 1.1) + 's' }} cx={x * 0.87} cy={745 + y * 0.13} rx="17" ry="6" fill="none" stroke="#f2f8ff" strokeWidth="3" />)}</g>;
+        const V_LEAVES = [[210, 0, '#6aa84f', 1], [360, -1.1, '#d9902f', 1.2], [470, -2, '#7fb35b', 0.9], [600, -0.6, '#c8742a', 1.1], [300, -2.6, '#93b84a', 1.15], [700, -1.6, '#6aa84f', 1.3]];
+        const VWind = () => <g aria-hidden="true">
+            {[[250, 0], [430, -0.8], [610, -1.6]].map(([y, d], i) => <path key={i} className="s-gust" style={{ animationDelay: d + 's' }} d={'M' + (60 + i * 130) + ',' + y + ' q170,-46 330,0 t190,-12'} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeDasharray="230 700" />)}
+            {V_LEAVES.map(([y, d, c, z], i) => <g key={i} className="s-leaf" style={{ animationDelay: d + 's' }}><path transform={'translate(0 ' + y + ') scale(' + z + ') rotate(' + i * 40 + ')'} d="M-20,0 Q0,-18 22,0 Q0,18 -20,0 Z M-20,0 L14,0" fill={c} stroke="#4b5a2a" strokeOpacity=".45" strokeWidth="2" /></g>)}
+        </g>;
+        const VPool = ({ at, onSplash, still }) => {
+            const [n, setN] = useState(0), [x, y, r] = at;
+            return <g>
+                <g role={still ? undefined : 'button'} aria-label={still ? undefined : 'Puddle'} style={still ? undefined : { cursor: 'pointer' }} onClick={still ? undefined : () => { setN(n + 1); onSplash(); }}>
+                    <ellipse cx={x} cy={y} rx={r * 1.15} ry={r * 0.62} fill="transparent" />
+                    <path transform={'translate(' + x + ' ' + y + ') scale(' + r / 100 + ')'} d="M-98,2 C-92,-24 -48,-20 -20,-28 C22,-38 62,-26 88,-12 C112,4 86,22 48,24 C14,28 -8,36 -48,28 C-78,24 -100,18 -98,2 Z" fill="#7fb2d9" stroke="#dcedf9" strokeWidth="4" opacity=".88" />
+                    <path transform={'translate(' + x + ' ' + y + ') scale(' + r / 100 + ')'} d="M-62,-4 Q-20,-20 26,-16 M36,10 Q56,8 66,2" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".8" />
+                </g>
+                {n > 0 && <g key={n} className="s-splash">{[-72, -44, -16, 16, 44, 72].map((a, i) => <path key={a} transform={'translate(' + (x + a * r / 100) + ' ' + (y - 4) + ') rotate(' + a * 0.6 + ') scale(' + r / 100 + ')'} d={'M0,4 C-12,-8 -12,-30 0,' + (i % 2 ? -58 : -40) + ' C12,-30 12,-8 0,4 Z M-6,' + (i % 2 ? -78 : -60) + ' a6,7 0 1,0 12,0 a6,7 0 1,0 -12,0 Z'} fill="#a9d3f0" stroke="#e6f3fc" strokeWidth="2" />)}</g>}
+            </g>;
+        };
+        const VScene = ({ page, line = -1, speaker, still, found, hint, seen = [], closed, boom = 0, onWord, onFind, onLook, onShut }) => {
+            const [glassId] = useState(() => 'glass' + Math.random().toString(36).slice(2));
+            const glass = page.rain === 'inside' && V_GLASS[page.bg.split('-')[0]], open = page.shut && !closed;
             const box = useRef(null);
             const [ratio, setRatio] = useState(still ? 1.6 : 1.25);
             React.useLayoutEffect(() => {
@@ -5766,10 +5832,23 @@
                 <div className="s-box" ref={box}>
                     <svg viewBox={[x0, y0, vw, vh].map(Math.round).join(' ')} preserveAspectRatio="xMidYMid slice" role="img" aria-label={page.en}>
                         <g className={(still ? '' : 's-camera') + (/night/.test(page.bg) ? ' s-night' : /sunset/.test(page.bg) ? ' s-dusk' : '')}>
-                            <image href={vArt(page.bg)} width="1000" height="1000" />
+                            <image href={vArt(page.bg)} width="1000" height="1000" className={page.sky2 ? 's-' + (still ? page.sky2.replace('greying', 'grey') : page.sky2) : undefined} />
+                            {glass && <g style={{ pointerEvents: 'none' }}>
+                                <clipPath id={glassId}><path d={glass.join(' ')} /></clipPath>
+                                <path d={glass.join(' ')} fill="#8fa3b8" style={{ mixBlendMode: 'multiply' }} />
+                                <g clipPath={'url(#' + glassId + ')'}><VRain level="heavy" />{boom > 0 && <rect key={boom} className="s-flash" width="1000" height="1000" fill="#fffbe6" />}</g>
+                                {page.shut && <g className="s-sash" style={{ transform: open ? 'translateY(-150px)' : 'none' }}><path d="M101,573 L288,565 L301,566 L301,582 L101,590 Z" fill="#f4f1ea" stroke="#cfc8ba" strokeWidth="2" /></g>}
+                                {open && !still && <g><clipPath id={glassId + 'in'}><path d="M100,432 L300,424 L560,880 L60,880 Z" /></clipPath><g clipPath={'url(#' + glassId + 'in)'}><g transform="rotate(-24 200 430)"><VRain level="heavy" /></g></g></g>}
+                                {page.shut && <ellipse cx="215" cy="800" rx="96" ry="22" fill="#a9c9e2" opacity=".6" />}
+                            </g>}
+                            {(page.pools || []).map((at, k) => <VPool key={k} at={at} still={still} onSplash={() => vSound.splash()} />)}
+                            {!glass && page.rain && <VPlops heavy={page.rain === 'heavy'} />}
                             {tap && <g role="button" aria-label="Touch me" style={{ cursor: 'pointer' }} onClick={() => onWord(tap.id)}><circle cx={tap.at[0]} cy={tap.at[1]} r={tap.at[2]} fill="transparent" /><VSpark at={tap.at} /></g>}
                             {spots.map((s, i) => <g key={s.id} role="button" aria-label={'Look here, place ' + (i + 1)} style={{ cursor: 'pointer' }} onClick={() => onLook(s, spots.map(q => q.id))}><circle cx={s.at[0]} cy={s.at[1]} r={s.at[2]} fill="transparent" />{!seen.includes(s.id) && <VSpark at={s.at} />}</g>)}
                             {page.who.map((a, i) => <VActor key={a.k + i} a={a} line={line} talking={speaker === a.k} still={still} fit={a.bed ? 1 : fit} x0={x0} vw={vw} onTap={still ? null : () => { if (a.find && !found) onFind(); else if (a.word) onWord(a.word); else vSound.tap(); }} />)}
+                            {!glass && page.rain && <VRain level={page.rain} />}
+                            {page.wind && !still && <VWind />}
+                            {open && !still && <g role="button" aria-label="Close the window" style={{ cursor: 'pointer' }} onClick={onShut}><path d="M90,150 H315 V600 H90 Z" fill="transparent" />{hint && <VSpark at={[200, 440, 80]} />}</g>}
                             {page.who.filter(a => a.find && !still && (found || hint)).map(a => <VSpark key="s" at={[a.x, a.y - a.h * 0.3, a.h * 0.62]} />)}
                         </g>
                     </svg>
@@ -5875,6 +5954,33 @@
                     who: [{ k: 'mum', pose: 'stand', on: { 1: 'hug' }, x: 300, y: 815, h: 590 }, { k: 'titi', pose: 'plate', x: 580, y: 855, h: 430, word: '108' }] }
             ],
             ask: [['337', 5, 0], ['344', 3, 0], ['330', 6, 0], [V_WANT + 'xmqs09627nm2', 7, 1], ['353', 8, 0]]
+        }, {
+            // The weather is drawn by the app (see WEATHER above). Every line is an existing recording.
+            id: 'titi_rain', title: 'Rain, Rain!', scene: 3,
+            needs: ['titi-coat-stand', 'titi-coat-walk', 'titi-coat-jump'],
+            pages: [
+                { bg: 'garden', en: 'Titi and the puppy play outside.', say: [['titi', V_WANT + 'xmqs01lcknt1']], cx: 480, tap: { id: '188', at: [640, 110, 80] },
+                    who: [{ k: 'titi', pose: 'stand', on: { 0: 'jump' }, x: 390, y: 850, h: 420, from: 'left', walk: 'walk' }, { k: 'dog', pose: 'leap', x: 690, y: 850, h: 250, word: '1' }] },
+                { bg: 'garden', en: 'Whoosh! Here comes the wind.', sky2: 'greying', wind: true, say: [['mum', '195']], cx: 480, tap: { id: '230', at: [850, 390, 110] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'point' }, x: 215, y: 810, h: 570, from: 'left', walk: 'point' }, { k: 'titi', pose: 'stand', on: { 0: 'amazed' }, x: 450, y: 850, h: 420 }, { k: 'dog', pose: 'sit', x: 700, y: 850, h: 250, word: '1' }] },
+                { bg: 'garden', en: 'Plip, plop! What is that?', sky2: 'grey', rain: 'light', say: [['titi', '345'], ['mum', '194']], cx: 480,
+                    who: [{ k: 'mum', pose: 'stand', on: { 1: 'wave' }, x: 215, y: 810, h: 570 }, { k: 'titi', pose: 'stand', on: { 0: 'amazed' }, x: 450, y: 850, h: 420, word: '194' }, { k: 'dog', pose: 'stand', flip: true, x: 720, y: 850, h: 250, word: '1' }] },
+                { bg: 'garden-open', en: 'Quick, come inside!', sky2: 'grey', rain: 'heavy', say: [['mum', '344']], cx: 480, tap: { id: '95', at: [385, 560, 80] },
+                    who: [{ k: 'mum', pose: 'hug', on: { 0: 'point' }, x: 215, y: 810, h: 570 }, { k: 'titi', pose: 'walk', flip: true, x: 500, y: 850, h: 420, from: 'right', walk: 'walk' }, { k: 'dog', pose: 'leap', flip: true, x: 745, y: 860, h: 240, from: 'right', walk: 'leap', word: '1' }] },
+                { bg: 'bedroom-day', en: 'Oh no! The rain is coming in!', sky2: 'dim', rain: 'inside', shut: true, say: [['mum', '348'], ['mum', '331']], cx: 440,
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'point', 1: 'hug' }, flip: true, x: 700, y: 825, h: 590 }, { k: 'titi', pose: 'amazed', on: { 1: 'jump' }, x: 470, y: 850, h: 420, from: 'right', walk: 'walk' }] },
+                { bg: 'bedroom-day', en: 'Boom! What was that noise?', sky2: 'dim', rain: 'inside', boom: true, say: [['mum', '200'], ['titi', '304']], cx: 440, tap: { id: '90', at: [790, 650, 90] },
+                    who: [{ k: 'mum', pose: 'stand', on: { 0: 'point', 1: 'stand' }, flip: true, x: 660, y: 825, h: 590 }, { k: 'titi', pose: 'hungry', x: 430, y: 850, h: 420 }] },
+                { bg: 'bedroom-day', en: 'Mummy gives Titi a big hug.', sky2: 'dim', rain: 'inside', say: [['mum', '351']], cx: 440, tap: { id: '96', at: [200, 330, 100] },
+                    who: [{ k: 'mum', pose: 'hug', x: 575, y: 825, h: 580, flip: true }, { k: 'titi', pose: 'stand', on: { 0: 'jump' }, x: 440, y: 850, h: 420 }, { k: 'dog', pose: 'sit', x: 760, y: 865, h: 230, word: '1' }] },
+                { bg: 'kitchen', en: 'Warm soup for a rainy day.', sky2: 'dim', rain: 'inside', say: [['titi', '337'], ['mum', '85']], cx: 500, tap: { id: '96', at: [640, 300, 80] },
+                    who: [{ k: 'mum', pose: 'spoon', on: { 1: 'pot' }, x: 330, y: 815, h: 590, word: '85' }, { k: 'titi', pose: 'stand', on: { 0: 'hungry', 1: 'jump' }, x: 600, y: 855, h: 420, from: 'right', walk: 'walk' }] },
+                { bg: 'garden-open', en: 'The rain has stopped. Splash, splash!', sky2: 'clearing', pools: [[470, 838, 130], [760, 815, 95], [330, 775, 60]], say: [['mum', '347'], ['titi', '245']], cx: 480,
+                    who: [{ k: 'mum', pose: 'wave', on: { 1: 'stand' }, x: 215, y: 810, h: 570 }, { k: 'titi', pose: 'coat-stand', on: { 1: 'coat-jump' }, x: 470, y: 835, h: 420, from: 'left', walk: 'coat-walk' }] },
+                { bg: 'park-rainbow', en: 'Look up! What is in the sky?', say: [['titi', '345'], ['boy', '193']], sky: 60, tap: { id: '193', at: [300, 200, 100] },
+                    who: [{ k: 'titi', pose: 'coat-stand', on: { 1: 'coat-jump' }, x: 400, y: 770, h: 380, from: 'left', walk: 'coat-walk' }, { k: 'boy', pose: 'stand', on: { 1: 'jump' }, x: 630, y: 770, h: 390, from: 'right', walk: 'walk' }] }
+            ],
+            ask: [['348', 4, 0], ['200', 5, 0], ['337', 7, 0], ['344', 3, 0], ['193', 9, 1]]
         }];
         // The storyteller's lines, to be added to the phrases for recording. The Yoruba is a draft for a
         // fluent speaker to check; the Gungbe is theirs to write.
@@ -5902,6 +6008,7 @@
             const [talk, setTalk] = useState(null);    // who is speaking this moment
             const [found, setFound] = useState(false), [hint, setHint] = useState(false);
             const [seen, setSeen] = useState([]);       // places already searched on this page
+            const [closed, setClosed] = useState(false), [boom, setBoom] = useState(0);   // the window, the thunder
             const run = useRef(0);
             const page = story.pages[i];
             const phrases = useMemo(() => vPhrases(frames), [frames]);
@@ -5913,8 +6020,8 @@
             const tellIn = (v) => { if (v === own) return; vSound.tap(); setOwn(v); try { localStorage.setItem('ll_story_own', v ? '1' : '0'); } catch (e) {} };
             const split = (w) => toNFC(w[lang]).trim().split(/\s+/);
             const mark = (parts, ms, mine) => { const total = parts.join('').length || 1; let at = 0; parts.forEach((p, k) => { setTimeout(() => { if (alive.current && run.current === mine) setLit(k); }, at); at += ms * 0.9 * p.length / total; }); };
-            const lines = async (on, mine) => {
-                for (let k = 0; k < page.say.length; k++) {
+            const lines = async (on, mine, from = 0, to = page.say.length) => {
+                for (let k = from; k < to; k++) {
                     const w = find(page.say[k][1]); if (!w) continue;
                     setLine(k); setLit(-1);
                     await vWait(350); if (!on()) return;
@@ -5927,7 +6034,9 @@
             const read = async () => {
                 const mine = ++run.current;
                 const on = () => alive.current && run.current === mine;
-                setIdle(false); setLine(-1); setLit(-1); setTapped(null); setTalk(null); setFound(false); setHint(false); setSeen([]); setHelp(false);
+                setIdle(false); setLine(-1); setLit(-1); setTapped(null); setTalk(null); setFound(false); setHint(false); setSeen([]); setHelp(false); setClosed(false);
+                if (page.wind) vSound.wind();
+                if (page.boom) { setBoom(b => b + 1); vSound.thunder(); await vWait(700); if (!on()) return; }
                 await vWait(page.bg ? 1300 : 600); if (!on()) return;
                 if (told) await vPlay(playAudio, told.id, lang); else await vSay(page.en);
                 if (!on()) return;
@@ -5938,7 +6047,21 @@
                     return;
                 }
                 if (page.look) { await vWait(9000); if (on()) setIdle(true); return; }
+                if (page.shut) {
+                    // Mummy asks, then waits for her to do it. The page can be turned without it.
+                    await lines(on, mine, 0, 1); if (!on()) return;
+                    setIdle(false); setHint(true); await vWait(8000); if (on()) setIdle(true);
+                    return;
+                }
                 await lines(on, mine);
+            };
+            const onShut = async () => {
+                if (closed) return;
+                const mine = ++run.current, on = () => alive.current && run.current === mine;
+                playback.stop(); setClosed(true); setHint(false); setIdle(false); setTalk(null); setLit(-1);
+                await vWait(600); if (!on()) return;
+                vSound.shut(); await vWait(500); if (!on()) return;
+                await lines(on, mine, 1);
             };
             // Any order, and as often as she likes. The voices come once every place has been tried.
             const onLook = async (s, places) => {
@@ -5967,6 +6090,10 @@
                 await vPlay(playAudio, id, lang);
                 if (alive.current && run.current === mine) setIdle(true);
             };
+            // The sound of rain follows the page, and stops when the app is put away.
+            const rainNow = !page ? null : page.shut && !closed ? 'heavy' : page.rain;
+            useEffect(() => { const go = () => vSound.rain(document.hidden ? null : rainNow); if (rainNow || vSound.wet) go(); document.addEventListener('visibilitychange', go); return () => document.removeEventListener('visibilitychange', go); }, [rainNow]);
+            useEffect(() => () => vSound.rain(null), []);
             useEffect(() => { if (page) read(); return () => { run.current++; }; }, [i, !!told]);
             // Told in the language, she can touch the line to hear it again and then what it means.
             const explain = async () => { const mine = ++run.current, on = () => alive.current && run.current === mine; setTapped(null); setLine(-1); setLit(-1); setTalk(null); setHelp(true); await vPlay(playAudio, told.id, lang); if (!on()) return; await vWait(250); if (!on()) return; await vSay(page.en); if (on()) setIdle(true); };
@@ -6000,7 +6127,7 @@
             const upcoming = story.pages[i + 1];
             return (
                 <div className="v-story">
-                    <div className={'v-stagebox' + (page.bg ? ' s-stage' : '')}>{page.bg ? <VScene key={i} page={page} line={line} speaker={talk} found={found} hint={hint} seen={seen} onWord={onWord} onFind={onFind} onLook={onLook} /> : <VClip key={i} name={page.clip} label={page.en} />}
+                    <div className={'v-stagebox' + (page.bg ? ' s-stage' : '')}>{page.bg ? <VScene key={i} page={page} line={line} speaker={talk} found={found} hint={hint} seen={seen} closed={closed} boom={boom} onWord={onWord} onFind={onFind} onLook={onLook} onShut={onShut} /> : <VClip key={i} name={page.clip} label={page.en} />}
                         {canTell && <div className="v-seg v-tell" role="group" aria-label="Storytelling">{[[false, 'English'], [true, langName]].map(([v, n]) => <button key={n} aria-pressed={own === v} className={own === v ? 'on' : ''} onClick={() => tellIn(v)}>{n}</button>)}</div>}
                         <button className="v-chip v-story-close" onClick={onBack} aria-label="Close the story"><VIcon name="close" /></button>
                         {thing && <button className="v-thing" onClick={touch} aria-label={'Hear ' + thing.english}><VPic word={thing} /></button>}
