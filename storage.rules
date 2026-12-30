@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Little Linguist - Storage rules (for app v2.14.0 and later)
+// The app no longer uses Firebase Storage. Videos live in the videos/ folder on
+// GitHub. Nothing new can be uploaded here.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

@@ -6,6 +6,18 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\sssey\\AppData\\Local\\Temp\\claude\\G--My-Drive-Personal-things-App-Yoruba-Learner-Gungbe-Yor\\63c64039-ebfd-4146-b1a1-c6628415e52d\\scratchpad\\serve.ps1"],
       "port": 8971
+    },
+    {
+      "name": "spendwise",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\sssey\\AppData\\Local\\Temp\\claude\\G--My-Drive-Personal-things-App-Yoruba-Learner-Gungbe-Yor\\d796a41e-641d-4c02-a9f6-c1586165ebd3\\scratchpad\\serve-spendwise.ps1"],
+      "port": 8972
+    },
+    {
+      "name": "gef-preview",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\sssey\\AppData\\Local\\Temp\\claude\\G--My-Drive-Personal-things-App-Yoruba-Learner-Gungbe-Yor\\79b63ff3-bf49-4268-91d5-1cf6cb02b7d8\\scratchpad\\serve-gef.ps1"],
+      "port": 8123
     }
   ]
 }

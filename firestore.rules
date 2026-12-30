@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Little Linguist - Firestore rules (for app v2.14.0 and later)
+// ---------------------------------------------------------------------------
+// Everyone can read. Only the admin account can change the live content. The app's
+// admin passphrase is that account's password, so it is never written down here.
+// Anyone can send a suggestion, and only the admin can list, approve or remove them.
+//
+// TO CHANGE THE PASSPHRASE: Firebase console > Authentication > Users > delete the
+// admin user, then Add user with the same email and the new passphrase. Do both
+// together. These rules stay as they are.
+// ---------------------------------------------------------------------------
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == 'admin@gungbe-yor.firebaseapp.com';
+    }
+
+    // Live content: words and phrases, recordings, pictures, videos and stories.
+    match /ll_config/{docId}    { allow read: if true; allow write: if isAdmin(); }
+    match /audio_clips/{docId}  { allow read: if true; allow write: if isAdmin(); }
+    match /image_clips/{docId}  { allow read: if true; allow write: if isAdmin(); }
+    match /video_links/{docId}  { allow read: if true; allow write: if isAdmin(); }
+    match /story_links/{docId}  { allow read: if true; allow write: if isAdmin(); }
+    match /story_chunks/{docId} { allow read: if true; allow write: if isAdmin(); }
+
+    // Suggestions from people who are not signed in.
+    function validSuggestion() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['kind', 'op', 'label', 'by', 'status', 'createdAt'])
+          && d.keys().hasOnly(['kind', 'op', 'label', 'by', 'status', 'createdAt', 'data'])
+          && d.kind in ['words', 'frames', 'clip', 'image']
+          && d.op is map
+          && d.label is string && d.label.size() <= 200
+          && d.by is string && d.by.size() <= 60
+          && d.status == 'pending'
+          && d.createdAt == request.time
+          && (!('data' in d) || (d.data is string && d.data.size() <= 950000));
+    }
+    match /suggestions/{id} {
+      allow get: if true;   // so the sender's device can see whether it was approved
+      allow create: if validSuggestion();
+      allow list, update, delete: if isAdmin();
+    }
+
+    // Everything else is refused.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
