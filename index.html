@@ -2302,7 +2302,7 @@
         // App (code) version. Bump this on every index.html change. The matching
         // app.json on GitHub Pages holds the same number; launch compares them so a
         // device can be prompted to reload when a newer app is published.
-        const APP_VERSION = '2.29.1';
+        const APP_VERSION = '2.30.0';
         // The one admin account. Not a real mailbox, and not a secret: its password is the
         // passphrase, which is stored only in Firebase. firestore.rules names the same address.
         const ADMIN_LOGIN = 'admin@gungbe-yor.firebaseapp.com';
@@ -5090,7 +5090,7 @@
 
         // ── CLIPS ────────────────────────────────────────────────────────
         // Stills taken from the clips live in art/. V_ART lists them; the build writes it.
-        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk","obj-basket","obj-drum-play","obj-drum","obj-shoes","titi-socks-look","titi-socks-shrug","titi-socks-stand","titi-socks-walk","titi-sweep","titi-water","titi-carry","titi-plate","mummy-basket","mummy-spoon","mummy-pot","market","obj-table","obj-veg"];
+        const V_ART = ["clip-dance","clip-sing","clip-reading","clip-drinking","clip-sleeping","clip-eating","clip-eating-an-orange","clip-play","clip-going-home","clip-going-to-school","clip-brushing","clip-walking","clip-running","clip-sitting","clip-washing","clip-shoes","clip-clothes","card-read","card-stories","card-listen","card-words","card-talk","titi-wave","titi-jump","bathroom","bedroom-day","bedroom-night","boy-jump","boy-stand","boy-walk","boy-wave","dog-leap","dog-sit","dog-sleep","dog-stand","garden-open","garden-sunset","garden","kitchen","mummy-hug","mummy-point","mummy-stand","mummy-wave","park-rainbow","titi-amazed","titi-brush","titi-hungry","titi-sleepy","titi-stand","titi-walk","obj-basket","obj-drum-play","obj-drum","obj-shoes","titi-socks-look","titi-socks-shrug","titi-socks-stand","titi-socks-walk","titi-sweep","titi-water","titi-carry","titi-plate","mummy-basket","mummy-spoon","mummy-pot","market","obj-table","obj-veg","titi-coat-stand","titi-coat-walk","titi-coat-jump"];
         const vPoster = (name) => { const n = 'clip-' + String(name || '').replace(/\.\w+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); return V_ART.includes(n) ? 'art/' + n + '.webp' : null; };
         // One animated clip. The still shows at once, the video fades in over it. If the
         // download fails it tries again by itself (and as soon as the connection is back)
@@ -5748,7 +5748,7 @@
         const V_WANT = 'sf_xmqqoru502xx_';
         const V_NAMES = { mum: 'Mummy', titi: 'Titi', boy: 'Ayo' };
         // Width and height of each cut-out figure. The build writes it.
-        const V_SIZE = {"titi-wave":[457,772],"titi-jump":[457,735],"boy-jump":[492,723],"boy-stand":[321,772],"boy-walk":[366,764],"boy-wave":[406,772],"dog-leap":[796,767],"dog-sit":[523,782],"dog-sleep":[738,402],"dog-stand":[796,760],"mummy-hug":[412,723],"mummy-point":[337,767],"mummy-stand":[232,770],"mummy-wave":[324,770],"titi-amazed":[431,764],"titi-brush":[412,768],"titi-hungry":[412,756],"titi-sleepy":[400,772],"titi-stand":[403,764],"titi-walk":[407,764],"obj-shoes":[500,331],"titi-socks-look":[386,726],"titi-socks-shrug":[432,773],"titi-socks-stand":[407,764],"titi-socks-walk":[411,768],"titi-sweep":[417,772],"titi-water":[417,768],"titi-carry":[402,752],"titi-plate":[402,760],"mummy-basket":[307,770],"mummy-spoon":[276,770],"mummy-pot":[235,767],"obj-table":[1119,429],"obj-veg":[360,424],"market":[1000,1000]};
+        const V_SIZE = {"titi-wave":[457,772],"titi-jump":[457,735],"boy-jump":[492,723],"boy-stand":[321,772],"boy-walk":[366,764],"boy-wave":[406,772],"dog-leap":[796,767],"dog-sit":[523,782],"dog-sleep":[738,402],"dog-stand":[796,760],"mummy-hug":[412,723],"mummy-point":[337,767],"mummy-stand":[232,770],"mummy-wave":[324,770],"titi-amazed":[431,764],"titi-brush":[412,768],"titi-hungry":[412,756],"titi-sleepy":[400,772],"titi-stand":[403,764],"titi-walk":[407,764],"obj-shoes":[500,331],"titi-socks-look":[386,726],"titi-socks-shrug":[432,773],"titi-socks-stand":[407,764],"titi-socks-walk":[411,768],"titi-sweep":[417,772],"titi-water":[417,768],"titi-carry":[402,752],"titi-plate":[402,760],"mummy-basket":[307,770],"mummy-spoon":[276,770],"mummy-pot":[235,767],"obj-table":[1119,429],"obj-veg":[360,424],"market":[1000,1000],"titi-coat-stand":[401,764],"titi-coat-walk":[405,768],"titi-coat-jump":[452,738]};
         const vArt = (n) => 'art/' + n + '.webp';
 
         // SCENES. The picture is 1000 across and 1000 down; feet stand at (x, y). Nothing
